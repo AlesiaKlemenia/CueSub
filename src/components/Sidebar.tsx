@@ -97,11 +97,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               return (
                 <div
                   key={file.id}
-                  className={`group flex items-center justify-between rounded px-3 py-2 transition-all ${
-                    isActive
-                      ? "bg-surface-variant text-primary font-bold border-l-2 border-primary translate-x-1"
-                      : "text-on-surface-variant hover:bg-surface-container-high cursor-pointer"
-                  }`}
+                  className={`group flex items-center justify-between rounded px-3 py-2 transition-all ${isActive
+                    ? "bg-surface-variant text-primary font-bold border-l-2 border-primary translate-x-1"
+                    : "text-on-surface-variant hover:bg-surface-container-high cursor-pointer"
+                    }`}
                   onClick={() => onSwitchFile(file.id)}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">

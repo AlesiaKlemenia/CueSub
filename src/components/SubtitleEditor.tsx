@@ -133,11 +133,10 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
               disabled={!isAssFile}
               onChange={(e) => setActor(e.target.value)}
               placeholder={isAssFile ? "Character name" : "N/A"}
-              className={`w-full border font-body-sm text-body-sm px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none ${
-                isAssFile
+              className={`w-full border font-body-sm text-body-sm px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none ${isAssFile
                   ? "bg-surface-container-lowest border-outline-variant text-on-surface"
                   : "bg-surface-container border-outline-variant text-on-surface-variant/40 cursor-not-allowed"
-              }`}
+                }`}
             />
           </div>
         </div>

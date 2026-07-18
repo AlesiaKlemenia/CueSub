@@ -7,12 +7,12 @@ export function normalizeTime(timeStr: string): string {
   try {
     const cleanTime = timeStr.trim().replace(",", ".");
     const parts = cleanTime.split(":");
-    
+
     // Check if parts exist and have digits
     if (parts.length === 0 || parts.some(p => !/\d/.test(p))) {
       return "00:00:00.000";
     }
-    
+
     let hours = "00";
     let minutes = "00";
     let secondsWithMs = "00.000";
@@ -36,7 +36,7 @@ export function normalizeTime(timeStr: string): string {
     const secParts = secondsWithMs.split(".");
     const seconds = secParts[0].padStart(2, "0");
     let ms = "000";
-    
+
     if (secParts.length > 1) {
       ms = secParts[1];
       if (ms.length === 2) {
@@ -245,7 +245,7 @@ export function parseASS(content: string): SubtitleItem[] {
       // Parse Dialogue lines
       if (line.startsWith("Dialogue:")) {
         const dialogueData = line.slice("Dialogue:".length).trim();
-        
+
         // Split dialogue fields. The last field (Text) can contain commas.
         // Therefore, we split by commas up to the count of format columns - 1.
         const numFields = formatColumns.length > 0 ? formatColumns.length : 10;

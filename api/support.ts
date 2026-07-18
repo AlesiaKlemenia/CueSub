@@ -17,9 +17,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${type.toUpperCase()}\n*Description:* ${description}\n\n${
-      diagnosticDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
-    }`;
+    const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${type.toUpperCase()}\n*Description:* ${description}\n\n${diagnosticDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
+      }`;
 
     const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",

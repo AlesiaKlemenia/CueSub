@@ -77,7 +77,7 @@ describe("Status Calculation Engine", () => {
       content: "HELLO WORLD",
     };
     expect(calculateStatus(item, defaultConfig)).toBe("suspected");
-    
+
     // If disabled, should be normal
     expect(calculateStatus(item, { ...defaultConfig, uppercaseOnly: false })).toBe("normal");
   });

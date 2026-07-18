@@ -155,11 +155,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               <button
                 type="submit"
                 disabled={loading || success}
-                className={`flex items-center gap-2 px-6 py-2 font-label-caps text-label-caps rounded transition-all shadow-sm ${
-                  success
+                className={`flex items-center gap-2 px-6 py-2 font-label-caps text-label-caps rounded transition-all shadow-sm ${success
                     ? "bg-emerald-600 text-white shadow-emerald-500/10 cursor-default"
                     : "bg-primary text-on-primary hover:opacity-90 active:scale-95 disabled:opacity-55"
-                }`}
+                  }`}
               >
                 {loading ? (
                   <>

@@ -20,7 +20,7 @@ export function isUppercase(str: string): boolean {
   // Check if it contains at least one English or Russian letter
   const hasLetters = /[a-zA-Zа-яА-ЯёЁ]/.test(str);
   if (!hasLetters) return false;
-  
+
   // Check if it has no lowercase letters
   const hasLowercase = /[a-zа-яё]/.test(str);
   return !hasLowercase;

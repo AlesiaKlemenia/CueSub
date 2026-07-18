@@ -18,7 +18,7 @@ const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): 
     if (builtInViolated) {
       return { ...item, status: "confirmed_sign" };
     }
-    
+
     // Preserve manual 'ignored' state
     if (item.status === "ignored") {
       return item;
@@ -37,7 +37,7 @@ const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): 
     } else if (config.containsTags && hasCurlyTags(item.content)) {
       newStatus = "suspected";
     }
-    
+
     return { ...item, status: newStatus };
   });
 };
@@ -183,7 +183,7 @@ function App() {
           ...file,
           items: file.items.map(item => {
             if (item.id !== id) return item;
-            
+
             let newStatus: SubtitleStatus;
             if (item.status === "suspected" || item.status === "confirmed_sign") {
               newStatus = "ignored";
@@ -286,7 +286,7 @@ function App() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    
+
     // Strip original extension and replace with .vtt
     const baseName = activeFile.name.substring(0, activeFile.name.lastIndexOf("."));
     link.setAttribute("download", `${baseName}_exported.vtt`);
@@ -323,9 +323,8 @@ function App() {
       const botToken = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
       const chatId = import.meta.env.VITE_TELEGRAM_CHAT_ID;
 
-      const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${data.type.toUpperCase()}\n*Description:* ${data.description}\n\n${
-        data.attachDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
-      }`;
+      const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${data.type.toUpperCase()}\n*Description:* ${data.description}\n\n${data.attachDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
+        }`;
 
       // 1. Try production-grade proxy endpoint first
       try {
@@ -619,9 +618,6 @@ function App() {
       {/* Footer Status Bar */}
       <footer className="fixed bottom-0 left-0 w-full h-8 flex items-center px-container-padding justify-between z-50 bg-surface-container-lowest text-on-surface-variant border-t border-outline-variant select-none">
         <div className="flex items-center gap-6">
-          <span className="font-label-caps text-label-caps uppercase opacity-60 text-[10px]">
-            CueSub Precision Editorial v2.4
-          </span>
           {files.length > 0 && (
             <div className="hidden md:flex items-center gap-4 text-mono-sm font-mono-sm text-[11px]">
               <span className="flex items-center gap-1">
@@ -643,8 +639,6 @@ function App() {
           )}
         </div>
         <div className="flex items-center gap-4 font-mono-sm text-mono-sm text-[11px]">
-          <span>FPS: 23.976</span>
-          <div className="h-3 w-px bg-outline-variant"></div>
           <span className="flex items-center gap-1 text-emerald-400">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> SYSTEM READY
           </span>
