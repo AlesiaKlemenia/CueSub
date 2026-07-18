@@ -87,7 +87,7 @@ Style: Signs,Arial,24,&H0000FFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,10
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello, world!
-Dialogue: 0,0:01:25.00,0:01:28.10,Signs,Signboard,0000,0000,0000,,{\\an8}WARNING: HIGH VOLTAGE
+Dialogue: 0,0:01:25.00,0:01:28.10,Signs,Signboard,0000,0000,0000,Banner, {\\an8}WARNING: HIGH VOLTAGE
 `;
     const result = parseASS(assData);
     expect(result).toHaveLength(2);
@@ -96,6 +96,7 @@ Dialogue: 0,0:01:25.00,0:01:28.10,Signs,Signboard,0000,0000,0000,,{\\an8}WARNING
     expect(result[0].endTime).toBe("00:01:23.500");
     expect(result[0].style).toBe("Default");
     expect(result[0].actor).toBe("Narrator");
+    expect(result[0].effect).toBe("");
     expect(result[0].content).toBe("Hello, world!");
 
     expect(result[1].index).toBe(2);
@@ -103,6 +104,7 @@ Dialogue: 0,0:01:25.00,0:01:28.10,Signs,Signboard,0000,0000,0000,,{\\an8}WARNING
     expect(result[1].endTime).toBe("00:01:28.100");
     expect(result[1].style).toBe("Signs");
     expect(result[1].actor).toBe("Signboard");
-    expect(result[1].content).toBe("{\\an8}WARNING: HIGH VOLTAGE");
+    expect(result[1].effect).toBe("Banner");
+    expect(result[1].content).toBe(" {\\an8}WARNING: HIGH VOLTAGE");
   });
 });

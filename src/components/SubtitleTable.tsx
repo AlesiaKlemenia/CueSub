@@ -36,57 +36,83 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
   const [pageSize, setPageSize] = useState(100);
 
   const columns = useMemo<ColumnDef<SubtitleItem>[]>(() => {
-    const cols: ColumnDef<SubtitleItem>[] = [
-      {
-        id: "select",
-        header: "",
-        cell: ({ row }) => {
-          const item = row.original;
-          const isChecked = item.status === "confirmed_sign" || item.status === "suspected";
-          return (
-            <input
-              type="checkbox"
-              checked={isChecked}
-              onChange={() => onToggleStatus(item.id)}
-              className="rounded-sm bg-surface-container-lowest border-outline-variant text-primary focus:ring-0 cursor-pointer h-4 w-4"
-              onClick={(e) => e.stopPropagation()} // Stop row selection on checkbox click
-            />
-          );
-        },
+    const cols: ColumnDef<SubtitleItem>[] = [];
+
+    // Helper to check if a column has any non-empty value in the dataset
+    const hasValue = (key: keyof SubtitleItem) => {
+      return items.some(
+        (item) => item[key] !== undefined && item[key] !== null && String(item[key]).trim() !== ""
+      );
+    };
+
+    // Select column is always shown
+    cols.push({
+      id: "select",
+      header: "",
+      cell: ({ row }) => {
+        const item = row.original;
+        const isChecked = item.status === "confirmed_sign" || item.status === "suspected";
+        return (
+          <input
+            type="checkbox"
+            checked={isChecked}
+            onChange={() => onToggleStatus(item.id)}
+            className="rounded-sm bg-surface-container-lowest border-outline-variant text-primary focus:ring-0 cursor-pointer h-4 w-4"
+            onClick={(e) => e.stopPropagation()} // Stop row selection on checkbox click
+          />
+        );
       },
-      {
+    });
+
+    if (hasValue("startTime")) {
+      cols.push({
         accessorKey: "startTime",
         header: "Start",
         cell: ({ getValue }) => <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>,
-      },
-      {
+      });
+    }
+
+    if (hasValue("endTime")) {
+      cols.push({
         accessorKey: "endTime",
         header: "End",
         cell: ({ getValue }) => <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>,
-      },
-    ];
+      });
+    }
 
     if (isAssFile) {
-      cols.push(
-        {
+      if (hasValue("style")) {
+        cols.push({
           accessorKey: "style",
           header: "Style",
           cell: ({ getValue }) => <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>,
-        },
-        {
+        });
+      }
+      if (hasValue("actor")) {
+        cols.push({
           accessorKey: "actor",
           header: "Actor",
           cell: ({ getValue }) => <span className="font-body-sm text-body-sm">{getValue() as string}</span>,
-        }
-      );
+        });
+      }
+      if (hasValue("effect")) {
+        cols.push({
+          accessorKey: "effect",
+          header: "Effect",
+          cell: ({ getValue }) => <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>,
+        });
+      }
     }
 
-    cols.push(
-      {
+    if (hasValue("content")) {
+      cols.push({
         accessorKey: "content",
         header: "Content",
         cell: ({ getValue }) => <span className="font-body-md text-body-md whitespace-pre-wrap">{getValue() as string}</span>,
-      },
+      });
+    }
+
+    cols.push(
       {
         id: "status-indicator",
         header: "",
@@ -142,7 +168,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
     );
 
     return cols;
-  }, [isAssFile, onToggleStatus, onConfirmRow, onIgnoreRow]);
+  }, [items, isAssFile, onToggleStatus, onConfirmRow, onIgnoreRow]);
 
   const table = useReactTable({
     data: items,
@@ -174,7 +200,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
             type="text"
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
-            placeholder="Search subtitles, actor, or style..."
+            placeholder="Search all fields"
             className="w-full pl-9 pr-4 py-1.5 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary"
           />
         </div>

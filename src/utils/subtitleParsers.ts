@@ -108,6 +108,7 @@ export function parseSRT(content: string): SubtitleItem[] {
         endTime,
         style: "",
         actor: "",
+        effect: "",
         content: subtitleText,
         status: "normal",
       });
@@ -195,6 +196,7 @@ export function parseVTT(content: string): SubtitleItem[] {
             endTime,
             style: "",
             actor: "",
+            effect: "",
             content: textLines.join("\n"),
             status: "normal",
           });
@@ -274,6 +276,7 @@ export function parseASS(content: string): SubtitleItem[] {
         let endTimeIdx = 2;
         let styleIdx = 3;
         let actorIdx = 4;
+        let effectIdx = 8;
         let textIdx = 9;
 
         if (formatColumns.length > 0) {
@@ -281,6 +284,7 @@ export function parseASS(content: string): SubtitleItem[] {
           endTimeIdx = formatColumns.indexOf("end");
           styleIdx = formatColumns.indexOf("style");
           actorIdx = formatColumns.indexOf("name"); // "Name" column represents Actor in ASS
+          effectIdx = formatColumns.indexOf("effect");
           textIdx = formatColumns.indexOf("text");
         }
 
@@ -288,6 +292,7 @@ export function parseASS(content: string): SubtitleItem[] {
         const rawEnd = fields[endTimeIdx] || "0:00:00.00";
         const style = fields[styleIdx] || "";
         const actor = fields[actorIdx] || "";
+        const effect = (effectIdx !== -1 ? fields[effectIdx] : "") || "";
         const rawContent = fields[textIdx] || "";
 
         items.push({
@@ -297,6 +302,7 @@ export function parseASS(content: string): SubtitleItem[] {
           endTime: normalizeTime(rawEnd),
           style,
           actor,
+          effect,
           content: rawContent,
           status: "normal",
         });

@@ -7,6 +7,7 @@ export interface SubtitleItem {
   endTime: string; // HH:MM:SS.mmm
   style: string; // ASS style, empty string for others
   actor: string; // ASS actor, empty string for others
+  effect: string; // ASS effect, empty string for others
   content: string; // Subtitle text (with tags)
   status: SubtitleStatus; // Status of validation
 }

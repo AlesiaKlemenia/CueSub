@@ -50,6 +50,7 @@ describe("Status Calculation Engine", () => {
       endTime: "00:00:02.000",
       style: "Default_Sign",
       actor: "Narrator",
+      effect: "",
       content: "Hello",
     };
     expect(calculateStatus(item, defaultConfig)).toBe("confirmed_sign");
@@ -61,6 +62,7 @@ describe("Status Calculation Engine", () => {
       endTime: "00:00:02.000",
       style: "Default",
       actor: "текст",
+      effect: "",
       content: "Hello",
     };
     expect(calculateStatus(item2, defaultConfig)).toBe("confirmed_sign");
@@ -74,6 +76,7 @@ describe("Status Calculation Engine", () => {
       endTime: "00:00:02.000",
       style: "Default",
       actor: "Narrator",
+      effect: "",
       content: "HELLO WORLD",
     };
     expect(calculateStatus(item, defaultConfig)).toBe("suspected");
@@ -90,6 +93,7 @@ describe("Status Calculation Engine", () => {
       endTime: "00:00:02.000",
       style: "Default",
       actor: "Narrator",
+      effect: "",
       content: "{\\an8}Hello",
     };
     expect(calculateStatus(item, defaultConfig)).toBe("suspected");
@@ -106,6 +110,7 @@ describe("Status Calculation Engine", () => {
       endTime: "00:00:02.000",
       style: "Default",
       actor: "Narrator",
+      effect: "",
       content: "Hello World",
     };
     expect(calculateStatus(item, defaultConfig)).toBe("normal");
