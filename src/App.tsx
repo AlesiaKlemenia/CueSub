@@ -8,9 +8,8 @@ import { SubtitleTable } from "./components/SubtitleTable";
 import { ContactModal } from "./components/ContactModal";
 import { RulesSettingsModal } from "./components/RulesSettingsModal";
 import { parseSRT, parseVTT, parseASS } from "./utils/subtitleParsers";
-import { calculateStatus, stripCurlyTags, hasSignKeyword, isUppercase, hasCurlyTags } from "./utils/validation";
+import { calculateStatus, stripCurlyTags } from "./utils/validation";
 
-// Recalculates status for all items when rules config changes
 // Recalculates status for all items when rules config changes
 const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): SubtitleItem[] => {
   return items.map(item => {
@@ -54,6 +53,7 @@ function App() {
 
   const dropZoneRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const lastToggledIdRef = useRef<string | null>(null);
 
   // Sync active theme class on <html> element
   useEffect(() => {
@@ -175,28 +175,46 @@ function App() {
   };
 
   // Toggles row checked status (checkbox action)
-  const handleToggleStatus = useCallback((id: string) => {
+  const handleToggleStatus = useCallback((id: string, isShift?: boolean) => {
     if (!activeFileId) return;
     setFiles(prevFiles =>
       prevFiles.map(file => {
         if (file.id !== activeFileId) return file;
-        return {
-          ...file,
-          items: file.items.map(item => {
-            if (item.id !== id) return item;
 
-            let newStatus: SubtitleStatus;
-            if (item.status === "suspected" || item.status === "confirmed_sign") {
-              newStatus = "ignored";
-            } else {
-              // Becomes confirmed
-              newStatus = "confirmed_sign";
+        const currentIndex = file.items.findIndex(item => item.id === id);
+        const lastIndex = lastToggledIdRef.current
+          ? file.items.findIndex(item => item.id === lastToggledIdRef.current)
+          : -1;
+
+        const targetItem = file.items[currentIndex];
+        if (!targetItem) return file;
+
+        const isCurrentlyChecked = targetItem.status === "suspected" || targetItem.status === "confirmed_sign";
+        const targetStatus: SubtitleStatus = isCurrentlyChecked ? "ignored" : "confirmed_sign";
+
+        if (isShift && lastIndex !== -1 && currentIndex !== lastIndex) {
+          const start = Math.min(currentIndex, lastIndex);
+          const end = Math.max(currentIndex, lastIndex);
+
+          const updatedItems = file.items.map((item, idx) => {
+            if (idx >= start && idx <= end) {
+              return { ...item, status: targetStatus };
             }
-            return { ...item, status: newStatus };
-          }),
-        };
+            return item;
+          });
+
+          return { ...file, items: updatedItems };
+        } else {
+          const updatedItems = file.items.map(item => {
+            if (item.id !== id) return item;
+            return { ...item, status: targetStatus };
+          });
+
+          return { ...file, items: updatedItems };
+        }
       })
     );
+    lastToggledIdRef.current = id;
   }, [activeFileId]);
 
   // Explicit action Confirm Sign (Yellow -> Red)

@@ -16,7 +16,7 @@ interface SubtitleTableProps {
   items: SubtitleItem[];
   selectedId: string | null;
   onSelectRow: (item: SubtitleItem) => void;
-  onToggleStatus: (id: string) => void;
+  onToggleStatus: (id: string, isShift?: boolean) => void;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
   isAssFile: boolean;
@@ -56,9 +56,12 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
           <input
             type="checkbox"
             checked={isChecked}
-            onChange={() => onToggleStatus(item.id)}
+            onChange={() => {}} // Read-only warning bypass
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleStatus(item.id, e.shiftKey);
+            }}
             className="rounded-sm bg-surface-container-lowest border-outline-variant text-primary focus:ring-0 cursor-pointer h-4 w-4"
-            onClick={(e) => e.stopPropagation()} // Stop row selection on checkbox click
           />
         );
       },
