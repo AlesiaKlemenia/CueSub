@@ -317,10 +317,11 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
               let rowClass =
                 "hover:bg-surface-container-high transition-colors group cursor-pointer ";
               if (item.status === "confirmed_sign") {
-                rowClass += "bg-error-container/20 border-l-4 border-error text-error ";
+                rowClass +=
+                  "bg-red-500/10 dark:bg-red-500/15 border-l-4 border-red-500 text-red-600 dark:text-red-400 ";
               } else if (item.status === "suspected") {
                 rowClass +=
-                  "bg-on-tertiary-fixed-variant/10 border-l-4 border-tertiary text-tertiary ";
+                  "bg-orange-500/10 dark:bg-orange-500/15 border-l-4 border-orange-500 text-orange-600 dark:text-orange-400 ";
               } else {
                 rowClass += "text-on-background ";
               }

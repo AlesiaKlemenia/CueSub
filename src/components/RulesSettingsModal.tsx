@@ -90,8 +90,8 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags lines where style, actor, or effect contains keywords like "sign", "text", "надпись"
-                  (Red / confirmed sign).
+                  Flags lines where style, actor, or effect contains keywords like "sign", "text",
+                  "надпись" (Red / confirmed sign).
                 </p>
               </div>
               <div className="text-[11px] font-label-caps text-on-surface-variant font-bold mt-1">
