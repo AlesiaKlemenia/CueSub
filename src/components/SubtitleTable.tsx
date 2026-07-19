@@ -64,7 +64,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       header: "",
       cell: ({ row }) => {
         const item = row.original;
-        const isChecked = item.status === "confirmed_sign" || item.status === "suspected";
+        const isChecked = item.status === "confirmed_sign";
         return (
           <input
             type="checkbox"
@@ -190,7 +190,11 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
         cell: ({ row }) => {
           const item = row.original;
           return (
-            <div className="flex gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+            <div
+              className={`flex gap-1 justify-end transition-opacity ${
+                item.status === "suspected" ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              }`}
+            >
               {item.status === "suspected" && (
                 <button
                   onClick={(e) => {

@@ -7,6 +7,7 @@ import { RulesSettingsModal } from "./components/RulesSettingsModal";
 import { Sidebar } from "./components/Sidebar";
 import { SubtitleEditor } from "./components/SubtitleEditor";
 import { SubtitleTable } from "./components/SubtitleTable";
+import { WarningModal } from "./components/WarningModal";
 import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "./types";
 import { parseASS, parseSRT, parseVTT } from "./utils/subtitleParsers";
 import { calculateStatus, stripCurlyTags } from "./utils/validation";
@@ -33,6 +34,7 @@ const App = (): React.JSX.Element => {
   const [encoding, setEncoding] = useState<"utf-8" | "windows-1251">("utf-8");
   const [darkMode, setDarkMode] = useState(true);
   const [statusSort, setStatusSort] = useState<"confirmed_sign" | "suspected" | null>(null);
+  const [warningOpen, setWarningOpen] = useState(false);
 
   // Validation Rules Configuration
   const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>({
@@ -192,8 +194,7 @@ const App = (): React.JSX.Element => {
           const targetItem = file.items[currentIndex];
           if (!targetItem) return file;
 
-          const isCurrentlyChecked =
-            targetItem.status === "suspected" || targetItem.status === "confirmed_sign";
+          const isCurrentlyChecked = targetItem.status === "confirmed_sign";
           const targetStatus: SubtitleStatus = isCurrentlyChecked ? "normal" : "confirmed_sign";
 
           if (isShift && lastIndex !== -1 && currentIndex !== lastIndex) {
@@ -313,7 +314,14 @@ const App = (): React.JSX.Element => {
   const handleExport = useCallback(() => {
     if (!activeFile) return;
 
-    // Filter out checked lines (confirmed_sign, suspected)
+    // Check if there are any unresolved suspected lines
+    const hasSuspected = activeFile.items.some((item) => item.status === "suspected");
+    if (hasSuspected) {
+      setWarningOpen(true);
+      return;
+    }
+
+    // Filter out checked lines (confirmed_sign)
     const exportItems = activeFile.items.filter((item) => item.status === "normal");
 
     // Format into WebVTT syntax
@@ -730,6 +738,13 @@ const App = (): React.JSX.Element => {
         isOpen={supportOpen}
         onClose={() => setSupportOpen(false)}
         onSubmit={handleSubmitFeedback}
+      />
+
+      {/* Warning Modal */}
+      <WarningModal
+        isOpen={warningOpen}
+        onClose={() => setWarningOpen(false)}
+        message="Please make a decision on all orange rows (under review) before exporting."
       />
 
       {/* Validation Rules Settings Modal */}
