@@ -7,6 +7,7 @@ import { stripCurlyTags } from "../utils/validation";
 interface SubtitleEditorProps {
   item: SubtitleItem | null;
   onSave: (updatedItem: SubtitleItem) => void;
+  onClearTags: () => void;
   availableStyles: string[];
   isAssFile: boolean;
 }
@@ -14,6 +15,7 @@ interface SubtitleEditorProps {
 export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
   item,
   onSave,
+  onClearTags,
   availableStyles,
   isAssFile,
 }) => {
@@ -60,7 +62,7 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
   };
 
   const handleClearTags = (): void => {
-    setContent((prev) => stripCurlyTags(prev));
+    onClearTags();
   };
 
   return (

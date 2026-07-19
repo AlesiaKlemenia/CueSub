@@ -287,14 +287,24 @@ const App = (): React.JSX.Element => {
   );
 
   // Fast tag clearance via hotkey
-  const handleClearSelectedTags = useCallback(() => {
-    if (!activeItem || !activeFileId) return;
-    const cleanedText = stripCurlyTags(activeItem.content);
-    handleSaveEditor({
-      ...activeItem,
-      content: cleanedText,
-    });
-  }, [activeItem, activeFileId, handleSaveEditor]);
+  // Fast tag clearance for all normal items
+  const handleClearNormalTags = useCallback(() => {
+    if (!activeFileId) return;
+    setFiles((prevFiles) =>
+      prevFiles.map((file) => {
+        if (file.id !== activeFileId) return file;
+        return {
+          ...file,
+          items: file.items.map((item) => {
+            if (item.status === "normal") {
+              return { ...item, content: stripCurlyTags(item.content) };
+            }
+            return item;
+          }),
+        };
+      })
+    );
+  }, [activeFileId]);
 
   // Export to VTT (checked lines excluded, normal included)
   const handleExport = useCallback(() => {
@@ -425,7 +435,7 @@ const App = (): React.JSX.Element => {
       // 3. Clear Tags (Ctrl+Shift+T / Cmd+Shift+T)
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toUpperCase() === "T") {
         e.preventDefault();
-        handleClearSelectedTags();
+        handleClearNormalTags();
         return;
       }
 
@@ -492,7 +502,7 @@ const App = (): React.JSX.Element => {
     selectedItemId,
     activeItem,
     handleExport,
-    handleClearSelectedTags,
+    handleClearNormalTags,
     handleConfirmRow,
     handleToggleStatus,
   ]);
@@ -635,6 +645,7 @@ const App = (): React.JSX.Element => {
             <SubtitleEditor
               item={activeItem}
               onSave={handleSaveEditor}
+              onClearTags={handleClearNormalTags}
               availableStyles={availableStyles}
               isAssFile={isAssFile}
             />
