@@ -1,4 +1,4 @@
-import { Download, Moon, Sun } from "lucide-react";
+import { Download, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import React from "react";
 
 import { SubtitleItem } from "../types";
@@ -12,6 +12,8 @@ interface HeaderProps {
   activeSort: "confirmed_sign" | "suspected" | null;
   onSortChange: (status: "confirmed_sign" | "suspected") => void;
   onLogoClick: () => void;
+  isSidebarVisible: boolean;
+  onToggleSidebar: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -23,6 +25,8 @@ export const Header: React.FC<HeaderProps> = ({
   activeSort,
   onSortChange,
   onLogoClick,
+  isSidebarVisible,
+  onToggleSidebar,
 }) => {
   // Compute stats
   const total = items.length;
@@ -40,6 +44,18 @@ export const Header: React.FC<HeaderProps> = ({
           CueSub
         </button>
         <div className="h-4 w-px bg-outline-variant"></div>
+        {activeFileName && (
+          <>
+            <button
+              onClick={onToggleSidebar}
+              className="p-1 hover:bg-surface-container-high rounded text-on-surface-variant transition-colors focus:outline-none"
+              title={isSidebarVisible ? "Скрыть панель" : "Показать панель"}
+            >
+              {isSidebarVisible ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+            </button>
+            <div className="h-4 w-px bg-outline-variant"></div>
+          </>
+        )}
         <div className="text-body-md font-body-md text-on-surface truncate max-w-xs md:max-w-md">
           {activeFileName ? activeFileName : "No File Loaded"}
         </div>

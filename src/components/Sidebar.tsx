@@ -13,6 +13,7 @@ interface SidebarProps {
   onOpenSupport: () => void;
   encoding: "utf-8" | "windows-1251";
   onEncodingChange: (enc: "utf-8" | "windows-1251") => void;
+  width: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -25,6 +26,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenSupport,
   encoding,
   onEncodingChange,
+  width,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -39,7 +41,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   return (
-    <aside className="fixed left-0 top-12 bottom-8 w-sidebar-width bg-surface-container-low border-r border-outline-variant flex flex-col z-40 select-none">
+    <aside
+      style={{ width: `${width}px` }}
+      className="fixed left-0 top-12 bottom-8 bg-surface-container-low border-r border-outline-variant flex flex-col z-40 select-none"
+    >
       {/* Sidebar Header */}
       <div className="p-4 border-b border-outline-variant">
         <div className="flex justify-between items-center mb-1">

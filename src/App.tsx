@@ -35,6 +35,30 @@ const App = (): React.JSX.Element => {
   const [darkMode, setDarkMode] = useState(true);
   const [statusSort, setStatusSort] = useState<"confirmed_sign" | "suspected" | null>(null);
   const [warningOpen, setWarningOpen] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [sidebarVisible, setSidebarVisible] = useState(true);
+
+  const handleMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      const startX = e.clientX;
+      const startWidth = sidebarWidth;
+
+      const handleMouseMove = (moveEvent: MouseEvent): void => {
+        const newWidth = Math.max(180, Math.min(600, startWidth + (moveEvent.clientX - startX)));
+        setSidebarWidth(newWidth);
+      };
+
+      const handleMouseUp = (): void => {
+        document.removeEventListener("mousemove", handleMouseMove);
+        document.removeEventListener("mouseup", handleMouseUp);
+      };
+
+      document.addEventListener("mousemove", handleMouseMove);
+      document.addEventListener("mouseup", handleMouseUp);
+    },
+    [sidebarWidth]
+  );
 
   // Validation Rules Configuration
   const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>({
@@ -554,6 +578,8 @@ const App = (): React.JSX.Element => {
           setSelectedItemId(null);
           setStatusSort(null);
         }}
+        isSidebarVisible={sidebarVisible}
+        onToggleSidebar={() => setSidebarVisible((prev) => !prev)}
       />
 
       {files.length === 0 ? (
@@ -648,20 +674,33 @@ const App = (): React.JSX.Element => {
         /* Workspace Layout */
         <div className="flex-1 flex pt-12 pb-8 overflow-hidden">
           {/* Sidebar */}
-          <Sidebar
-            files={files}
-            activeFileId={activeFileId}
-            onSwitchFile={handleSwitchFile}
-            onUploadFiles={handleUploadFiles}
-            onDeleteFile={handleDeleteFile}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onOpenSupport={() => setSupportOpen(true)}
-            encoding={encoding}
-            onEncodingChange={setEncoding}
-          />
+          {sidebarVisible && (
+            <>
+              <Sidebar
+                files={files}
+                activeFileId={activeFileId}
+                onSwitchFile={handleSwitchFile}
+                onUploadFiles={handleUploadFiles}
+                onDeleteFile={handleDeleteFile}
+                onOpenSettings={() => setSettingsOpen(true)}
+                onOpenSupport={() => setSupportOpen(true)}
+                encoding={encoding}
+                onEncodingChange={setEncoding}
+                width={sidebarWidth}
+              />
+              <div
+                onMouseDown={handleMouseDown}
+                className="fixed top-12 bottom-8 w-1 cursor-col-resize hover:bg-primary/50 active:bg-primary z-50 transition-colors border-r border-outline-variant/30"
+                style={{ left: `${sidebarWidth - 1}px` }}
+              />
+            </>
+          )}
 
           {/* Main workspace canvas */}
-          <main className="ml-sidebar-width flex-1 flex flex-col overflow-hidden h-full">
+          <main
+            style={{ marginLeft: sidebarVisible ? `${sidebarWidth}px` : "0px" }}
+            className="flex-1 flex flex-col overflow-hidden h-full"
+          >
             <SubtitleEditor
               item={activeItem}
               onSave={handleSaveEditor}
