@@ -67,6 +67,17 @@ describe("Status Calculation Engine", () => {
       content: "Hello",
     };
     expect(calculateStatus(item2, defaultConfig)).toBe("confirmed_sign");
+    const item2b: Omit<SubtitleItem, "status"> = {
+      id: "2b",
+      index: 2,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "Default",
+      actor: "Narrator",
+      effect: "sign_fade",
+      content: "Hello",
+    };
+    expect(calculateStatus(item2b, defaultConfig)).toBe("confirmed_sign");
   });
 
   test("should classify as suspected if uppercase is detected and rule is enabled", () => {

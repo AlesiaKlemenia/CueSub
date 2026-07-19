@@ -83,14 +83,14 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
               <div className="space-y-0.5 max-w-[80%]">
                 <div className="flex items-center gap-2">
                   <span className="font-body-md text-body-md text-on-surface font-semibold">
-                    Style &amp; Actor Scan (Signs)
+                    Style, Actor &amp; Effect Scan (Signs)
                   </span>
                   <span className="text-[10px] font-label-caps bg-error-container/20 border border-error/20 text-error px-1 py-0.2 rounded font-bold uppercase">
                     Built-in
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags lines where style or actor contains keywords like "sign", "text", "надпись"
+                  Flags lines where style, actor, or effect contains keywords like "sign", "text", "надпись"
                   (Red / confirmed sign).
                 </p>
               </div>

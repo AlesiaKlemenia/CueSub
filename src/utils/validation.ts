@@ -71,7 +71,11 @@ export function calculateStatus(
     }
 
     // 3. Built-in rule (Red / confirmed_sign)
-    if (hasSignKeyword(item.style) || hasSignKeyword(item.actor)) {
+    if (
+      hasSignKeyword(item.style) ||
+      hasSignKeyword(item.actor) ||
+      hasSignKeyword(item.effect)
+    ) {
       return "confirmed_sign";
     }
 
@@ -137,8 +141,12 @@ export function getValidationReasons(
     }
 
     // 3. Built-in rule
-    if (hasSignKeyword(item.style) || hasSignKeyword(item.actor)) {
-      reasons.push("Стиль/Актёр содержит ключевые слова");
+    if (
+      hasSignKeyword(item.style) ||
+      hasSignKeyword(item.actor) ||
+      hasSignKeyword(item.effect)
+    ) {
+      reasons.push("Стиль/Актёр/Эффект содержит ключевые слова");
     }
 
     // 4. Contains tags check
