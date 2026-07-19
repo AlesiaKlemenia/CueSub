@@ -137,6 +137,19 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(item1, configWithSR)).toBe("normal");
 
+    // Style is DefaultSR and actor contains sign keyword -> should still be normal
+    const item1b: Omit<SubtitleItem, "status"> = {
+      id: "1b",
+      index: 1,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "DefaultSR",
+      actor: "надпись",
+      effect: "",
+      content: "Hello",
+    };
+    expect(calculateStatus(item1b, configWithSR)).toBe("normal");
+
     // Style is NOT DefaultSR and has tag -> should be confirmed_sign (Red)
     const item2: Omit<SubtitleItem, "status"> = {
       id: "2",

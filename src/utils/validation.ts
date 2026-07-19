@@ -49,7 +49,10 @@ export function calculateStatus(
     }
 
     // 2. SovetRomantica rule
-    if (config.sovetRomantica && item.style !== "DefaultSR") {
+    if (config.sovetRomantica) {
+      if (item.style === "DefaultSR") {
+        return "normal";
+      }
       if (hasCurlyTags(item.content)) {
         return "confirmed_sign";
       } else {
