@@ -40,6 +40,7 @@ describe("Status Calculation Engine", () => {
   const defaultConfig = {
     uppercaseOnly: true,
     containsTags: true,
+    sovetRomantica: false,
   };
 
   test("should classify as confirmed_sign if Style or Actor contains sign keywords", () => {
@@ -114,5 +115,56 @@ describe("Status Calculation Engine", () => {
       content: "Hello World",
     };
     expect(calculateStatus(item, defaultConfig)).toBe("normal");
+  });
+
+  test("should classify according to SovetRomantica rule when active", () => {
+    const configWithSR = {
+      uppercaseOnly: false,
+      containsTags: false,
+      sovetRomantica: true,
+    };
+
+    // Style is DefaultSR -> should be normal (doesn't trigger SR checks)
+    const item1: Omit<SubtitleItem, "status"> = {
+      id: "1",
+      index: 1,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "DefaultSR",
+      actor: "Narrator",
+      effect: "",
+      content: "{\\an8}Hello",
+    };
+    expect(calculateStatus(item1, configWithSR)).toBe("normal");
+
+    // Style is NOT DefaultSR and has tag -> should be confirmed_sign (Red)
+    const item2: Omit<SubtitleItem, "status"> = {
+      id: "2",
+      index: 2,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "Alternative",
+      actor: "Narrator",
+      effect: "",
+      content: "{\\an8}Hello",
+    };
+    expect(calculateStatus(item2, configWithSR)).toBe("confirmed_sign");
+
+    // Style is NOT DefaultSR and NO tag -> should be suspected (Yellow/Orange)
+    const item3: Omit<SubtitleItem, "status"> = {
+      id: "3",
+      index: 3,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "Alternative",
+      actor: "Narrator",
+      effect: "",
+      content: "Hello",
+    };
+    expect(calculateStatus(item3, configWithSR)).toBe("suspected");
+
+    // If SovetRomantica is disabled, those items should be normal
+    expect(calculateStatus(item2, { ...configWithSR, sovetRomantica: false })).toBe("normal");
+    expect(calculateStatus(item3, { ...configWithSR, sovetRomantica: false })).toBe("normal");
   });
 });

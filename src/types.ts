@@ -15,6 +15,7 @@ export interface SubtitleItem {
 export interface ValidationRulesConfig {
   uppercaseOnly: boolean; // Additional rule #1: UPPERCASE contents
   containsTags: boolean; // Additional rule #2: contains curly braces {...}
+  sovetRomantica: boolean; // Additional rule #3: SovetRomantica styling rules
 }
 
 export interface SubtitleFile {

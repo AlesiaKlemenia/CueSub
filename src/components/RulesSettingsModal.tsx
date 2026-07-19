@@ -31,10 +31,18 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
     });
   };
 
+  const handleToggleSovetRomantica = () => {
+    onChangeConfig({
+      ...config,
+      sovetRomantica: !config.sovetRomantica,
+    });
+  };
+
   const handleReset = () => {
     onChangeConfig({
       uppercaseOnly: true,
       containsTags: true,
+      sovetRomantica: false,
     });
   };
 
@@ -61,6 +69,9 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
         <div className="p-6 space-y-6 text-left">
           <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
             Configure validation rules to automatically scan imported files. Violations are flagged in the data table for review.
+            <span className="block mt-2 text-xs italic text-on-surface-variant opacity-80">
+              Выключение правил никак не должно влиять на текущие выделения в файле. Однако включение должно влиять.
+            </span>
           </p>
 
           <div className="space-y-4">
@@ -130,6 +141,32 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
                   type="checkbox"
                   checked={config.containsTags}
                   onChange={handleToggleTags}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+              </label>
+            </div>
+
+            {/* Additional Rule #3 */}
+            <div className="flex items-start justify-between p-3.5 bg-surface-container border border-outline-variant rounded hover:border-outline-variant/80 transition-colors">
+              <div className="space-y-0.5 max-w-[80%]">
+                <div className="flex items-center gap-2">
+                  <span className="font-body-md text-body-md text-on-surface font-semibold">
+                    SovetRomantica
+                  </span>
+                  <span className="text-[10px] font-label-caps bg-on-tertiary-fixed-variant/10 border border-tertiary/20 text-tertiary px-1 py-0.2 rounded font-bold uppercase">
+                    Optional
+                  </span>
+                </div>
+                <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
+                  Flags style !== "DefaultSR" as Red (if has tags) or Yellow (if has no tags).
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer mt-1">
+                <input
+                  type="checkbox"
+                  checked={config.sovetRomantica}
+                  onChange={handleToggleSovetRomantica}
                   className="sr-only peer"
                 />
                 <div className="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>

@@ -11,34 +11,23 @@ import { parseSRT, parseVTT, parseASS } from "./utils/subtitleParsers";
 import { calculateStatus, stripCurlyTags, hasSignKeyword, isUppercase, hasCurlyTags } from "./utils/validation";
 
 // Recalculates status for all items when rules config changes
+// Recalculates status for all items when rules config changes
 const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): SubtitleItem[] => {
   return items.map(item => {
-    // Built-in rule (Red / confirmed_sign) always applies and overrides
-    const builtInViolated = hasSignKeyword(item.style) || hasSignKeyword(item.actor);
-    if (builtInViolated) {
-      return { ...item, status: "confirmed_sign" };
-    }
-
     // Preserve manual 'ignored' state
     if (item.status === "ignored") {
       return item;
     }
 
+    const ruleStatus = calculateStatus(item, config);
+
     // Preserve manual 'confirmed_sign' check if it was checked manually
-    // (i.e. status is confirmed_sign but doesn't violate built-in rules)
-    if (item.status === "confirmed_sign" && !builtInViolated) {
+    // (i.e. it was confirmed_sign but the rules don't calculate it as such)
+    if (item.status === "confirmed_sign" && ruleStatus !== "confirmed_sign") {
       return item;
     }
 
-    // Check optional rules
-    let newStatus: SubtitleStatus = "normal";
-    if (config.uppercaseOnly && isUppercase(item.content)) {
-      newStatus = "suspected";
-    } else if (config.containsTags && hasCurlyTags(item.content)) {
-      newStatus = "suspected";
-    }
-
-    return { ...item, status: newStatus };
+    return { ...item, status: ruleStatus };
   });
 };
 
@@ -53,7 +42,10 @@ function App() {
   const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>({
     uppercaseOnly: true,
     containsTags: true,
+    sovetRomantica: false,
   });
+
+  const prevConfigRef = useRef<ValidationRulesConfig>(validationConfig);
 
   // Modal Toggles
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -88,12 +80,21 @@ function App() {
 
   // Re-run validation across all files when config changes
   useEffect(() => {
-    setFiles(prevFiles =>
-      prevFiles.map(file => ({
-        ...file,
-        items: revalidateItems(file.items, validationConfig),
-      }))
-    );
+    // Only revalidate if at least one rule was turned from false to true (enabled)
+    const ruleWasEnabled =
+      (validationConfig.uppercaseOnly && !prevConfigRef.current.uppercaseOnly) ||
+      (validationConfig.containsTags && !prevConfigRef.current.containsTags) ||
+      (validationConfig.sovetRomantica && !prevConfigRef.current.sovetRomantica);
+
+    if (ruleWasEnabled) {
+      setFiles(prevFiles =>
+        prevFiles.map(file => ({
+          ...file,
+          items: revalidateItems(file.items, validationConfig),
+        }))
+      );
+    }
+    prevConfigRef.current = validationConfig;
   }, [validationConfig]);
 
   // Ingests file files

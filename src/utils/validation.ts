@@ -43,16 +43,26 @@ export function calculateStatus(
   config: ValidationRulesConfig
 ): SubtitleStatus {
   try {
-    // 1. Built-in rule (Red / confirmed_sign)
-    if (hasSignKeyword(item.style) || hasSignKeyword(item.actor)) {
-      return "confirmed_sign";
-    }
-
-    // 2. Additional rules (Amber / suspected)
+    // 1. Additional rule: uppercase check (takes precedence to keep it orange/suspected)
     if (config.uppercaseOnly && isUppercase(item.content)) {
       return "suspected";
     }
 
+    // 2. SovetRomantica rule
+    if (config.sovetRomantica && item.style !== "DefaultSR") {
+      if (hasCurlyTags(item.content)) {
+        return "confirmed_sign";
+      } else {
+        return "suspected";
+      }
+    }
+
+    // 3. Built-in rule (Red / confirmed_sign)
+    if (hasSignKeyword(item.style) || hasSignKeyword(item.actor)) {
+      return "confirmed_sign";
+    }
+
+    // 4. Additional rules (Amber / suspected)
     if (config.containsTags && hasCurlyTags(item.content)) {
       return "suspected";
     }
