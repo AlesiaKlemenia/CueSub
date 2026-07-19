@@ -158,12 +158,6 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
                   <AlertTriangle size={16} className="text-tertiary" />
                 </span>
               );
-            case "ignored":
-              return (
-                <span title="Ignored">
-                  <EyeOff size={16} className="text-on-surface-variant opacity-40" />
-                </span>
-              );
             default:
               return (
                 <span title="Normal">
@@ -306,8 +300,6 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
               } else if (item.status === "suspected") {
                 rowClass +=
                   "bg-on-tertiary-fixed-variant/10 border-l-4 border-tertiary text-tertiary ";
-              } else if (item.status === "ignored") {
-                rowClass += "opacity-40 grayscale ";
               } else {
                 rowClass += "text-on-background ";
               }

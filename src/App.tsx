@@ -14,11 +14,6 @@ import { calculateStatus, stripCurlyTags } from "./utils/validation";
 // Recalculates status for all items when rules config changes
 const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): SubtitleItem[] => {
   return items.map((item) => {
-    // Preserve manual 'ignored' state
-    if (item.status === "ignored") {
-      return item;
-    }
-
     const ruleStatus = calculateStatus(item, config);
 
     // Preserve manual 'confirmed_sign' check if it was checked manually
@@ -196,7 +191,7 @@ const App = (): React.JSX.Element => {
 
           const isCurrentlyChecked =
             targetItem.status === "suspected" || targetItem.status === "confirmed_sign";
-          const targetStatus: SubtitleStatus = isCurrentlyChecked ? "ignored" : "confirmed_sign";
+          const targetStatus: SubtitleStatus = isCurrentlyChecked ? "normal" : "confirmed_sign";
 
           if (isShift && lastIndex !== -1 && currentIndex !== lastIndex) {
             const start = Math.min(currentIndex, lastIndex);
@@ -259,7 +254,7 @@ const App = (): React.JSX.Element => {
             ...file,
             items: file.items.map((item) => {
               if (item.id !== id) return item;
-              return { ...item, status: "ignored" };
+              return { ...item, status: "normal" };
             }),
           };
         })
@@ -301,14 +296,12 @@ const App = (): React.JSX.Element => {
     });
   }, [activeItem, activeFileId, handleSaveEditor]);
 
-  // Export to VTT (checked lines excluded, normal/ignored included)
+  // Export to VTT (checked lines excluded, normal included)
   const handleExport = useCallback(() => {
     if (!activeFile) return;
 
     // Filter out checked lines (confirmed_sign, suspected)
-    const exportItems = activeFile.items.filter(
-      (item) => item.status === "normal" || item.status === "ignored"
-    );
+    const exportItems = activeFile.items.filter((item) => item.status === "normal");
 
     // Format into WebVTT syntax
     let vttText = "WEBVTT\n\n";

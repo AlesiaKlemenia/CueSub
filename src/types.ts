@@ -1,4 +1,4 @@
-export type SubtitleStatus = "normal" | "suspected" | "confirmed_sign" | "ignored";
+export type SubtitleStatus = "normal" | "suspected" | "confirmed_sign";
 
 export interface SubtitleItem {
   id: string;

@@ -36,7 +36,7 @@ export function hasCurlyTags(str: string): boolean {
 
 /**
  * Validates a subtitle item and returns its rule-based status.
- * This does NOT account for user overrides (like 'ignored' state) which are handled at the state layer.
+ * This does NOT account for user overrides which are handled at the state layer.
  */
 export function calculateStatus(
   item: Omit<SubtitleItem, "status">,

@@ -22,7 +22,6 @@ export const Header: React.FC<HeaderProps> = ({
   const total = items.length;
   const confirmed = items.filter((item) => item.status === "confirmed_sign").length;
   const suspected = items.filter((item) => item.status === "suspected").length;
-  const ignored = items.filter((item) => item.status === "ignored").length;
 
   return (
     <header className="bg-surface text-primary border-b border-outline-variant flex justify-between items-center h-12 px-container-padding w-full z-50 fixed top-0 left-0 select-none">
@@ -46,9 +45,6 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
             <span className="bg-on-tertiary-fixed-variant/20 border border-tertiary/20 px-1.5 py-0.5 rounded text-tertiary font-bold">
               Suspected: {suspected}
-            </span>
-            <span className="bg-surface-container px-1.5 py-0.5 rounded text-on-surface-variant opacity-50">
-              Ignored: {ignored}
             </span>
           </div>
         )}
