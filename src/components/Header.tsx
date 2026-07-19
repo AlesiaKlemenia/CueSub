@@ -9,6 +9,8 @@ interface HeaderProps {
   onExport: () => void;
   darkMode: boolean;
   onToggleTheme: () => void;
+  activeSort: "confirmed_sign" | "suspected" | null;
+  onSortChange: (status: "confirmed_sign" | "suspected") => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -17,6 +19,8 @@ export const Header: React.FC<HeaderProps> = ({
   onExport,
   darkMode,
   onToggleTheme,
+  activeSort,
+  onSortChange,
 }) => {
   // Compute stats
   const total = items.length;
@@ -40,12 +44,28 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface">
               Total: {total}
             </span>
-            <span className="bg-error-container/30 border border-error/20 px-1.5 py-0.5 rounded text-error font-bold">
+            <button
+              onClick={() => onSortChange("confirmed_sign")}
+              className={`bg-error-container/30 border px-1.5 py-0.5 rounded text-error font-bold transition-all hover:bg-error-container/50 ${
+                activeSort === "confirmed_sign"
+                  ? "border-error ring-1 ring-error/50"
+                  : "border-error/20"
+              }`}
+              title="Click to sort by Signs"
+            >
               Signs: {confirmed}
-            </span>
-            <span className="bg-on-tertiary-fixed-variant/20 border border-tertiary/20 px-1.5 py-0.5 rounded text-tertiary font-bold">
+            </button>
+            <button
+              onClick={() => onSortChange("suspected")}
+              className={`bg-on-tertiary-fixed-variant/20 border px-1.5 py-0.5 rounded text-tertiary font-bold transition-all hover:bg-on-tertiary-fixed-variant/40 ${
+                activeSort === "suspected"
+                  ? "border-tertiary ring-1 ring-tertiary/50"
+                  : "border-tertiary/20"
+              }`}
+              title="Click to sort by Suspected"
+            >
               Suspected: {suspected}
-            </span>
+            </button>
           </div>
         )}
       </div>

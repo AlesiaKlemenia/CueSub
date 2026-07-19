@@ -50,8 +50,19 @@ export function calculateStatus(
 
     // 2. SovetRomantica rule
     if (config.sovetRomantica) {
-      if (item.style === "DefaultSR") {
-        if (/\{[^{}]*\\pos[^{}]*\}/i.test(item.content)) {
+      if (item.style && item.style.toLowerCase().includes("default")) {
+        const tags = item.content.match(/\{[^{}]*\}/g);
+        let hasSuspectedTag = false;
+        if (tags) {
+          for (const tag of tags) {
+            const slashes = tag.match(/\\/g);
+            if (slashes && slashes.length >= 2) {
+              hasSuspectedTag = true;
+              break;
+            }
+          }
+        }
+        if (hasSuspectedTag) {
           return "suspected";
         }
         return "normal";
@@ -87,4 +98,55 @@ export function stripCurlyTags(content: string): string {
     console.error("Error stripping tags:", error);
     return content;
   }
+}
+
+/**
+ * Returns a list of reasons/rules that flag this item as suspected or confirmed.
+ */
+export function getValidationReasons(
+  item: Omit<SubtitleItem, "status">,
+  config: ValidationRulesConfig
+): string[] {
+  const reasons: string[] = [];
+  try {
+    // 1. Uppercase check
+    if (config.uppercaseOnly && isUppercase(item.content)) {
+      reasons.push("Только заглавные буквы");
+    }
+
+    // 2. SovetRomantica rule
+    if (config.sovetRomantica) {
+      if (item.style && item.style.toLowerCase().includes("default")) {
+        const tags = item.content.match(/\{[^{}]*\}/g);
+        let hasSuspectedTag = false;
+        if (tags) {
+          for (const tag of tags) {
+            const slashes = tag.match(/\\/g);
+            if (slashes && slashes.length >= 2) {
+              hasSuspectedTag = true;
+              break;
+            }
+          }
+        }
+        if (hasSuspectedTag) {
+          reasons.push("SovetRomantica (2+ тегов в Default стиле)");
+        }
+      } else {
+        reasons.push("SovetRomantica (Не-Default стиль)");
+      }
+    }
+
+    // 3. Built-in rule
+    if (hasSignKeyword(item.style) || hasSignKeyword(item.actor)) {
+      reasons.push("Стиль/Актёр содержит ключевые слова");
+    }
+
+    // 4. Contains tags check
+    if (config.containsTags && hasCurlyTags(item.content)) {
+      reasons.push("Содержит теги");
+    }
+  } catch (error) {
+    console.error("Error getting validation reasons:", error);
+  }
+  return reasons;
 }

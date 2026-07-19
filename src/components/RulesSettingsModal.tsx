@@ -164,7 +164,7 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags style !== "DefaultSR" as Red (if has tags) or Yellow (if has no tags).
+                  Flags styles not containing "Default" (case-insensitive).
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer mt-1">

@@ -32,6 +32,7 @@ const App = (): React.JSX.Element => {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [encoding, setEncoding] = useState<"utf-8" | "windows-1251">("utf-8");
   const [darkMode, setDarkMode] = useState(true);
+  const [statusSort, setStatusSort] = useState<"confirmed_sign" | "suspected" | null>(null);
 
   // Validation Rules Configuration
   const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>({
@@ -141,6 +142,7 @@ const App = (): React.JSX.Element => {
             });
             setActiveFileId(newFile.id);
             setSelectedItemId(null);
+            setStatusSort(null);
           } catch (err) {
             console.error("Error reading file contents:", err);
             setFileErrorMsg(`Ошибка чтения файла ${fileName}`);
@@ -166,6 +168,7 @@ const App = (): React.JSX.Element => {
   const handleSwitchFile = (id: string): void => {
     setActiveFileId(id);
     setSelectedItemId(null);
+    setStatusSort(null);
   };
 
   // Row selection handler
@@ -315,10 +318,11 @@ const App = (): React.JSX.Element => {
 
     // Format into WebVTT syntax
     let vttText = "WEBVTT\n\n";
-    exportItems.forEach((item, index) => {
-      vttText += `${index + 1}\n`;
-      vttText += `${item.startTime} --> ${item.endTime}\n`;
-      vttText += `${item.content}\n\n`;
+    exportItems.forEach((item) => {
+      const cleanContent = stripCurlyTags(item.content).replace(/\\N/gi, "\n").replace(/\n+$/, "");
+      const formatTime = (t: string): string => (t.startsWith("00:") ? t.substring(3) : t);
+      vttText += `${formatTime(item.startTime)} --> ${formatTime(item.endTime)}\n`;
+      vttText += `${cleanContent}\n\n`;
     });
 
     const blob = new Blob([vttText], { type: "text/vtt;charset=utf-8;" });
@@ -534,6 +538,8 @@ const App = (): React.JSX.Element => {
         onExport={handleExport}
         darkMode={darkMode}
         onToggleTheme={() => setDarkMode((prev) => !prev)}
+        activeSort={statusSort}
+        onSortChange={(status) => setStatusSort((prev) => (prev === status ? null : status))}
       />
 
       {files.length === 0 ? (
@@ -648,18 +654,37 @@ const App = (): React.JSX.Element => {
               onClearTags={handleClearNormalTags}
               availableStyles={availableStyles}
               isAssFile={isAssFile}
+              validationConfig={validationConfig}
             />
-            {activeFile && (
-              <SubtitleTable
-                items={activeFile.items}
-                selectedId={selectedItemId}
-                onSelectRow={handleSelectRow}
-                onToggleStatus={handleToggleStatus}
-                onConfirmRow={handleConfirmRow}
-                onIgnoreRow={handleIgnoreRow}
-                isAssFile={isAssFile}
-              />
-            )}
+            {activeFile &&
+              (() => {
+                const sortedItems = [...activeFile.items];
+                if (statusSort === "confirmed_sign") {
+                  sortedItems.sort((a, b) => {
+                    if (a.status === "confirmed_sign" && b.status !== "confirmed_sign") return -1;
+                    if (a.status !== "confirmed_sign" && b.status === "confirmed_sign") return 1;
+                    return a.index - b.index;
+                  });
+                } else if (statusSort === "suspected") {
+                  sortedItems.sort((a, b) => {
+                    if (a.status === "suspected" && b.status !== "suspected") return -1;
+                    if (a.status !== "suspected" && b.status === "suspected") return 1;
+                    return a.index - b.index;
+                  });
+                }
+                return (
+                  <SubtitleTable
+                    items={sortedItems}
+                    selectedId={selectedItemId}
+                    onSelectRow={handleSelectRow}
+                    onToggleStatus={handleToggleStatus}
+                    onConfirmRow={handleConfirmRow}
+                    onIgnoreRow={handleIgnoreRow}
+                    isAssFile={isAssFile}
+                    validationConfig={validationConfig}
+                  />
+                );
+              })()}
           </main>
         </div>
       )}

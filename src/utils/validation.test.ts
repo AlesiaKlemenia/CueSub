@@ -150,7 +150,7 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(item1b, configWithSR)).toBe("normal");
 
-    // Style is DefaultSR and has pos in tag -> should be suspected
+    // Style is DefaultSR and has at least two tags inside curly braces -> should be suspected
     const item1c: Omit<SubtitleItem, "status"> = {
       id: "1c",
       index: 1,
@@ -159,9 +159,35 @@ describe("Status Calculation Engine", () => {
       style: "DefaultSR",
       actor: "Narrator",
       effect: "",
-      content: "{\\pos(192,200)}Hello",
+      content: "{\\an8\\pos(192,200)}Hello",
     };
     expect(calculateStatus(item1c, configWithSR)).toBe("suspected");
+
+    // Style is DefaultSR and has two separate single-slash tags -> should be normal
+    const item1d: Omit<SubtitleItem, "status"> = {
+      id: "1d",
+      index: 1,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "DefaultSR",
+      actor: "Narrator",
+      effect: "",
+      content: "{\\an8}Text{\\pos(100,200)}",
+    };
+    expect(calculateStatus(item1d, configWithSR)).toBe("normal");
+
+    // Style contains "default" case-insensitively -> should be normal
+    const item1e: Omit<SubtitleItem, "status"> = {
+      id: "1e",
+      index: 1,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "my_default_style",
+      actor: "Narrator",
+      effect: "",
+      content: "{\\an8}Hello",
+    };
+    expect(calculateStatus(item1e, configWithSR)).toBe("normal");
 
     // Style is NOT DefaultSR and has tag -> should be confirmed_sign (Red)
     const item2: Omit<SubtitleItem, "status"> = {

@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
-import { SubtitleItem } from "../types";
+import { SubtitleItem, ValidationRulesConfig } from "../types";
+import { calculateStatus, getValidationReasons } from "../utils/validation";
 
 interface SubtitleTableProps {
   items: SubtitleItem[];
@@ -30,6 +31,7 @@ interface SubtitleTableProps {
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
   isAssFile: boolean;
+  validationConfig: ValidationRulesConfig;
 }
 
 export const SubtitleTable: React.FC<SubtitleTableProps> = ({
@@ -40,6 +42,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
   onConfirmRow,
   onIgnoreRow,
   isAssFile,
+  validationConfig,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
@@ -145,22 +148,36 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
         header: "",
         cell: ({ row }) => {
           const item = row.original;
+          const reasons = getValidationReasons(item, validationConfig);
+          const isManual =
+            item.status === "confirmed_sign" &&
+            calculateStatus(item, validationConfig) !== "confirmed_sign";
+          const titleText = isManual
+            ? "Подтверждено вручную"
+            : reasons.length > 0
+              ? `Правила: ${reasons.join(", ")}`
+              : item.status === "confirmed_sign"
+                ? "Надпись"
+                : item.status === "suspected"
+                  ? "Под вопросом"
+                  : "Обычный субтитр";
+
           switch (item.status) {
             case "confirmed_sign":
               return (
-                <span title="Confirmed Sign / Removed">
+                <span title={titleText}>
                   <XCircle size={16} className="text-error" />
                 </span>
               );
             case "suspected":
               return (
-                <span title="Suspected Sign">
+                <span title={titleText}>
                   <AlertTriangle size={16} className="text-tertiary" />
                 </span>
               );
             default:
               return (
-                <span title="Normal">
+                <span title={titleText}>
                   <CheckCircle size={16} className="text-emerald-500 opacity-20" />
                 </span>
               );
@@ -205,7 +222,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
     );
 
     return cols;
-  }, [items, isAssFile, onToggleStatus, onConfirmRow, onIgnoreRow]);
+  }, [isAssFile, items, onToggleStatus, validationConfig, onConfirmRow, onIgnoreRow]);
 
   const table = useReactTable({
     data: items,

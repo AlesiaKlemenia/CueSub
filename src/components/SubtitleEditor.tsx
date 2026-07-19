@@ -1,8 +1,8 @@
 import { Save, Sparkles } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
-import { SubtitleItem } from "../types";
-import { stripCurlyTags } from "../utils/validation";
+import { SubtitleItem, ValidationRulesConfig } from "../types";
+import { calculateStatus, getValidationReasons } from "../utils/validation";
 
 interface SubtitleEditorProps {
   item: SubtitleItem | null;
@@ -10,6 +10,7 @@ interface SubtitleEditorProps {
   onClearTags: () => void;
   availableStyles: string[];
   isAssFile: boolean;
+  validationConfig: ValidationRulesConfig;
 }
 
 export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
@@ -18,6 +19,7 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
   onClearTags,
   availableStyles,
   isAssFile,
+  validationConfig,
 }) => {
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -162,7 +164,36 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-2 flex-shrink-0 mt-3 md:mt-0 justify-end">
+        <div className="flex gap-2 flex-shrink-0 mt-3 md:mt-0 justify-end items-center">
+          {(() => {
+            if (!item) return null;
+            const reasons = getValidationReasons(item, validationConfig);
+            const isManual =
+              item.status === "confirmed_sign" &&
+              calculateStatus(item, validationConfig) !== "confirmed_sign";
+
+            if (isManual) {
+              return (
+                <div className="text-xs bg-error-container/20 text-error px-2.5 py-1 rounded border border-error/20 font-semibold select-none">
+                  ⚠️ Подтверждено вручную
+                </div>
+              );
+            }
+            if (reasons.length > 0) {
+              const isRed = item.status === "confirmed_sign";
+              const bgClass = isRed
+                ? "bg-error-container/20 text-error border-error/20"
+                : "bg-on-tertiary-fixed-variant/10 text-tertiary border-tertiary/25";
+              return (
+                <div
+                  className={`text-xs px-2.5 py-1 rounded border font-semibold select-none ${bgClass}`}
+                >
+                  ⚠️ Правила: {reasons.join(", ")}
+                </div>
+              );
+            }
+            return null;
+          })()}
           <button
             type="button"
             onClick={handleClearTags}
