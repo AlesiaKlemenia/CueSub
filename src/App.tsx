@@ -548,6 +548,12 @@ const App = (): React.JSX.Element => {
         onToggleTheme={() => setDarkMode((prev) => !prev)}
         activeSort={statusSort}
         onSortChange={(status) => setStatusSort((prev) => (prev === status ? null : status))}
+        onLogoClick={() => {
+          setFiles([]);
+          setActiveFileId(null);
+          setSelectedItemId(null);
+          setStatusSort(null);
+        }}
       />
 
       {files.length === 0 ? (

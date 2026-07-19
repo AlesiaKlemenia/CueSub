@@ -11,6 +11,7 @@ interface HeaderProps {
   onToggleTheme: () => void;
   activeSort: "confirmed_sign" | "suspected" | null;
   onSortChange: (status: "confirmed_sign" | "suspected") => void;
+  onLogoClick: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -21,6 +22,7 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleTheme,
   activeSort,
   onSortChange,
+  onLogoClick,
 }) => {
   // Compute stats
   const total = items.length;
@@ -30,9 +32,13 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="bg-surface text-primary border-b border-outline-variant flex justify-between items-center h-12 px-container-padding w-full z-50 fixed top-0 left-0 select-none">
       <div className="flex items-center gap-4">
-        <span className="font-headline-lg text-headline-lg font-bold tracking-tighter text-primary">
+        <button
+          onClick={onLogoClick}
+          className="font-headline-lg text-headline-lg font-bold tracking-tighter text-primary hover:opacity-85 transition-opacity focus:outline-none"
+          title="Go to file upload"
+        >
           CueSub
-        </span>
+        </button>
         <div className="h-4 w-px bg-outline-variant"></div>
         <div className="text-body-md font-body-md text-on-surface truncate max-w-xs md:max-w-md">
           {activeFileName ? activeFileName : "No File Loaded"}
