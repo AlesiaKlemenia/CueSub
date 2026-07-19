@@ -1,15 +1,25 @@
-import React, { useState, useMemo } from "react";
 import {
-  useReactTable,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
   ColumnDef,
   flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
   SortingState,
+  useReactTable,
 } from "@tanstack/react-table";
-import { AlertTriangle, XCircle, CheckCircle, EyeOff, Search, ChevronLeft, ChevronRight, Check } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight,
+  EyeOff,
+  Search,
+  XCircle,
+} from "lucide-react";
+import React, { useMemo, useState } from "react";
+
 import { SubtitleItem } from "../types";
 
 interface SubtitleTableProps {
@@ -39,7 +49,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
     const cols: ColumnDef<SubtitleItem>[] = [];
 
     // Helper to check if a column has any non-empty value in the dataset
-    const hasValue = (key: keyof SubtitleItem) => {
+    const hasValue = (key: keyof SubtitleItem): boolean => {
       return items.some(
         (item) => item[key] !== undefined && item[key] !== null && String(item[key]).trim() !== ""
       );
@@ -71,7 +81,9 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       cols.push({
         accessorKey: "startTime",
         header: "Start",
-        cell: ({ getValue }) => <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>,
+        cell: ({ getValue }) => (
+          <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>
+        ),
       });
     }
 
@@ -79,7 +91,9 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       cols.push({
         accessorKey: "endTime",
         header: "End",
-        cell: ({ getValue }) => <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>,
+        cell: ({ getValue }) => (
+          <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>
+        ),
       });
     }
 
@@ -88,21 +102,27 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
         cols.push({
           accessorKey: "style",
           header: "Style",
-          cell: ({ getValue }) => <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>,
+          cell: ({ getValue }) => (
+            <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>
+          ),
         });
       }
       if (hasValue("actor")) {
         cols.push({
           accessorKey: "actor",
           header: "Actor",
-          cell: ({ getValue }) => <span className="font-body-sm text-body-sm">{getValue() as string}</span>,
+          cell: ({ getValue }) => (
+            <span className="font-body-sm text-body-sm">{getValue() as string}</span>
+          ),
         });
       }
       if (hasValue("effect")) {
         cols.push({
           accessorKey: "effect",
           header: "Effect",
-          cell: ({ getValue }) => <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>,
+          cell: ({ getValue }) => (
+            <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>
+          ),
         });
       }
     }
@@ -111,7 +131,11 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       cols.push({
         accessorKey: "content",
         header: "Content",
-        cell: ({ getValue }) => <span className="font-body-md text-body-md whitespace-pre-wrap">{getValue() as string}</span>,
+        cell: ({ getValue }) => (
+          <span className="font-body-md text-body-md whitespace-pre-wrap">
+            {getValue() as string}
+          </span>
+        ),
       });
     }
 
@@ -123,13 +147,29 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
           const item = row.original;
           switch (item.status) {
             case "confirmed_sign":
-              return <span title="Confirmed Sign / Removed"><XCircle size={16} className="text-error" /></span>;
+              return (
+                <span title="Confirmed Sign / Removed">
+                  <XCircle size={16} className="text-error" />
+                </span>
+              );
             case "suspected":
-              return <span title="Suspected Sign"><AlertTriangle size={16} className="text-tertiary" /></span>;
+              return (
+                <span title="Suspected Sign">
+                  <AlertTriangle size={16} className="text-tertiary" />
+                </span>
+              );
             case "ignored":
-              return <span title="Ignored"><EyeOff size={16} className="text-on-surface-variant opacity-40" /></span>;
+              return (
+                <span title="Ignored">
+                  <EyeOff size={16} className="text-on-surface-variant opacity-40" />
+                </span>
+              );
             default:
-              return <span title="Normal"><CheckCircle size={16} className="text-emerald-500 opacity-20" /></span>;
+              return (
+                <span title="Normal">
+                  <CheckCircle size={16} className="text-emerald-500 opacity-20" />
+                </span>
+              );
           }
         },
       },
@@ -198,7 +238,10 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       {/* Table Search & Toolbar */}
       <div className="p-3 border-b border-outline-variant bg-surface-container-low flex justify-between items-center select-none">
         <div className="relative w-full max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-60" />
+          <Search
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-60"
+          />
           <input
             type="text"
             value={globalFilter}
@@ -215,8 +258,10 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
             onChange={(e) => setPageSize(Number(e.target.value))}
             className="bg-surface-container-lowest border border-outline-variant rounded px-1.5 py-1 focus:outline-none"
           >
-            {[50, 100, 200, 500].map(size => (
-              <option key={size} value={size}>{size}</option>
+            {[50, 100, 200, 500].map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
             ))}
           </select>
         </div>
@@ -226,13 +271,17 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       <div className="flex-1 overflow-y-auto">
         <table className="w-full border-collapse text-left select-none">
           <thead className="sticky top-0 bg-surface-container-low z-20 border-b border-outline-variant">
-            {table.getHeaderGroups().map(headerGroup => (
+            {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
+                {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
                     className="px-cell-padding-x py-2 font-label-caps text-label-caps text-on-surface-variant cursor-pointer hover:text-primary transition-colors"
-                    onClick={header.column.getCanSort() ? header.column.getToggleSortingHandler() : undefined}
+                    onClick={
+                      header.column.getCanSort()
+                        ? header.column.getToggleSortingHandler()
+                        : undefined
+                    }
                   >
                     <div className="flex items-center gap-1">
                       {flexRender(header.column.columnDef.header, header.getContext())}
@@ -245,16 +294,18 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
             ))}
           </thead>
           <tbody className="divide-y divide-outline-variant/30">
-            {table.getRowModel().rows.map(row => {
+            {table.getRowModel().rows.map((row) => {
               const item = row.original;
               const isSelected = item.id === selectedId;
 
               // Compute row class based on status and selection
-              let rowClass = "hover:bg-surface-container-high transition-colors group cursor-pointer ";
+              let rowClass =
+                "hover:bg-surface-container-high transition-colors group cursor-pointer ";
               if (item.status === "confirmed_sign") {
                 rowClass += "bg-error-container/20 border-l-4 border-error text-error ";
               } else if (item.status === "suspected") {
-                rowClass += "bg-on-tertiary-fixed-variant/10 border-l-4 border-tertiary text-tertiary ";
+                rowClass +=
+                  "bg-on-tertiary-fixed-variant/10 border-l-4 border-tertiary text-tertiary ";
               } else if (item.status === "ignored") {
                 rowClass += "opacity-40 grayscale ";
               } else {
@@ -262,16 +313,13 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
               }
 
               if (isSelected) {
-                rowClass += "bg-surface-variant/80 border-l-2 border-primary ring-1 ring-primary/50 ";
+                rowClass +=
+                  "bg-surface-variant/80 border-l-2 border-primary ring-1 ring-primary/50 ";
               }
 
               return (
-                <tr
-                  key={row.id}
-                  className={rowClass}
-                  onClick={() => onSelectRow(item)}
-                >
-                  {row.getVisibleCells().map(cell => (
+                <tr key={row.id} className={rowClass} onClick={() => onSelectRow(item)}>
+                  {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-cell-padding-x py-2 align-middle">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
@@ -281,7 +329,10 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
             })}
             {table.getRowModel().rows.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-12 text-center text-on-surface-variant opacity-60 font-body-md">
+                <td
+                  colSpan={columns.length}
+                  className="px-6 py-12 text-center text-on-surface-variant opacity-60 font-body-md"
+                >
                   No subtitle events match search filter.
                 </td>
               </tr>

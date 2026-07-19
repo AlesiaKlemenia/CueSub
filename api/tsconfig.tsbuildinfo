@@ -1,6 +1,6 @@
 {
-    "root": [
-        "./support.ts"
-    ],
-    "version": "5.7.3"
+  "root": [
+    "./support.ts"
+  ],
+  "version": "5.7.3"
 }

@@ -1,5 +1,6 @@
+import { FileText, HelpCircle, Plus, Settings, Trash2 } from "lucide-react";
 import React, { useRef } from "react";
-import { Plus, FileText, Settings, HelpCircle, Trash2 } from "lucide-react";
+
 import { SubtitleFile } from "../types";
 
 interface SidebarProps {
@@ -27,13 +28,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     if (e.target.files && e.target.files.length > 0) {
       onUploadFiles(e.target.files);
     }
   };
 
-  const handleUploadClick = () => {
+  const handleUploadClick = (): void => {
     fileInputRef.current?.click();
   };
 
@@ -97,10 +98,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               return (
                 <div
                   key={file.id}
-                  className={`group flex items-center justify-between rounded px-3 py-2 transition-all ${isActive
-                    ? "bg-surface-variant text-primary font-bold border-l-2 border-primary translate-x-1"
-                    : "text-on-surface-variant hover:bg-surface-container-high cursor-pointer"
-                    }`}
+                  className={`group flex items-center justify-between rounded px-3 py-2 transition-all ${
+                    isActive
+                      ? "bg-surface-variant text-primary font-bold border-l-2 border-primary translate-x-1"
+                      : "text-on-surface-variant hover:bg-surface-container-high cursor-pointer"
+                  }`}
                   onClick={() => onSwitchFile(file.id)}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">

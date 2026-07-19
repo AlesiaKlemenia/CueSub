@@ -1,21 +1,13 @@
+import { Check, Loader2, Lock, Send, X } from "lucide-react";
 import React, { useState } from "react";
-import { X, Lock, Send, Loader2, Check } from "lucide-react";
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: {
-    type: string;
-    description: string;
-    attachDump: boolean;
-  }) => Promise<boolean>;
+  onSubmit: (data: { type: string; description: string; attachDump: boolean }) => Promise<boolean>;
 }
 
-export const ContactModal: React.FC<ContactModalProps> = ({
-  isOpen,
-  onClose,
-  onSubmit,
-}) => {
+export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onSubmit }) => {
   const [type, setType] = useState("bug");
   const [description, setDescription] = useState("");
   const [attachDump, setAttachDump] = useState(true);
@@ -25,7 +17,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<Element>): Promise<void> => {
     e.preventDefault();
     if (!description.trim()) {
       setErrorMsg("Please enter a description.");
@@ -155,10 +147,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               <button
                 type="submit"
                 disabled={loading || success}
-                className={`flex items-center gap-2 px-6 py-2 font-label-caps text-label-caps rounded transition-all shadow-sm ${success
+                className={`flex items-center gap-2 px-6 py-2 font-label-caps text-label-caps rounded transition-all shadow-sm ${
+                  success
                     ? "bg-emerald-600 text-white shadow-emerald-500/10 cursor-default"
                     : "bg-primary text-on-primary hover:opacity-90 active:scale-95 disabled:opacity-55"
-                  }`}
+                }`}
               >
                 {loading ? (
                   <>

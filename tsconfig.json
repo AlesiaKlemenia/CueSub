@@ -10,5 +10,9 @@
     {
       "path": "./api/tsconfig.json"
     }
-  ]
+  ],
+  "compilerOptions": {
+    "moduleResolution": "node",
+    "allowImportingTsExtensions": false
+  }
 }

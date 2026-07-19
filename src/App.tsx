@@ -1,18 +1,19 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { UploadCloud } from "lucide-react";
-import { SubtitleFile, SubtitleItem, ValidationRulesConfig, SubtitleStatus } from "./types";
-import { Sidebar } from "./components/Sidebar";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { ContactModal } from "./components/ContactModal";
 import { Header } from "./components/Header";
+import { RulesSettingsModal } from "./components/RulesSettingsModal";
+import { Sidebar } from "./components/Sidebar";
 import { SubtitleEditor } from "./components/SubtitleEditor";
 import { SubtitleTable } from "./components/SubtitleTable";
-import { ContactModal } from "./components/ContactModal";
-import { RulesSettingsModal } from "./components/RulesSettingsModal";
-import { parseSRT, parseVTT, parseASS } from "./utils/subtitleParsers";
+import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "./types";
+import { parseASS, parseSRT, parseVTT } from "./utils/subtitleParsers";
 import { calculateStatus, stripCurlyTags } from "./utils/validation";
 
 // Recalculates status for all items when rules config changes
 const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): SubtitleItem[] => {
-  return items.map(item => {
+  return items.map((item) => {
     // Preserve manual 'ignored' state
     if (item.status === "ignored") {
       return item;
@@ -30,7 +31,7 @@ const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): 
   });
 };
 
-function App() {
+const App = (): React.JSX.Element => {
   const [files, setFiles] = useState<SubtitleFile[]>([]);
   const [activeFileId, setActiveFileId] = useState<string | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
@@ -66,13 +67,13 @@ function App() {
   }, [darkMode]);
 
   // Retrieve active file and active selected item
-  const activeFile = files.find(f => f.id === activeFileId) || null;
-  const activeItem = activeFile?.items.find(i => i.id === selectedItemId) || null;
+  const activeFile = files.find((f) => f.id === activeFileId) || null;
+  const activeItem = activeFile?.items.find((i) => i.id === selectedItemId) || null;
 
   // Prepopulated style names for the active ASS file
   const availableStyles = useMemo(() => {
     if (!activeFile) return [];
-    const styles = activeFile.items.map(i => i.style).filter(Boolean);
+    const styles = activeFile.items.map((i) => i.style).filter(Boolean);
     return Array.from(new Set(styles));
   }, [activeFile]);
 
@@ -87,8 +88,8 @@ function App() {
       (validationConfig.sovetRomantica && !prevConfigRef.current.sovetRomantica);
 
     if (ruleWasEnabled) {
-      setFiles(prevFiles =>
-        prevFiles.map(file => ({
+      setFiles((prevFiles) =>
+        prevFiles.map((file) => ({
           ...file,
           items: revalidateItems(file.items, validationConfig),
         }))
@@ -98,65 +99,68 @@ function App() {
   }, [validationConfig]);
 
   // Ingests file files
-  const handleUploadFiles = useCallback((fileList: FileList) => {
-    setFileErrorMsg("");
-    Array.from(fileList).forEach(file => {
-      const fileName = file.name;
-      const extension = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
+  const handleUploadFiles = useCallback(
+    (fileList: FileList) => {
+      setFileErrorMsg("");
+      Array.from(fileList).forEach((file) => {
+        const fileName = file.name;
+        const extension = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
 
-      if (![".srt", ".vtt", ".ass"].includes(extension)) {
-        setFileErrorMsg(
-          `Формат ${extension} не поддерживается. Пожалуйста, используйте файлы .srt, .vtt или .ass`
-        );
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const content = e.target?.result as string;
-          let parsedItems: SubtitleItem[] = [];
-
-          if (extension === ".srt") {
-            parsedItems = parseSRT(content);
-          } else if (extension === ".vtt") {
-            parsedItems = parseVTT(content);
-          } else if (extension === ".ass") {
-            parsedItems = parseASS(content);
-          }
-
-          // Initial status calculation based on rules
-          const validatedItems = parsedItems.map(item => ({
-            ...item,
-            status: calculateStatus(item, validationConfig),
-          }));
-
-          const newFile: SubtitleFile = {
-            id: Math.random().toString(36).substring(2, 9),
-            name: fileName,
-            items: validatedItems,
-            encoding,
-          };
-
-          setFiles(prev => {
-            const updated = [...prev, newFile];
-            return updated;
-          });
-          setActiveFileId(newFile.id);
-          setSelectedItemId(null);
-        } catch (err) {
-          console.error("Error reading file contents:", err);
-          setFileErrorMsg(`Ошибка чтения файла ${fileName}`);
+        if (![".srt", ".vtt", ".ass"].includes(extension)) {
+          setFileErrorMsg(
+            `Формат ${extension} не поддерживается. Пожалуйста, используйте файлы .srt, .vtt или .ass`
+          );
+          return;
         }
-      };
 
-      reader.readAsText(file, encoding);
-    });
-  }, [encoding, validationConfig]);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const content = e.target?.result as string;
+            let parsedItems: SubtitleItem[] = [];
+
+            if (extension === ".srt") {
+              parsedItems = parseSRT(content);
+            } else if (extension === ".vtt") {
+              parsedItems = parseVTT(content);
+            } else if (extension === ".ass") {
+              parsedItems = parseASS(content);
+            }
+
+            // Initial status calculation based on rules
+            const validatedItems = parsedItems.map((item) => ({
+              ...item,
+              status: calculateStatus(item, validationConfig),
+            }));
+
+            const newFile: SubtitleFile = {
+              id: Math.random().toString(36).substring(2, 9),
+              name: fileName,
+              items: validatedItems,
+              encoding,
+            };
+
+            setFiles((prev) => {
+              const updated = [...prev, newFile];
+              return updated;
+            });
+            setActiveFileId(newFile.id);
+            setSelectedItemId(null);
+          } catch (err) {
+            console.error("Error reading file contents:", err);
+            setFileErrorMsg(`Ошибка чтения файла ${fileName}`);
+          }
+        };
+
+        reader.readAsText(file, encoding);
+      });
+    },
+    [encoding, validationConfig]
+  );
 
   // Delete loaded file
-  const handleDeleteFile = (id: string) => {
-    setFiles(prev => prev.filter(f => f.id !== id));
+  const handleDeleteFile = (id: string): void => {
+    setFiles((prev) => prev.filter((f) => f.id !== id));
     if (activeFileId === id) {
       setActiveFileId(null);
       setSelectedItemId(null);
@@ -164,115 +168,128 @@ function App() {
   };
 
   // Switch between loaded files
-  const handleSwitchFile = (id: string) => {
+  const handleSwitchFile = (id: string): void => {
     setActiveFileId(id);
     setSelectedItemId(null);
   };
 
   // Row selection handler
-  const handleSelectRow = (item: SubtitleItem) => {
+  const handleSelectRow = (item: SubtitleItem): void => {
     setSelectedItemId(item.id);
   };
 
   // Toggles row checked status (checkbox action)
-  const handleToggleStatus = useCallback((id: string, isShift?: boolean) => {
-    if (!activeFileId) return;
-    setFiles(prevFiles =>
-      prevFiles.map(file => {
-        if (file.id !== activeFileId) return file;
+  const handleToggleStatus = useCallback(
+    (id: string, isShift?: boolean) => {
+      if (!activeFileId) return;
+      setFiles((prevFiles) =>
+        prevFiles.map((file) => {
+          if (file.id !== activeFileId) return file;
 
-        const currentIndex = file.items.findIndex(item => item.id === id);
-        const lastIndex = lastToggledIdRef.current
-          ? file.items.findIndex(item => item.id === lastToggledIdRef.current)
-          : -1;
+          const currentIndex = file.items.findIndex((item) => item.id === id);
+          const lastIndex = lastToggledIdRef.current
+            ? file.items.findIndex((item) => item.id === lastToggledIdRef.current)
+            : -1;
 
-        const targetItem = file.items[currentIndex];
-        if (!targetItem) return file;
+          const targetItem = file.items[currentIndex];
+          if (!targetItem) return file;
 
-        const isCurrentlyChecked = targetItem.status === "suspected" || targetItem.status === "confirmed_sign";
-        const targetStatus: SubtitleStatus = isCurrentlyChecked ? "ignored" : "confirmed_sign";
+          const isCurrentlyChecked =
+            targetItem.status === "suspected" || targetItem.status === "confirmed_sign";
+          const targetStatus: SubtitleStatus = isCurrentlyChecked ? "ignored" : "confirmed_sign";
 
-        if (isShift && lastIndex !== -1 && currentIndex !== lastIndex) {
-          const start = Math.min(currentIndex, lastIndex);
-          const end = Math.max(currentIndex, lastIndex);
+          if (isShift && lastIndex !== -1 && currentIndex !== lastIndex) {
+            const start = Math.min(currentIndex, lastIndex);
+            const end = Math.max(currentIndex, lastIndex);
 
-          const updatedItems = file.items.map((item, idx) => {
-            if (idx >= start && idx <= end) {
+            const updatedItems = file.items.map((item, idx) => {
+              if (idx >= start && idx <= end) {
+                return { ...item, status: targetStatus };
+              }
+              return item;
+            });
+
+            return { ...file, items: updatedItems };
+          } else {
+            const updatedItems = file.items.map((item) => {
+              if (item.id !== id) return item;
               return { ...item, status: targetStatus };
-            }
-            return item;
-          });
+            });
 
-          return { ...file, items: updatedItems };
-        } else {
-          const updatedItems = file.items.map(item => {
-            if (item.id !== id) return item;
-            return { ...item, status: targetStatus };
-          });
-
-          return { ...file, items: updatedItems };
-        }
-      })
-    );
-    lastToggledIdRef.current = id;
-  }, [activeFileId]);
+            return { ...file, items: updatedItems };
+          }
+        })
+      );
+      lastToggledIdRef.current = id;
+    },
+    [activeFileId]
+  );
 
   // Explicit action Confirm Sign (Yellow -> Red)
-  const handleConfirmRow = useCallback((id: string) => {
-    if (!activeFileId) return;
-    setFiles(prevFiles =>
-      prevFiles.map(file => {
-        if (file.id !== activeFileId) return file;
-        return {
-          ...file,
-          items: file.items.map(item => {
-            if (item.id !== id) return item;
-            if (item.status === "suspected") {
-              return { ...item, status: "confirmed_sign" };
-            }
-            return item;
-          }),
-        };
-      })
-    );
-  }, [activeFileId]);
+  const handleConfirmRow = useCallback(
+    (id: string) => {
+      if (!activeFileId) return;
+      setFiles((prevFiles) =>
+        prevFiles.map((file) => {
+          if (file.id !== activeFileId) return file;
+          return {
+            ...file,
+            items: file.items.map((item) => {
+              if (item.id !== id) return item;
+              if (item.status === "suspected") {
+                return { ...item, status: "confirmed_sign" };
+              }
+              return item;
+            }),
+          };
+        })
+      );
+    },
+    [activeFileId]
+  );
 
   // Explicit action Dismiss/Ignore Warning
-  const handleIgnoreRow = useCallback((id: string) => {
-    if (!activeFileId) return;
-    setFiles(prevFiles =>
-      prevFiles.map(file => {
-        if (file.id !== activeFileId) return file;
-        return {
-          ...file,
-          items: file.items.map(item => {
-            if (item.id !== id) return item;
-            return { ...item, status: "ignored" };
-          }),
-        };
-      })
-    );
-  }, [activeFileId]);
+  const handleIgnoreRow = useCallback(
+    (id: string) => {
+      if (!activeFileId) return;
+      setFiles((prevFiles) =>
+        prevFiles.map((file) => {
+          if (file.id !== activeFileId) return file;
+          return {
+            ...file,
+            items: file.items.map((item) => {
+              if (item.id !== id) return item;
+              return { ...item, status: "ignored" };
+            }),
+          };
+        })
+      );
+    },
+    [activeFileId]
+  );
 
   // Save changes from SubtitleEditor
-  const handleSaveEditor = useCallback((updatedItem: SubtitleItem) => {
-    if (!activeFileId) return;
-    setFiles(prevFiles =>
-      prevFiles.map(file => {
-        if (file.id !== activeFileId) return file;
-        return {
-          ...file,
-          items: file.items.map(item => {
-            if (item.id !== updatedItem.id) return item;
+  const handleSaveEditor = useCallback(
+    (updatedItem: SubtitleItem) => {
+      if (!activeFileId) return;
+      setFiles((prevFiles) =>
+        prevFiles.map((file) => {
+          if (file.id !== activeFileId) return file;
+          return {
+            ...file,
+            items: file.items.map((item) => {
+              if (item.id !== updatedItem.id) return item;
 
-            // Recalculate status from rules because content/style/actor changed
-            const freshStatus = calculateStatus(updatedItem, validationConfig);
-            return { ...updatedItem, status: freshStatus };
-          }),
-        };
-      })
-    );
-  }, [activeFileId, validationConfig]);
+              // Recalculate status from rules because content/style/actor changed
+              const freshStatus = calculateStatus(updatedItem, validationConfig);
+              return { ...updatedItem, status: freshStatus };
+            }),
+          };
+        })
+      );
+    },
+    [activeFileId, validationConfig]
+  );
 
   // Fast tag clearance via hotkey
   const handleClearSelectedTags = useCallback(() => {
@@ -290,7 +307,7 @@ function App() {
 
     // Filter out checked lines (confirmed_sign, suspected)
     const exportItems = activeFile.items.filter(
-      item => item.status === "normal" || item.status === "ignored"
+      (item) => item.status === "normal" || item.status === "ignored"
     );
 
     // Format into WebVTT syntax
@@ -326,14 +343,16 @@ function App() {
         const payload = {
           userAgent: navigator.userAgent,
           platform: navigator.platform,
-          activeFile: activeFile ? {
-            name: activeFile.name,
-            linesCount: activeFile.items.length,
-            errorCount: activeFile.items.filter(i => i.status === "confirmed_sign").length,
-            warningCount: activeFile.items.filter(i => i.status === "suspected").length,
-          } : null,
+          activeFile: activeFile
+            ? {
+                name: activeFile.name,
+                linesCount: activeFile.items.length,
+                errorCount: activeFile.items.filter((i) => i.status === "confirmed_sign").length,
+                warningCount: activeFile.items.filter((i) => i.status === "suspected").length,
+              }
+            : null,
           rulesConfig: validationConfig,
-          filesLoaded: files.map(f => ({ name: f.name, size: f.items.length })),
+          filesLoaded: files.map((f) => ({ name: f.name, size: f.items.length })),
           timestamp: new Date().toISOString(),
         };
         diagnosticDump = JSON.stringify(payload, null, 2);
@@ -342,8 +361,9 @@ function App() {
       const botToken = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
       const chatId = import.meta.env.VITE_TELEGRAM_CHAT_ID;
 
-      const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${data.type.toUpperCase()}\n*Description:* ${data.description}\n\n${data.attachDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
-        }`;
+      const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${data.type.toUpperCase()}\n*Description:* ${data.description}\n\n${
+        data.attachDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
+      }`;
 
       // 1. Try production-grade proxy endpoint first
       try {
@@ -385,7 +405,7 @@ function App() {
 
   // Keyboard navigation & hotkeys (ArrowUp/Down, Space, Enter, Ctrl+Shift+T, Ctrl+E, Ctrl+S)
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
       // 1. Save (Ctrl+S / Cmd+S)
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
         e.preventDefault();
@@ -428,7 +448,7 @@ function App() {
       if (!activeFile || activeFile.items.length === 0) return;
 
       const itemsList = activeFile.items;
-      const currentIndex = itemsList.findIndex(item => item.id === selectedItemId);
+      const currentIndex = itemsList.findIndex((item) => item.id === selectedItemId);
 
       // 4. Navigate Up (ArrowUp)
       if (e.key === "ArrowUp") {
@@ -462,7 +482,7 @@ function App() {
       if (e.key === "Enter") {
         e.preventDefault();
         if (selectedItemId) {
-          const item = itemsList.find(i => i.id === selectedItemId);
+          const item = itemsList.find((i) => i.id === selectedItemId);
           if (item?.status === "suspected") {
             handleConfirmRow(selectedItemId);
           }
@@ -485,16 +505,16 @@ function App() {
   ]);
 
   // Drag & drop micro-interactions
-  const handleDragOver = (e: React.DragEvent) => {
+  const handleDragOver = (e: React.DragEvent): void => {
     e.preventDefault();
     dropZoneRef.current?.classList.add("drag-active");
   };
 
-  const handleDragLeave = () => {
+  const handleDragLeave = (): void => {
     dropZoneRef.current?.classList.remove("drag-active");
   };
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleDrop = (e: React.DragEvent): void => {
     e.preventDefault();
     dropZoneRef.current?.classList.remove("drag-active");
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
@@ -510,7 +530,7 @@ function App() {
         items={activeFile ? activeFile.items : []}
         onExport={handleExport}
         darkMode={darkMode}
-        onToggleTheme={() => setDarkMode(prev => !prev)}
+        onToggleTheme={() => setDarkMode((prev) => !prev)}
       />
 
       {files.length === 0 ? (
@@ -548,11 +568,17 @@ function App() {
                 </h2>
                 <p className="text-on-surface-variant font-body-sm text-body-sm">
                   Drop your{" "}
-                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">.ASS</span>
+                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">
+                    .ASS
+                  </span>
                   ,{" "}
-                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">.SRT</span>
+                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">
+                    .SRT
+                  </span>
                   , or{" "}
-                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">.VTT</span>{" "}
+                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">
+                    .VTT
+                  </span>{" "}
                   files here.
                 </p>
                 <div className="mt-4 flex items-center justify-center gap-2">
@@ -640,26 +666,32 @@ function App() {
           {files.length > 0 && (
             <div className="hidden md:flex items-center gap-4 text-mono-sm font-mono-sm text-[11px]">
               <span className="flex items-center gap-1">
-                <span className="bg-surface-variant px-1 rounded text-[10px]">↑↓ Keys</span> Navigate
+                <span className="bg-surface-variant px-1 rounded text-[10px]">↑↓ Keys</span>{" "}
+                Navigate
               </span>
               <span className="flex items-center gap-1">
-                <span className="bg-surface-variant px-1 rounded text-[10px]">Space</span> Toggle Tag
+                <span className="bg-surface-variant px-1 rounded text-[10px]">Space</span> Toggle
+                Tag
               </span>
               <span className="flex items-center gap-1">
-                <span className="bg-surface-variant px-1 rounded text-[10px]">Enter</span> Confirm Sign
+                <span className="bg-surface-variant px-1 rounded text-[10px]">Enter</span> Confirm
+                Sign
               </span>
               <span className="flex items-center gap-1">
-                <span className="bg-surface-variant px-1 rounded text-[10px]">Ctrl+Shift+T</span> Clear Tags
+                <span className="bg-surface-variant px-1 rounded text-[10px]">Ctrl+Shift+T</span>{" "}
+                Clear Tags
               </span>
               <span className="flex items-center gap-1">
-                <span className="bg-surface-variant px-1 rounded text-[10px]">Ctrl+E</span> Fast Export
+                <span className="bg-surface-variant px-1 rounded text-[10px]">Ctrl+E</span> Fast
+                Export
               </span>
             </div>
           )}
         </div>
         <div className="flex items-center gap-4 font-mono-sm text-mono-sm text-[11px]">
           <span className="flex items-center gap-1 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> SYSTEM READY
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> SYSTEM
+            READY
           </span>
         </div>
       </footer>
@@ -680,6 +712,6 @@ function App() {
       />
     </div>
   );
-}
+};
 
 export default App;

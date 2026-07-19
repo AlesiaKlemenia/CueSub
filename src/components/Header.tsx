@@ -1,5 +1,6 @@
+import { Download, Moon, Sun } from "lucide-react";
 import React from "react";
-import { Download, Sun, Moon } from "lucide-react";
+
 import { SubtitleItem } from "../types";
 
 interface HeaderProps {
@@ -19,9 +20,9 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   // Compute stats
   const total = items.length;
-  const confirmed = items.filter(item => item.status === "confirmed_sign").length;
-  const suspected = items.filter(item => item.status === "suspected").length;
-  const ignored = items.filter(item => item.status === "ignored").length;
+  const confirmed = items.filter((item) => item.status === "confirmed_sign").length;
+  const suspected = items.filter((item) => item.status === "suspected").length;
+  const ignored = items.filter((item) => item.status === "ignored").length;
 
   return (
     <header className="bg-surface text-primary border-b border-outline-variant flex justify-between items-center h-12 px-container-padding w-full z-50 fixed top-0 left-0 select-none">

@@ -9,7 +9,7 @@ export function normalizeTime(timeStr: string): string {
     const parts = cleanTime.split(":");
 
     // Check if parts exist and have digits
-    if (parts.length === 0 || parts.some(p => !/\d/.test(p))) {
+    if (parts.length === 0 || parts.some((p) => !/\d/.test(p))) {
       return "00:00:00.000";
     }
 
@@ -75,7 +75,10 @@ export function parseSRT(content: string): SubtitleItem[] {
     let indexCounter = 1;
 
     for (const block of blocks) {
-      const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = block
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
       if (lines.length < 2) continue;
 
       // First line might be the index
@@ -92,7 +95,7 @@ export function parseSRT(content: string): SubtitleItem[] {
         continue;
       }
 
-      const timeParts = timingLine.split("-->").map(p => p.trim());
+      const timeParts = timingLine.split("-->").map((p) => p.trim());
       if (timeParts.length < 2) continue;
 
       const startTime = normalizeTime(timeParts[0]);
@@ -172,7 +175,7 @@ export function parseVTT(content: string): SubtitleItem[] {
       }
 
       if (timingLine) {
-        const timeParts = timingLine.split("-->").map(p => p.trim());
+        const timeParts = timingLine.split("-->").map((p) => p.trim());
         if (timeParts.length >= 2) {
           // Normalize VTT timings which may include settings e.g. "00:00.000 --> 00:02.000 align:middle"
           const startPart = timeParts[0];
@@ -240,7 +243,7 @@ export function parseASS(content: string): SubtitleItem[] {
       // Parse Format line
       if (line.startsWith("Format:")) {
         const formatString = line.slice("Format:".length).trim();
-        formatColumns = formatString.split(",").map(c => c.trim().toLowerCase());
+        formatColumns = formatString.split(",").map((c) => c.trim().toLowerCase());
         continue;
       }
 

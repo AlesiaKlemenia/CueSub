@@ -1,5 +1,6 @@
+import { RotateCcw, Settings, X } from "lucide-react";
 import React from "react";
-import { X, Settings, RotateCcw } from "lucide-react";
+
 import { ValidationRulesConfig } from "../types";
 
 interface RulesSettingsModalProps {
@@ -17,28 +18,28 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const handleToggleUppercase = () => {
+  const handleToggleUppercase = (): void => {
     onChangeConfig({
       ...config,
       uppercaseOnly: !config.uppercaseOnly,
     });
   };
 
-  const handleToggleTags = () => {
+  const handleToggleTags = (): void => {
     onChangeConfig({
       ...config,
       containsTags: !config.containsTags,
     });
   };
 
-  const handleToggleSovetRomantica = () => {
+  const handleToggleSovetRomantica = (): void => {
     onChangeConfig({
       ...config,
       sovetRomantica: !config.sovetRomantica,
     });
   };
 
-  const handleReset = () => {
+  const handleReset = (): void => {
     onChangeConfig({
       uppercaseOnly: true,
       containsTags: true,
@@ -68,9 +69,11 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
         {/* Modal Content */}
         <div className="p-6 space-y-6 text-left">
           <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-            Configure validation rules to automatically scan imported files. Violations are flagged in the data table for review.
+            Configure validation rules to automatically scan imported files. Violations are flagged
+            in the data table for review.
             <span className="block mt-2 text-xs italic text-on-surface-variant opacity-80">
-              Выключение правил никак не должно влиять на текущие выделения в файле. Однако включение должно влиять.
+              Выключение правил никак не должно влиять на текущие выделения в файле. Однако
+              включение должно влиять.
             </span>
           </p>
 
@@ -87,7 +90,8 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags lines where style or actor contains keywords like "sign", "text", "надпись" (Red / confirmed sign).
+                  Flags lines where style or actor contains keywords like "sign", "text", "надпись"
+                  (Red / confirmed sign).
                 </p>
               </div>
               <div className="text-[11px] font-label-caps text-on-surface-variant font-bold mt-1">
@@ -133,7 +137,8 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags lines containing formatting tags inside curly braces {"{...}"} (Orange / suspected).
+                  Flags lines containing formatting tags inside curly braces {"{...}"} (Orange /
+                  suspected).
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer mt-1">

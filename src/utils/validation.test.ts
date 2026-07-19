@@ -1,11 +1,11 @@
+import { SubtitleItem } from "../types";
 import {
+  calculateStatus,
+  hasCurlyTags,
   hasSignKeyword,
   isUppercase,
-  hasCurlyTags,
-  calculateStatus,
   stripCurlyTags,
 } from "./validation";
-import { SubtitleItem } from "../types";
 
 describe("Validation Utility Functions", () => {
   test("hasSignKeyword detects sign keywords case-insensitively", () => {

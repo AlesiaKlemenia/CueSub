@@ -1,12 +1,8 @@
 {
   "compilerOptions": {
     "target": "es2023",
-    "lib": [
-      "ES2023"
-    ],
-    "types": [
-      "node"
-    ],
+    "lib": ["ES2023"],
+    "types": ["node"],
     "skipLibCheck": true,
     /* Module settings for serverless environment */
     "module": "nodenext",
@@ -19,7 +15,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": [
-    "**/*.ts"
-  ]
+  "include": ["**/*.ts"]
 }

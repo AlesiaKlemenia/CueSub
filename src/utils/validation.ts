@@ -1,4 +1,4 @@
-import { SubtitleItem, ValidationRulesConfig, SubtitleStatus } from "../types";
+import { SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "../types";
 
 // Keywords for the built-in "signs" check
 const SIGN_KEYWORDS = ["sign", "signs", "text", "надпись", "надписи", "текст"];
@@ -9,7 +9,7 @@ const SIGN_KEYWORDS = ["sign", "signs", "text", "надпись", "надпис�
 export function hasSignKeyword(str: string): boolean {
   if (!str) return false;
   const normalized = str.toLowerCase();
-  return SIGN_KEYWORDS.some(keyword => normalized.includes(keyword));
+  return SIGN_KEYWORDS.some((keyword) => normalized.includes(keyword));
 }
 
 /**

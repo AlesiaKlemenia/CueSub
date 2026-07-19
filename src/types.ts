@@ -1,21 +1,21 @@
 export type SubtitleStatus = "normal" | "suspected" | "confirmed_sign" | "ignored";
 
 export interface SubtitleItem {
-  id: string; // Unique identifier (UUID or index)
-  index: number; // Order index in the original file
-  startTime: string; // HH:MM:SS.mmm
-  endTime: string; // HH:MM:SS.mmm
-  style: string; // ASS style, empty string for others
-  actor: string; // ASS actor, empty string for others
-  effect: string; // ASS effect, empty string for others
-  content: string; // Subtitle text (with tags)
-  status: SubtitleStatus; // Status of validation
+  id: string;
+  index: number;
+  startTime: string;
+  endTime: string;
+  style: string;
+  actor: string;
+  effect: string;
+  content: string;
+  status: SubtitleStatus;
 }
 
 export interface ValidationRulesConfig {
-  uppercaseOnly: boolean; // Additional rule #1: UPPERCASE contents
-  containsTags: boolean; // Additional rule #2: contains curly braces {...}
-  sovetRomantica: boolean; // Additional rule #3: SovetRomantica styling rules
+  uppercaseOnly: boolean;
+  containsTags: boolean;
+  sovetRomantica: boolean;
 }
 
 export interface SubtitleFile {

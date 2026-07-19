@@ -1,4 +1,4 @@
-import { parseSRT, parseVTT, parseASS, normalizeTime } from "./subtitleParsers";
+import { normalizeTime, parseASS, parseSRT, parseVTT } from "./subtitleParsers";
 
 describe("Subtitle Time Normalization", () => {
   test("should normalize SRT time format (comma separator)", () => {

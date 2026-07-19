@@ -1,6 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(
+  req: VercelRequest,
+  res: VercelResponse
+): Promise<VercelResponse> {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -17,8 +20,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${type.toUpperCase()}\n*Description:* ${description}\n\n${diagnosticDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
-      }`;
+    const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${type.toUpperCase()}\n*Description:* ${description}\n\n${
+      diagnosticDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
+    }`;
 
     const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",
