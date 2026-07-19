@@ -51,13 +51,12 @@ export function calculateStatus(
     // 2. SovetRomantica rule
     if (config.sovetRomantica) {
       if (item.style === "DefaultSR") {
+        if (/\{[^{}]*\\pos[^{}]*\}/i.test(item.content)) {
+          return "suspected";
+        }
         return "normal";
       }
-      if (hasCurlyTags(item.content)) {
-        return "confirmed_sign";
-      } else {
-        return "suspected";
-      }
+      return "confirmed_sign";
     }
 
     // 3. Built-in rule (Red / confirmed_sign)

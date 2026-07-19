@@ -150,6 +150,19 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(item1b, configWithSR)).toBe("normal");
 
+    // Style is DefaultSR and has pos in tag -> should be suspected
+    const item1c: Omit<SubtitleItem, "status"> = {
+      id: "1c",
+      index: 1,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "DefaultSR",
+      actor: "Narrator",
+      effect: "",
+      content: "{\\pos(192,200)}Hello",
+    };
+    expect(calculateStatus(item1c, configWithSR)).toBe("suspected");
+
     // Style is NOT DefaultSR and has tag -> should be confirmed_sign (Red)
     const item2: Omit<SubtitleItem, "status"> = {
       id: "2",
@@ -163,7 +176,7 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(item2, configWithSR)).toBe("confirmed_sign");
 
-    // Style is NOT DefaultSR and NO tag -> should be suspected (Yellow/Orange)
+    // Style is NOT DefaultSR and NO tag -> should be confirmed_sign
     const item3: Omit<SubtitleItem, "status"> = {
       id: "3",
       index: 3,
@@ -174,7 +187,7 @@ describe("Status Calculation Engine", () => {
       effect: "",
       content: "Hello",
     };
-    expect(calculateStatus(item3, configWithSR)).toBe("suspected");
+    expect(calculateStatus(item3, configWithSR)).toBe("confirmed_sign");
 
     // If SovetRomantica is disabled, those items should be normal
     expect(calculateStatus(item2, { ...configWithSR, sovetRomantica: false })).toBe("normal");
