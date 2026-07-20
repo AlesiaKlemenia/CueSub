@@ -314,9 +314,8 @@ const App = (): React.JSX.Element => {
     [activeFileId, validationConfig]
   );
 
-  // Fast tag clearance via hotkey
-  // Fast tag clearance for all normal items
-  const handleClearNormalTags = useCallback(() => {
+  // Fast tag clearance for all items containing tags
+  const handleClearAllTags = useCallback(() => {
     if (!activeFileId) return;
     setFiles((prevFiles) =>
       prevFiles.map((file) => {
@@ -324,15 +323,18 @@ const App = (): React.JSX.Element => {
         return {
           ...file,
           items: file.items.map((item) => {
-            if (item.status === "normal") {
-              return { ...item, content: stripCurlyTags(item.content) };
+            const cleaned = stripCurlyTags(item.content);
+            if (cleaned !== item.content) {
+              const updatedItem = { ...item, content: cleaned };
+              const freshStatus = calculateStatus(updatedItem, validationConfig);
+              return { ...updatedItem, status: freshStatus };
             }
             return item;
           }),
         };
       })
     );
-  }, [activeFileId]);
+  }, [activeFileId, validationConfig]);
 
   // Export to VTT (checked lines excluded, normal included)
   const handleExport = useCallback(() => {
@@ -471,7 +473,7 @@ const App = (): React.JSX.Element => {
       // 3. Clear Tags (Ctrl+Shift+T / Cmd+Shift+T)
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toUpperCase() === "T") {
         e.preventDefault();
-        handleClearNormalTags();
+        handleClearAllTags();
         return;
       }
 
@@ -538,7 +540,7 @@ const App = (): React.JSX.Element => {
     selectedItemId,
     activeItem,
     handleExport,
-    handleClearNormalTags,
+    handleClearAllTags,
     handleConfirmRow,
     handleToggleStatus,
   ]);
@@ -704,10 +706,9 @@ const App = (): React.JSX.Element => {
             <SubtitleEditor
               item={activeItem}
               onSave={handleSaveEditor}
-              onClearTags={handleClearNormalTags}
+              onClearTags={handleClearAllTags}
               availableStyles={availableStyles}
               isAssFile={isAssFile}
-              validationConfig={validationConfig}
               hasActiveFile={!!activeFileId}
             />
             {activeFile &&
