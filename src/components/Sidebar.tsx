@@ -111,7 +111,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => onSwitchFile(file.id)}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <FileText size={16} className={isActive ? "text-primary" : "text-outline"} />
+                    <FileText
+                      size={16}
+                      className={`flex-shrink-0 ${isActive ? "text-primary" : "text-outline"}`}
+                    />
                     <span className="font-label-caps text-label-caps truncate text-left">
                       {file.name}
                     </span>

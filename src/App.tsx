@@ -708,6 +708,7 @@ const App = (): React.JSX.Element => {
               availableStyles={availableStyles}
               isAssFile={isAssFile}
               validationConfig={validationConfig}
+              hasActiveFile={!!activeFileId}
             />
             {activeFile &&
               (() => {
