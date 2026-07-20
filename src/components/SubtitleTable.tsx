@@ -62,6 +62,10 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
     cols.push({
       id: "select",
       header: "",
+      size: 40,
+      minSize: 40,
+      maxSize: 40,
+      enableResizing: false,
       cell: ({ row }) => {
         const item = row.original;
         const isChecked = item.status === "confirmed_sign";
@@ -84,6 +88,8 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       cols.push({
         accessorKey: "startTime",
         header: "Start",
+        size: 100,
+        minSize: 80,
         cell: ({ getValue }) => (
           <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>
         ),
@@ -94,6 +100,8 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       cols.push({
         accessorKey: "endTime",
         header: "End",
+        size: 100,
+        minSize: 80,
         cell: ({ getValue }) => (
           <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>
         ),
@@ -105,6 +113,8 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
         cols.push({
           accessorKey: "style",
           header: "Style",
+          size: 120,
+          minSize: 80,
           cell: ({ getValue }) => (
             <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>
           ),
@@ -114,6 +124,8 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
         cols.push({
           accessorKey: "actor",
           header: "Actor",
+          size: 120,
+          minSize: 80,
           cell: ({ getValue }) => (
             <span className="font-body-sm text-body-sm">{getValue() as string}</span>
           ),
@@ -123,6 +135,8 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
         cols.push({
           accessorKey: "effect",
           header: "Effect",
+          size: 100,
+          minSize: 80,
           cell: ({ getValue }) => (
             <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>
           ),
@@ -134,6 +148,8 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       cols.push({
         accessorKey: "content",
         header: "Content",
+        size: 500,
+        minSize: 150,
         cell: ({ getValue }) => (
           <span className="font-body-md text-body-md whitespace-pre-wrap">
             {getValue() as string}
@@ -146,6 +162,10 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       {
         id: "status-indicator",
         header: "",
+        size: 40,
+        minSize: 40,
+        maxSize: 40,
+        enableResizing: false,
         cell: ({ row }) => {
           const item = row.original;
           const reasons = getValidationReasons(item, validationConfig);
@@ -187,6 +207,10 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       {
         id: "row-actions",
         header: "",
+        size: 80,
+        minSize: 80,
+        maxSize: 80,
+        enableResizing: false,
         cell: ({ row }) => {
           const item = row.original;
           return (
@@ -231,6 +255,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
   const table = useReactTable({
     data: items,
     columns,
+    columnResizeMode: "onChange",
     state: {
       sorting,
       globalFilter,
@@ -283,28 +308,59 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       </div>
 
       {/* Main Subtitle Table list */}
-      <div className="flex-1 overflow-y-auto">
-        <table className="w-full border-collapse text-left select-none">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden">
+        <table
+          className="w-full border-collapse text-left select-none"
+          style={{ tableLayout: "fixed" }}
+        >
           <thead className="sticky top-0 bg-surface-container-low z-20 border-b border-outline-variant">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    className="px-cell-padding-x py-2 font-label-caps text-label-caps text-on-surface-variant cursor-pointer hover:text-primary transition-colors"
-                    onClick={
-                      header.column.getCanSort()
-                        ? header.column.getToggleSortingHandler()
-                        : undefined
-                    }
-                  >
-                    <div className="flex items-center gap-1">
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                      {header.column.getIsSorted() === "asc" && " ▴"}
-                      {header.column.getIsSorted() === "desc" && " ▾"}
-                    </div>
-                  </th>
-                ))}
+                {headerGroup.headers.map((header) => {
+                  const isFluid = header.column.id === "content";
+                  return (
+                    <th
+                      key={header.id}
+                      style={{
+                        width: isFluid ? "auto" : header.getSize(),
+                        minWidth: header.getSize(),
+                        position: "relative",
+                      }}
+                      className="px-cell-padding-x py-2 font-label-caps text-label-caps text-on-surface-variant group/header transition-colors"
+                    >
+                      <div
+                        className="flex items-center gap-1 cursor-pointer hover:text-primary transition-colors"
+                        onClick={
+                          header.column.getCanSort()
+                            ? header.column.getToggleSortingHandler()
+                            : undefined
+                        }
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {header.column.getIsSorted() === "asc" && " ▴"}
+                        {header.column.getIsSorted() === "desc" && " ▾"}
+                      </div>
+                      {header.column.getCanResize() && (
+                        <div
+                          onMouseDown={(e) => {
+                            header.getResizeHandler()(e);
+                            e.stopPropagation();
+                          }}
+                          onTouchStart={(e) => {
+                            header.getResizeHandler()(e);
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className={`absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none hover:bg-primary/50 transition-colors z-30 ${
+                            header.column.getIsResizing()
+                              ? "bg-primary w-2"
+                              : "bg-outline-variant/30"
+                          }`}
+                        />
+                      )}
+                    </th>
+                  );
+                })}
               </tr>
             ))}
           </thead>
@@ -333,11 +389,27 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
 
               return (
                 <tr key={row.id} className={rowClass} onClick={() => onSelectRow(item)}>
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-cell-padding-x py-2 align-middle">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const isFluid = cell.column.id === "content";
+                    return (
+                      <td
+                        key={cell.id}
+                        style={{
+                          width: isFluid ? "auto" : cell.column.getSize(),
+                          minWidth: cell.column.getSize(),
+                        }}
+                        className="px-cell-padding-x py-2 align-middle overflow-hidden text-ellipsis whitespace-nowrap"
+                      >
+                        {cell.column.id === "content" ? (
+                          <span className="font-body-md text-body-md whitespace-pre-wrap">
+                            {cell.getValue() as string}
+                          </span>
+                        ) : (
+                          flexRender(cell.column.columnDef.cell, cell.getContext())
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               );
             })}
