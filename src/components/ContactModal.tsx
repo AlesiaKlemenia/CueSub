@@ -56,9 +56,6 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
             <h3 className="font-headline-md text-headline-md text-on-surface">
               Support &amp; Rules Suggestion
             </h3>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Contribute to CueSub Precision Editorial v2.4
-            </p>
           </div>
           <button
             onClick={onClose}

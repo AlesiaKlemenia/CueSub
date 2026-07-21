@@ -47,11 +47,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     >
       {/* Sidebar Header */}
       <div className="p-4 border-b border-outline-variant">
-        <div className="flex justify-between items-center mb-1">
+        <div className="mb-1">
           <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
             Project Session
           </span>
-          <span className="font-mono-sm text-mono-sm text-primary">v2.4</span>
         </div>
         <p className="font-body-sm text-body-sm text-on-surface-variant opacity-70">
           {files.length} {files.length === 1 ? "File" : "Files"} Active
