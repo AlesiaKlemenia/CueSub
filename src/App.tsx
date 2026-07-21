@@ -664,25 +664,25 @@ const App = (): React.JSX.Element => {
             <div className="w-full mt-8 text-on-surface-variant border-t border-outline-variant/30 pt-4 font-mono-sm text-[11px]">
               <div className="flex gap-6">
                 <span className="flex items-center gap-2">
-                  <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded border border-outline-variant/35 shadow-sm font-mono-sm text-[11px]">
-                    Arrow Keys
+                  <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
+                    ⇅ Keys
                   </kbd>
                   <span className="text-on-surface-variant">Navigate</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded border border-outline-variant/35 shadow-sm font-mono-sm text-[11px]">
+                  <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                     Space
                   </kbd>
                   <span className="text-on-surface-variant">Toggle Status</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded border border-outline-variant/35 shadow-sm font-mono-sm text-[11px]">
+                  <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                     Enter
                   </kbd>
                   <span className="text-on-surface-variant">Confirm Sign</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded border border-outline-variant/35 shadow-sm font-mono-sm text-[11px]">
+                  <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                     Ctrl+E
                   </kbd>
                   <span className="text-on-surface-variant">Export</span>
@@ -767,36 +767,36 @@ const App = (): React.JSX.Element => {
       <footer className="fixed bottom-0 left-0 w-full h-8 flex items-center px-container-padding justify-between z-50 bg-surface-container-lowest text-on-surface-variant border-t border-outline-variant select-none">
         <div className="flex items-center gap-6">
           {files.length > 0 && (
-            <div className="hidden md:flex items-center gap-6 font-mono-sm text-mono-sm text-[11px]">
+            <div className="hidden md:flex items-center gap-6 font-mono text-[11px]">
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
-                  ↑↓ Keys
+                  ⇅ Keys
                 </kbd>
-                <span className="text-on-surface-variant">Navigate</span>
+                <span className="kbd-shortcut-label">Navigate</span>
               </span>
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                   Space
                 </kbd>
-                <span className="text-on-surface-variant">Toggle Status</span>
+                <span className="kbd-shortcut-label">Toggle Status</span>
               </span>
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                   Enter
                 </kbd>
-                <span className="text-on-surface-variant">Confirm Sign</span>
+                <span className="kbd-shortcut-label">Confirm Sign</span>
               </span>
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                   Ctrl+Shift+T
                 </kbd>
-                <span className="text-on-surface-variant">Clear Tags</span>
+                <span className="kbd-shortcut-label">Clear Tags</span>
               </span>
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                   Ctrl+E
                 </kbd>
-                <span className="text-on-surface-variant">Export</span>
+                <span className="kbd-shortcut-label">Export</span>
               </span>
             </div>
           )}

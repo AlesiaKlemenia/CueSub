@@ -107,3 +107,17 @@
   background-color: var(--color-surface-container) !important;
   transform: scale(1.01);
 }
+
+.kbd-shortcut-label {
+  color: #575e71;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+  font-size: 11px;
+  user-select: none;
+  display: inline-block;
+}
+
+.dark .kbd-shortcut-label {
+  color: #a9b1d6;
+}
