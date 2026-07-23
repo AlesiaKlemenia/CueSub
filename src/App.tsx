@@ -444,34 +444,18 @@ const App = (): React.JSX.Element => {
     }
   };
 
-  // Keyboard navigation & hotkeys (ArrowUp/Down, Space, Enter, Ctrl+Shift+T, Ctrl+E, Ctrl+S)
+  // Keyboard navigation & hotkeys (ArrowUp/Down, Space, Ctrl+Alt+T, Ctrl+E)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
-      // 1. Save (Ctrl+S / Cmd+S)
-      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
-        e.preventDefault();
-        if (activeItem) {
-          // If inputs are currently active, they are synced on submit/blur but we force save
-          const textInput = document.activeElement as HTMLInputElement;
-          if (textInput && textInput.tagName === "INPUT") {
-            textInput.blur(); // Triggers blur which updates state
-          }
-          // The SubtitleEditor saves internal state. To make Ctrl+S save from everywhere,
-          // it's best to trigger the save action.
-          console.info("Saving item via Ctrl+S");
-        }
-        return;
-      }
-
-      // 2. Fast Export (Ctrl+E / Cmd+E)
-      if ((e.ctrlKey || e.metaKey) && e.key === "e") {
+      // 1. Fast Export (Ctrl+E / Cmd+E)
+      if ((e.ctrlKey || e.metaKey) && e.code === "KeyE") {
         e.preventDefault();
         handleExport();
         return;
       }
 
-      // 3. Clear Tags (Ctrl+Shift+T / Cmd+Shift+T)
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toUpperCase() === "T") {
+      // 2. Clear Tags (Ctrl+Alt+T / Cmd+Alt+T)
+      if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === "KeyT") {
         e.preventDefault();
         handleClearAllTags();
         return;
@@ -491,7 +475,7 @@ const App = (): React.JSX.Element => {
       const itemsList = activeFile.items;
       const currentIndex = itemsList.findIndex((item) => item.id === selectedItemId);
 
-      // 4. Navigate Up (ArrowUp)
+      // 3. Navigate Up (ArrowUp)
       if (e.key === "ArrowUp") {
         e.preventDefault();
         if (currentIndex > 0) {
@@ -501,7 +485,7 @@ const App = (): React.JSX.Element => {
         }
       }
 
-      // 5. Navigate Down (ArrowDown)
+      // 4. Navigate Down (ArrowDown)
       if (e.key === "ArrowDown") {
         e.preventDefault();
         if (currentIndex < itemsList.length - 1) {
@@ -511,22 +495,11 @@ const App = (): React.JSX.Element => {
         }
       }
 
-      // 6. Toggle Checkbox (Space)
+      // 5. Toggle Checkbox (Space)
       if (e.key === " ") {
         e.preventDefault();
         if (selectedItemId) {
           handleToggleStatus(selectedItemId);
-        }
-      }
-
-      // 7. Confirm Sign Warning (Enter)
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (selectedItemId) {
-          const item = itemsList.find((i) => i.id === selectedItemId);
-          if (item?.status === "suspected") {
-            handleConfirmRow(selectedItemId);
-          }
         }
       }
     };
@@ -677,9 +650,9 @@ const App = (): React.JSX.Element => {
                 </span>
                 <span className="flex items-center gap-2">
                   <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
-                    Enter
+                    Ctrl+Alt+T
                   </kbd>
-                  <span className="text-on-surface-variant">Confirm Sign</span>
+                  <span className="text-on-surface-variant">Clear Tags</span>
                 </span>
                 <span className="flex items-center gap-2">
                   <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
@@ -782,13 +755,7 @@ const App = (): React.JSX.Element => {
               </span>
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
-                  Enter
-                </kbd>
-                <span className="kbd-shortcut-label">Confirm Sign</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
-                  Ctrl+Shift+T
+                  Ctrl+Alt+T
                 </kbd>
                 <span className="kbd-shortcut-label">Clear Tags</span>
               </span>
