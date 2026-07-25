@@ -10,6 +10,7 @@ import { SubtitleEditor } from "./components/SubtitleEditor";
 import { SubtitleTable } from "./components/SubtitleTable";
 import { WarningModal } from "./components/WarningModal";
 import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "./types";
+import { detectSystemLanguage, Language, translations } from "./utils/i18n";
 import { parseASS, parseSRT, parseVTT } from "./utils/subtitleParsers";
 import { calculateStatus, stripTags } from "./utils/validation";
 
@@ -29,6 +30,7 @@ const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): 
 };
 
 const App = (): React.JSX.Element => {
+  const [lang, setLang] = useState<Language>(() => detectSystemLanguage());
   const [files, setFiles] = useState<SubtitleFile[]>([]);
   const [activeFileId, setActiveFileId] = useState<string | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
@@ -40,6 +42,18 @@ const App = (): React.JSX.Element => {
   const [warningOpen, setWarningOpen] = useState(false);
   const sidebarWidth = 280;
   const [sidebarVisible, setSidebarVisible] = useState(true);
+
+  const t = translations[lang];
+
+  const handleToggleLang = (): void => {
+    const nextLang = lang === "ru" ? "en" : "ru";
+    setLang(nextLang);
+    try {
+      localStorage.setItem("cuesub_lang", nextLang);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   // Validation Rules Configuration
   const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>({
@@ -430,7 +444,8 @@ const App = (): React.JSX.Element => {
     let vttText = "WEBVTT\n\n";
     exportItems.forEach((item) => {
       const cleanContent = stripTags(item.content).replace(/\\N/gi, "\n").replace(/\n+$/, "");
-      const formatTime = (t: string): string => (t.startsWith("00:") ? t.substring(3) : t);
+      const formatTime = (timeStr: string): string =>
+        timeStr.startsWith("00:") ? timeStr.substring(3) : timeStr;
       vttText += `${formatTime(item.startTime)} --> ${formatTime(item.endTime)}\n`;
       vttText += `${cleanContent}\n\n`;
     });
@@ -688,6 +703,9 @@ const App = (): React.JSX.Element => {
         }}
         isSidebarVisible={sidebarVisible}
         onToggleSidebar={() => setSidebarVisible((prev) => !prev)}
+        lang={lang}
+        onToggleLang={handleToggleLang}
+        t={t}
       />
 
       {files.length === 0 ? (
@@ -719,26 +737,12 @@ const App = (): React.JSX.Element => {
               </div>
               <div className="text-center z-10">
                 <h2 className="font-headline-md text-headline-md text-on-surface mb-1">
-                  Drag &amp; Drop Subtitles
+                  {t.dragDropTitle}
                 </h2>
-                <p className="text-on-surface-variant font-body-sm text-body-sm">
-                  Drop your{" "}
-                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">
-                    .ASS
-                  </span>
-                  ,{" "}
-                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">
-                    .SRT
-                  </span>
-                  , or{" "}
-                  <span className="font-mono-sm text-mono-sm bg-surface-variant px-1 rounded">
-                    .VTT
-                  </span>{" "}
-                  files here.
-                </p>
+                <p className="text-on-surface-variant font-body-sm text-body-sm">{t.dragDropSub}</p>
                 <div className="mt-4 flex items-center justify-center gap-2">
                   <span className="text-outline font-label-caps text-label-caps uppercase tracking-widest text-[10px]">
-                    Encoding:
+                    {t.encoding}:
                   </span>
                   <select
                     value={encoding}
@@ -812,6 +816,7 @@ const App = (): React.JSX.Element => {
                 encoding={encoding}
                 onEncodingChange={setEncoding}
                 width={sidebarWidth}
+                t={t}
               />
             </>
           )}
@@ -824,10 +829,9 @@ const App = (): React.JSX.Element => {
                 className="flex-1 flex flex-col justify-center items-center p-8 bg-surface text-on-surface h-full space-y-4"
               >
                 <div className="max-w-md text-center space-y-3">
-                  <h3 className="text-lg font-semibold text-rose-500">Workspace rendering error</h3>
+                  <h3 className="text-lg font-semibold text-rose-500">{t.workspaceErrorTitle}</h3>
                   <p className="text-sm text-on-surface-variant leading-relaxed">
-                    The subtitle list could not be displayed due to a file markup error. Please
-                    switch to a different file in the sidebar or submit a bug report.
+                    {t.workspaceErrorDesc}
                   </p>
                   <div className="bg-surface-container-lowest p-3 rounded text-[11px] font-mono text-left text-on-surface-variant overflow-auto max-h-32 border border-outline-variant/30">
                     {error.message}
@@ -842,13 +846,13 @@ const App = (): React.JSX.Element => {
                       }}
                       className="px-4 py-2 bg-[#fee2e2] dark:bg-[#7f1d1d] text-[#991b1b] dark:text-[#fca5a5] text-sm font-medium rounded hover:opacity-90 transition-all active:scale-[0.98]"
                     >
-                      Close file
+                      {t.closeFile}
                     </button>
                     <button
                       onClick={() => setSupportOpen(true)}
                       className="px-4 py-2 bg-primary text-on-primary text-sm font-medium rounded hover:opacity-90 transition-all active:scale-[0.98]"
                     >
-                      Write to support
+                      {t.writeSupport}
                     </button>
                   </div>
                 </div>
@@ -866,6 +870,7 @@ const App = (): React.JSX.Element => {
                 availableStyles={availableStyles}
                 isAssFile={isAssFile}
                 hasActiveFile={!!activeFileId}
+                t={t}
               />
               {activeFile &&
                 (() => {
@@ -895,6 +900,7 @@ const App = (): React.JSX.Element => {
                       onIgnoreRow={handleIgnoreRow}
                       isAssFile={isAssFile}
                       validationConfig={validationConfig}
+                      t={t}
                     />
                   );
                 })()}
@@ -912,33 +918,33 @@ const App = (): React.JSX.Element => {
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                   ⇅ Keys
                 </kbd>
-                <span className="kbd-shortcut-label">Navigate</span>
+                <span className="kbd-shortcut-label">{t.navigate}</span>
               </span>
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                   Space
                 </kbd>
-                <span className="kbd-shortcut-label">Toggle Status</span>
+                <span className="kbd-shortcut-label">{t.toggleStatus}</span>
               </span>
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                   Ctrl+Alt+T
                 </kbd>
-                <span className="kbd-shortcut-label">Clear Tags</span>
+                <span className="kbd-shortcut-label">{t.clearTags}</span>
               </span>
               <span className="flex items-center gap-2">
                 <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
                   Ctrl+E
                 </kbd>
-                <span className="kbd-shortcut-label">Export</span>
+                <span className="kbd-shortcut-label">{t.fastExport}</span>
               </span>
             </div>
           )}
         </div>
         <div className="flex items-center gap-4 font-mono-sm text-mono-sm text-[11px]">
           <span className="flex items-center gap-1 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> SYSTEM
-            READY
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>{" "}
+            {t.systemReady}
           </span>
         </div>
       </footer>
@@ -948,13 +954,14 @@ const App = (): React.JSX.Element => {
         isOpen={supportOpen}
         onClose={() => setSupportOpen(false)}
         onSubmit={handleSubmitFeedback}
+        t={t}
       />
 
       {/* Warning Modal */}
       <WarningModal
         isOpen={warningOpen}
         onClose={() => setWarningOpen(false)}
-        message="Please make a decision on all orange rows (under review) before exporting."
+        message={t.warningDesc}
       />
 
       {/* Validation Rules Settings Modal */}
@@ -963,6 +970,7 @@ const App = (): React.JSX.Element => {
         onClose={() => setSettingsOpen(false)}
         config={validationConfig}
         onChangeConfig={setValidationConfig}
+        t={t}
       />
     </div>
   );

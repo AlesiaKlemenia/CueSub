@@ -7,10 +7,11 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { AlertTriangle, Check, CheckCircle, EyeOff, Search, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, EyeOff, Search, XCircle } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
 import { SubtitleItem, ValidationRulesConfig } from "../types";
+import { translations } from "../utils/i18n";
 import { calculateStatus, getValidationReasons } from "../utils/validation";
 
 interface SubtitleTableProps {
@@ -24,6 +25,7 @@ interface SubtitleTableProps {
   onIgnoreRow: (id: string) => void;
   isAssFile: boolean;
   validationConfig: ValidationRulesConfig;
+  t: (typeof translations)["ru"];
 }
 
 export const SubtitleTable: React.FC<SubtitleTableProps> = ({
@@ -37,6 +39,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
   onIgnoreRow,
   isAssFile,
   validationConfig,
+  t,
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
@@ -88,7 +91,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
     if (hasValue("startTime")) {
       cols.push({
         accessorKey: "startTime",
-        header: "Start",
+        header: t.startTime,
         size: 100,
         minSize: 80,
         cell: ({ getValue }) => (
@@ -100,7 +103,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
     if (hasValue("endTime")) {
       cols.push({
         accessorKey: "endTime",
-        header: "End",
+        header: t.endTime,
         size: 100,
         minSize: 80,
         cell: ({ getValue }) => (
@@ -113,7 +116,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       if (hasValue("style")) {
         cols.push({
           accessorKey: "style",
-          header: "Style",
+          header: t.style,
           size: 120,
           minSize: 80,
           cell: ({ getValue }) => (
@@ -124,7 +127,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       if (hasValue("actor")) {
         cols.push({
           accessorKey: "actor",
-          header: "Actor",
+          header: t.actor,
           size: 120,
           minSize: 80,
           cell: ({ getValue }) => (
@@ -135,7 +138,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       if (hasValue("effect")) {
         cols.push({
           accessorKey: "effect",
-          header: "Effect",
+          header: t.effect,
           size: 100,
           minSize: 80,
           cell: ({ getValue }) => (
@@ -148,7 +151,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
     if (hasValue("content")) {
       cols.push({
         accessorKey: "content",
-        header: "Content",
+        header: t.content,
         size: 500,
         minSize: 150,
         cell: ({ getValue }) => (
@@ -159,104 +162,83 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
       });
     }
 
-    cols.push(
-      {
-        id: "status-indicator",
-        header: "",
-        size: 40,
-        minSize: 40,
-        maxSize: 40,
-        enableResizing: false,
-        cell: ({ row }) => {
-          const item = row.original;
-          const reasons = getValidationReasons(item, validationConfig);
-          const isManual =
-            item.status === "confirmed_sign" &&
-            calculateStatus(item, validationConfig) !== "confirmed_sign";
-          const titleText = isManual
-            ? "Подтверждено вручную"
-            : reasons.length > 0
-              ? `Правила: ${reasons.join(", ")}`
-              : item.status === "confirmed_sign"
-                ? "Надпись"
-                : item.status === "suspected"
-                  ? "Под вопросом"
-                  : "Обычный субтитр";
+    // Actions column
+    cols.push({
+      id: "actions",
+      header: "",
+      size: 110,
+      minSize: 110,
+      maxSize: 110,
+      enableResizing: false,
+      cell: ({ row }) => {
+        const item = row.original;
 
-          switch (item.status) {
-            case "confirmed_sign":
-              return (
-                <span title={titleText}>
-                  <XCircle size={16} className="text-error" />
-                </span>
-              );
-            case "suspected":
-              return (
-                <span title={titleText}>
-                  <AlertTriangle size={16} className="text-tertiary" />
-                </span>
-              );
-            default:
-              return (
-                <span title={titleText}>
-                  <CheckCircle size={16} className="text-emerald-500 opacity-20" />
-                </span>
-              );
-          }
-        },
-      },
-      {
-        id: "row-actions",
-        header: "",
-        size: 80,
-        minSize: 80,
-        maxSize: 80,
-        enableResizing: false,
-        cell: ({ row }) => {
-          const item = row.original;
+        const effectiveStatus = calculateStatus(item, validationConfig);
+
+        if (effectiveStatus === "suspected") {
+          const reasons = getValidationReasons(item, validationConfig);
           return (
-            <div
-              className={`flex gap-1 justify-end transition-opacity ${
-                item.status === "suspected" ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-              }`}
-            >
-              {item.status === "suspected" && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onConfirmRow(item.id);
-                  }}
-                  className="p-1 hover:bg-surface-container-high rounded text-emerald-400"
-                  title="Confirm Sign"
-                >
-                  <Check size={14} />
-                </button>
-              )}
-              {(item.status === "suspected" || item.status === "confirmed_sign") && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onIgnoreRow(item.id);
-                  }}
-                  className="p-1 hover:bg-surface-container-high rounded text-on-surface-variant"
-                  title="Dismiss/Ignore"
-                >
-                  <EyeOff size={14} />
-                </button>
-              )}
+            <div className="flex items-center gap-1">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onConfirmRow(item.id);
+                }}
+                className="p-1 hover:bg-surface-container-highest text-error hover:text-error/80 transition-colors rounded"
+                title="Подтвердить надпись / Confirm Sign"
+              >
+                <CheckCircle size={15} />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onIgnoreRow(item.id);
+                }}
+                className="p-1 hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors rounded"
+                title="Игнорировать / Ignore Warning"
+              >
+                <EyeOff size={15} />
+              </button>
+              <div
+                className="p-1 text-tertiary cursor-help"
+                title={
+                  reasons.length > 0 ? reasons.join("\n") : "Проверьте оформление или синтаксис"
+                }
+              >
+                <AlertTriangle size={15} />
+              </div>
             </div>
           );
-        },
-      }
-    );
+        }
+
+        if (effectiveStatus === "confirmed_sign") {
+          return (
+            <div className="flex items-center gap-1">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onConfirmRow(item.id);
+                }}
+                className="p-1 hover:bg-surface-container-highest text-error hover:text-error/80 transition-colors rounded"
+                title="Снять отметку надписи"
+              >
+                <XCircle size={15} />
+              </button>
+              <span className="text-[11px] font-bold text-error uppercase">Sign</span>
+            </div>
+          );
+        }
+
+        return null;
+      },
+    });
 
     return cols;
-  }, [isAssFile, items, onToggleStatus, validationConfig, onConfirmRow, onIgnoreRow]);
+  }, [items, isAssFile, onToggleStatus, onConfirmRow, onIgnoreRow, validationConfig, t]);
 
   const table = useReactTable({
     data: items,
     columns,
-    columnResizeMode: "onChange",
     state: {
       sorting,
       globalFilter,
@@ -281,7 +263,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
             type="text"
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
-            placeholder="Search all fields"
+            placeholder={t.searchPlaceholder}
             className="w-full pl-9 pr-4 py-1.5 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary"
           />
         </div>
@@ -435,7 +417,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
                   colSpan={columns.length}
                   className="px-6 py-12 text-center text-on-surface-variant opacity-60 font-body-md"
                 >
-                  No subtitle events match search filter.
+                  {t.noMatchingEvents}
                 </td>
               </tr>
             )}

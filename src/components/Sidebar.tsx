@@ -2,6 +2,7 @@ import { FileText, HelpCircle, Plus, Settings, Trash2 } from "lucide-react";
 import React, { useRef } from "react";
 
 import { SubtitleFile } from "../types";
+import { translations } from "../utils/i18n";
 
 interface SidebarProps {
   files: SubtitleFile[];
@@ -14,6 +15,7 @@ interface SidebarProps {
   encoding: "utf-8" | "windows-1251";
   onEncodingChange: (enc: "utf-8" | "windows-1251") => void;
   width: number;
+  t: (typeof translations)["ru"];
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -27,6 +29,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   encoding,
   onEncodingChange,
   width,
+  t,
 }) => {
   const [isDragging, setIsDragging] = React.useState(false);
   const dragCounter = React.useRef(0);
@@ -86,11 +89,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="p-4 border-b border-outline-variant">
         <div className="mb-1">
           <span className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">
-            Project Session
+            {t.projectSession}
           </span>
         </div>
         <p className="font-body-sm text-body-sm text-on-surface-variant opacity-70">
-          {files.length} {files.length === 1 ? "File" : "Files"} Active
+          {files.length} {t.filesActive}
         </p>
       </div>
 
@@ -100,7 +103,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={handleUploadClick}
           className="w-full flex items-center justify-between px-3 py-2 bg-primary text-on-primary font-bold rounded hover:opacity-90 transition-all text-body-sm"
         >
-          <span className="font-label-caps text-label-caps uppercase tracking-wider">New File</span>
+          <span className="font-label-caps text-label-caps uppercase tracking-wider">
+            {t.newFile}
+          </span>
           <Plus size={16} />
         </button>
         <input
@@ -114,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Encoding Selector */}
         <div className="flex items-center justify-between text-body-sm px-1 mt-1">
-          <span className="text-on-surface-variant text-[11px] font-label-caps">Encoding:</span>
+          <span className="text-on-surface-variant text-[11px] font-label-caps">{t.encoding}</span>
           <select
             value={encoding}
             onChange={(e) => onEncodingChange(e.target.value as "utf-8" | "windows-1251")}
@@ -130,7 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <nav className="flex-1 overflow-y-auto py-2">
         {files.length === 0 ? (
           <div className="px-4 py-8 text-center text-on-surface-variant opacity-50 font-body-sm">
-            No files imported.
+            {t.noFilesImported}
           </div>
         ) : (
           <div className="px-2 space-y-1">
@@ -161,7 +166,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onDeleteFile(file.id);
                     }}
                     className="opacity-0 group-hover:opacity-100 p-1 text-on-surface-variant hover:text-error transition-all rounded hover:bg-surface-container-lowest"
-                    title="Remove file"
+                    title={t.removeFile}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -179,14 +184,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="flex-1 flex items-center justify-center gap-2 py-2 text-on-surface-variant hover:text-primary transition-colors text-body-sm hover:bg-surface-container-high rounded"
         >
           <Settings size={16} />
-          <span className="font-label-caps text-label-caps">Settings</span>
+          <span className="font-label-caps text-label-caps">{t.settings}</span>
         </button>
         <button
           onClick={onOpenSupport}
           className="flex-1 flex items-center justify-center gap-2 py-2 text-on-surface-variant hover:text-primary transition-colors text-body-sm hover:bg-surface-container-high rounded"
         >
           <HelpCircle size={16} />
-          <span className="font-label-caps text-label-caps">Support</span>
+          <span className="font-label-caps text-label-caps">{t.support}</span>
         </button>
       </div>
     </aside>

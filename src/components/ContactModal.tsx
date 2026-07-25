@@ -1,13 +1,16 @@
 import { Check, Loader2, Lock, Send, X } from "lucide-react";
 import React, { useState } from "react";
 
+import { translations } from "../utils/i18n";
+
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: { type: string; description: string; attachDump: boolean }) => Promise<boolean>;
+  t: (typeof translations)["ru"];
 }
 
-export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onSubmit }) => {
+export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onSubmit, t }) => {
   const [type, setType] = useState("bug");
   const [description, setDescription] = useState("");
   const [attachDump, setAttachDump] = useState(true);
@@ -20,7 +23,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
   const handleSubmit = async (e: React.FormEvent<Element>): Promise<void> => {
     e.preventDefault();
     if (!description.trim()) {
-      setErrorMsg("Please enter a description.");
+      setErrorMsg(t.descPlaceholder);
       return;
     }
 
@@ -37,11 +40,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
           onClose();
         }, 2000);
       } else {
-        setErrorMsg("Failed to send report. Please check configuration.");
+        setErrorMsg(t.sendError);
       }
     } catch (err) {
       console.error(err);
-      setErrorMsg("An unexpected error occurred.");
+      setErrorMsg(t.sendError);
     } finally {
       setLoading(false);
     }
@@ -60,9 +63,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
           <div>
-            <h3 className="font-headline-md text-headline-md text-on-surface">
-              Support &amp; Rules Suggestion
-            </h3>
+            <h3 className="font-headline-md text-headline-md text-on-surface">{t.contactTitle}</h3>
           </div>
           <button
             onClick={onClose}
@@ -83,23 +84,23 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
           {/* Issue Type */}
           <div className="space-y-2">
             <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">
-              Issue Type
+              {t.issueType}
             </label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
               className="w-full bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md py-2.5 px-3 rounded focus:ring-0 focus:border-primary cursor-pointer focus:outline-none"
             >
-              <option value="bug">Bug Report</option>
-              <option value="rule">New Rule Suggestion</option>
-              <option value="format">New Format Request</option>
+              <option value="bug">{t.typeBug}</option>
+              <option value="rule">{t.typeFeature}</option>
+              <option value="question">{t.typeQuestion}</option>
             </select>
           </div>
 
           {/* Description */}
           <div className="space-y-2">
             <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase">
-              Description
+              {t.description}
             </label>
             <textarea
               value={description}
@@ -108,7 +109,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
                 if (errorMsg) setErrorMsg("");
               }}
               className="w-full bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md p-3 rounded focus:ring-0 focus:border-primary resize-none placeholder:text-outline focus:outline-none"
-              placeholder="Provide details about the rule logic or bug encountered..."
+              placeholder={t.descPlaceholder}
               rows={5}
             ></textarea>
           </div>
@@ -117,10 +118,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
           <div className="flex items-start justify-between gap-4 p-4 bg-surface-container-low border border-outline-variant rounded">
             <div className="space-y-1 text-left">
               <p className="font-body-md text-body-md text-on-surface font-semibold">
-                Attach Diagnostics Dump
+                {t.attachDump}
               </p>
               <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                Includes active file stats, loaded rules, and system details.
+                {t.contactDesc}
               </p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer mt-1">
@@ -138,7 +139,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
           <div className="flex items-center justify-between pt-2">
             <div className="flex items-center gap-1.5 text-on-surface-variant">
               <Lock size={14} />
-              <span className="font-mono-sm text-mono-sm">Secure Transfer</span>
+              <span className="font-mono-sm text-mono-sm">SSL / TLS</span>
             </div>
             <div className="flex gap-3">
               <button
@@ -146,7 +147,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
                 onClick={onClose}
                 className="px-6 py-2 border border-outline-variant font-label-caps text-label-caps hover:bg-surface-container-high transition-colors rounded hover:text-primary"
               >
-                Cancel
+                {t.cancel}
               </button>
               <button
                 type="submit"
@@ -160,17 +161,17 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
                 {loading ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />
-                    <span>Sending...</span>
+                    <span>{t.sending}</span>
                   </>
                 ) : success ? (
                   <>
                     <Check size={14} />
-                    <span>Sent!</span>
+                    <span>{t.sentSuccess}</span>
                   </>
                 ) : (
                   <>
                     <Send size={14} />
-                    <span>Send to Telegram</span>
+                    <span>{t.send}</span>
                   </>
                 )}
               </button>

@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 import React from "react";
 
 import { SubtitleItem } from "../types";
+import { translations } from "../utils/i18n";
 
 interface SubtitleEditorProps {
   item: SubtitleItem | null;
@@ -10,6 +11,7 @@ interface SubtitleEditorProps {
   availableStyles: string[];
   isAssFile: boolean;
   hasActiveFile: boolean;
+  t: (typeof translations)["ru"];
 }
 
 export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
@@ -19,6 +21,7 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
   availableStyles,
   isAssFile,
   hasActiveFile,
+  t,
 }) => {
   const handleChange = (field: keyof SubtitleItem, value: string): void => {
     if (!item) return;
@@ -42,7 +45,7 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
         <div className="flex gap-3">
           <div className="w-28 md:w-32 flex-shrink-0">
             <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
-              Start Time
+              {t.startTime}
             </label>
             <input
               type="text"
@@ -55,7 +58,7 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
           </div>
           <div className="w-28 md:w-32 flex-shrink-0">
             <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
-              End Time
+              {t.endTime}
             </label>
             <input
               type="text"
@@ -72,7 +75,7 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
         <div className="flex gap-3">
           <div className="w-28 md:w-32 flex-shrink-0">
             <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
-              Style
+              {t.style}
             </label>
             {isAssFile ? (
               <select
@@ -81,7 +84,7 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
                 onChange={(e) => handleChange("style", e.target.value)}
                 className="w-full bg-surface-container-lowest border border-outline-variant font-mono-sm text-mono-sm text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none cursor-pointer disabled:bg-surface-container disabled:cursor-not-allowed"
               >
-                <option value="">(None)</option>
+                <option value="">{t.none}</option>
                 {availableStyles.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -103,14 +106,14 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
           </div>
           <div className="w-32 md:w-40 flex-shrink-0">
             <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
-              Actor
+              {t.actor}
             </label>
             <input
               type="text"
               value={actor}
               disabled={!item || !isAssFile}
               onChange={(e) => handleChange("actor", e.target.value)}
-              placeholder={isAssFile ? "Character name" : "N/A"}
+              placeholder={isAssFile ? t.actor : "N/A"}
               className={`w-full border font-body-sm text-body-sm px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none ${
                 item && isAssFile
                   ? "bg-surface-container-lowest border-outline-variant text-on-surface"
@@ -120,14 +123,14 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
           </div>
           <div className="w-32 md:w-40 flex-shrink-0">
             <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
-              Effect
+              {t.effect}
             </label>
             <input
               type="text"
               value={effect}
               disabled={!item || !isAssFile}
               onChange={(e) => handleChange("effect", e.target.value)}
-              placeholder={isAssFile ? "Effect" : "N/A"}
+              placeholder={isAssFile ? t.effect : "N/A"}
               className={`w-full border font-body-sm text-body-sm px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none ${
                 item && isAssFile
                   ? "bg-surface-container-lowest border-outline-variant text-on-surface"
@@ -140,14 +143,14 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
         {/* Content Field */}
         <div className="flex-grow">
           <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
-            Content
+            {t.content}
           </label>
           <input
             type="text"
             value={content}
             disabled={!item}
             onChange={(e) => handleChange("content", e.target.value)}
-            placeholder={item ? "Subtitle text" : "Select a subtitle line to edit"}
+            placeholder={item ? t.content : ""}
             className="w-full bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed"
           />
         </div>
@@ -159,10 +162,10 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
             onClick={onClearTags}
             disabled={!hasActiveFile}
             className="bg-surface-variant border border-outline-variant px-4 py-1.5 font-label-caps text-label-caps text-on-surface hover:bg-outline-variant transition-colors flex items-center gap-1.5 rounded disabled:opacity-40 disabled:cursor-not-allowed font-bold"
-            title="Remove curly brace formatting tags {...} from all items in file"
+            title={t.clearTagsBtn}
           >
             <Sparkles size={14} />
-            <span>Clear Tags</span>
+            <span>{t.clearTags}</span>
           </button>
         </div>
       </div>

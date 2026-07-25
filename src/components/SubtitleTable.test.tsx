@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 
 import { SubtitleItem, ValidationRulesConfig } from "../types";
+import { translations } from "../utils/i18n";
 import { SubtitleTable } from "./SubtitleTable";
 
 jest.mock("lucide-react", () => ({
@@ -57,17 +58,18 @@ describe("SubtitleTable Component", () => {
     onIgnoreRow: jest.fn(),
     isAssFile: true,
     validationConfig: mockValidationConfig,
+    t: translations.ru,
   };
 
   test("renders all column headers correctly", () => {
     render(<SubtitleTable {...defaultProps} />);
 
-    expect(screen.getByText("Start")).toBeInTheDocument();
-    expect(screen.getByText("End")).toBeInTheDocument();
-    expect(screen.getByText("Style")).toBeInTheDocument();
-    expect(screen.getByText("Actor")).toBeInTheDocument();
-    expect(screen.getByText("Effect")).toBeInTheDocument();
-    expect(screen.getByText("Content")).toBeInTheDocument();
+    expect(screen.getByText(translations.ru.startTime)).toBeInTheDocument();
+    expect(screen.getByText(translations.ru.endTime)).toBeInTheDocument();
+    expect(screen.getByText(translations.ru.style)).toBeInTheDocument();
+    expect(screen.getByText(translations.ru.actor)).toBeInTheDocument();
+    expect(screen.getByText(translations.ru.effect)).toBeInTheDocument();
+    expect(screen.getByText(translations.ru.content)).toBeInTheDocument();
   });
 
   test("renders content cells correctly", () => {

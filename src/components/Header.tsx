@@ -1,7 +1,8 @@
-import { Download, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
+import { Download, Globe, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import React from "react";
 
 import { SubtitleItem } from "../types";
+import { Language, translations } from "../utils/i18n";
 
 interface HeaderProps {
   activeFileName: string | null;
@@ -14,6 +15,9 @@ interface HeaderProps {
   onLogoClick: () => void;
   isSidebarVisible: boolean;
   onToggleSidebar: () => void;
+  lang: Language;
+  onToggleLang: () => void;
+  t: (typeof translations)["ru"];
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -27,6 +31,9 @@ export const Header: React.FC<HeaderProps> = ({
   onLogoClick,
   isSidebarVisible,
   onToggleSidebar,
+  lang,
+  onToggleLang,
+  t,
 }) => {
   // Compute stats
   const total = items.length;
@@ -39,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           onClick={onLogoClick}
           className="font-headline-lg text-headline-lg font-bold tracking-tighter text-primary hover:opacity-85 transition-opacity focus:outline-none"
-          title="Go to file upload"
+          title={t.goToUpload}
         >
           CueSub
         </button>
@@ -49,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onToggleSidebar}
               className="p-1 hover:bg-surface-container-high rounded text-on-surface-variant transition-colors focus:outline-none"
-              title={isSidebarVisible ? "Скрыть панель" : "Показать панель"}
+              title={isSidebarVisible ? t.hideSidebar : t.showSidebar}
             >
               {isSidebarVisible ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
             </button>
@@ -57,14 +64,14 @@ export const Header: React.FC<HeaderProps> = ({
           </>
         )}
         <div className="text-body-md font-body-md text-on-surface truncate max-w-xs md:max-w-md">
-          {activeFileName ? activeFileName : "No File Loaded"}
+          {activeFileName ? activeFileName : t.noFileLoaded}
         </div>
 
         {total > 0 && (
           <div className="hidden lg:flex items-center gap-3 text-[11px] font-mono-sm pl-2">
-            <span className="text-on-surface-variant opacity-60">STATS:</span>
+            <span className="text-on-surface-variant opacity-60">{t.stats}</span>
             <span className="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface">
-              Total: {total}
+              {t.total}: {total}
             </span>
             <button
               onClick={() => onSortChange("confirmed_sign")}
@@ -73,9 +80,9 @@ export const Header: React.FC<HeaderProps> = ({
                   ? "border-error ring-1 ring-error/50"
                   : "border-error/20"
               }`}
-              title="Click to sort by Signs"
+              title={t.sortBySigns}
             >
-              Signs: {confirmed}
+              {t.signs}: {confirmed}
             </button>
             <button
               onClick={() => onSortChange("suspected")}
@@ -84,9 +91,9 @@ export const Header: React.FC<HeaderProps> = ({
                   ? "border-tertiary ring-1 ring-tertiary/50"
                   : "border-tertiary/20"
               }`}
-              title="Click to sort by Suspected"
+              title={t.sortBySuspected}
             >
-              Suspected: {suspected}
+              {t.suspected}: {suspected}
             </button>
           </div>
         )}
@@ -98,14 +105,24 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onExport}
             className="flex items-center gap-1.5 px-3 py-1 bg-primary text-on-primary font-bold rounded hover:opacity-95 transition-all text-body-sm shadow-sm"
           >
-            <span>Export .VTT</span>
+            <span>{t.exportVtt}</span>
             <Download size={14} />
           </button>
         )}
+
+        <button
+          onClick={onToggleLang}
+          className="flex items-center gap-1.5 px-2 py-1 text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors rounded text-body-sm font-bold border border-outline-variant/40"
+          title="Сменить язык / Switch language"
+        >
+          <Globe size={14} />
+          <span>{lang.toUpperCase()}</span>
+        </button>
+
         <button
           onClick={onToggleTheme}
           className="p-2 hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors rounded"
-          title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          title={darkMode ? t.switchToLight : t.switchToDark}
         >
           {darkMode ? <Sun size={16} /> : <Moon size={16} />}
         </button>

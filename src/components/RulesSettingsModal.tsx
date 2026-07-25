@@ -2,12 +2,14 @@ import { RotateCcw, Settings, X } from "lucide-react";
 import React from "react";
 
 import { ValidationRulesConfig } from "../types";
+import { translations } from "../utils/i18n";
 
 interface RulesSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   config: ValidationRulesConfig;
   onChangeConfig: (newConfig: ValidationRulesConfig) => void;
+  t: (typeof translations)["ru"];
 }
 
 export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
@@ -15,6 +17,7 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
   onClose,
   config,
   onChangeConfig,
+  t,
 }) => {
   if (!isOpen) return null;
 
@@ -62,7 +65,7 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
           <div className="flex items-center gap-2 text-primary">
             <Settings size={18} />
             <h3 className="font-headline-md text-headline-md text-on-surface">
-              Validation Rules Settings
+              {t.rulesSettingsTitle}
             </h3>
           </div>
           <button
@@ -75,35 +78,29 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
 
         {/* Modal Content */}
         <div className="p-6 space-y-6 text-left">
-          <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-            Configure validation rules to automatically scan imported files. Violations are flagged
-            in the data table for review.
-            <span className="block mt-2 text-xs italic text-on-surface-variant opacity-80">
-              Выключение правил никак не должно влиять на текущие выделения в файле. Однако
-              включение должно влиять.
-            </span>
-          </p>
-
           <div className="space-y-4">
             {/* Built-in Rule */}
             <div className="flex items-start justify-between p-3.5 bg-surface-container border border-outline-variant/50 rounded opacity-80">
               <div className="space-y-0.5 max-w-[80%]">
                 <div className="flex items-center gap-2">
                   <span className="font-body-md text-body-md text-on-surface font-semibold">
-                    Style, Actor &amp; Effect Scan (Signs)
+                    {t.ruleSignsTitle}
                   </span>
                   <span className="text-[10px] font-label-caps bg-error-container/20 border border-error/20 text-error px-1 py-0.2 rounded font-bold uppercase">
-                    Built-in
+                    {t.builtin}
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags lines where style, actor, or effect contains keywords like "sign", "text",
-                  "надпись" (Red / confirmed sign).
+                  {t.ruleSignsDesc}
                 </p>
               </div>
-              <div className="text-[11px] font-label-caps text-on-surface-variant font-bold mt-1">
-                ALWAYS ON
-              </div>
+              <label
+                className="relative inline-flex items-center cursor-not-allowed mt-1 opacity-60"
+                title={t.alwaysOn}
+              >
+                <input type="checkbox" checked={true} disabled readOnly className="sr-only peer" />
+                <div className="w-9 h-5 bg-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4"></div>
+              </label>
             </div>
 
             {/* Additional Rule #1 */}
@@ -111,14 +108,14 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
               <div className="space-y-0.5 max-w-[80%]">
                 <div className="flex items-center gap-2">
                   <span className="font-body-md text-body-md text-on-surface font-semibold">
-                    Uppercase Text Scan
+                    {t.ruleUppercase}
                   </span>
                   <span className="text-[10px] font-label-caps bg-on-tertiary-fixed-variant/10 border border-tertiary/20 text-tertiary px-1 py-0.2 rounded font-bold uppercase">
-                    Optional
+                    {t.optional}
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags lines written entirely in UPPERCASE (Orange / suspected).
+                  {t.ruleUppercaseDesc}
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer mt-1">
@@ -137,15 +134,14 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
               <div className="space-y-0.5 max-w-[80%]">
                 <div className="flex items-center gap-2">
                   <span className="font-body-md text-body-md text-on-surface font-semibold">
-                    Curly Tags Scan
+                    {t.ruleTags}
                   </span>
                   <span className="text-[10px] font-label-caps bg-on-tertiary-fixed-variant/10 border border-tertiary/20 text-tertiary px-1 py-0.2 rounded font-bold uppercase">
-                    Optional
+                    {t.optional}
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags lines containing formatting tags inside curly braces {"{...}"} (Orange /
-                  suspected).
+                  {t.ruleTagsDesc}
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer mt-1">
@@ -164,14 +160,14 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
               <div className="space-y-0.5 max-w-[80%]">
                 <div className="flex items-center gap-2">
                   <span className="font-body-md text-body-md text-on-surface font-semibold">
-                    SovetRomantica
+                    {t.ruleSovetRomantica}
                   </span>
                   <span className="text-[10px] font-label-caps bg-on-tertiary-fixed-variant/10 border border-tertiary/20 text-tertiary px-1 py-0.2 rounded font-bold uppercase">
-                    Optional
+                    {t.optional}
                   </span>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant opacity-75">
-                  Flags styles not containing "Default" (case-insensitive).
+                  {t.ruleSovetRomanticaDesc}
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer mt-1">
@@ -194,13 +190,13 @@ export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
             className="flex items-center gap-1.5 py-2 px-3 border border-outline-variant rounded hover:bg-surface-container-high transition-colors font-label-caps text-label-caps hover:text-primary"
           >
             <RotateCcw size={13} />
-            <span>Reset Default</span>
+            <span>{t.reset}</span>
           </button>
           <button
             onClick={onClose}
             className="px-6 py-2 bg-primary text-on-primary font-bold rounded hover:opacity-90 active:scale-95 transition-all font-label-caps text-label-caps shadow-sm"
           >
-            Apply Settings
+            {t.close}
           </button>
         </div>
       </div>
