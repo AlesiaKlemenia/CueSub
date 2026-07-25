@@ -365,8 +365,16 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
                   {row.getVisibleCells().map((cell, cellIndex) => {
                     const isFluid = cell.column.id === "content";
 
-                    let cellClass =
-                      "px-cell-padding-x py-2 align-middle overflow-hidden text-ellipsis whitespace-nowrap ";
+                    const isSelectCol = cell.column.id === "select";
+                    let cellClass = "py-2 align-middle ";
+
+                    if (isSelectCol) {
+                      cellClass += "px-2 text-center overflow-visible ";
+                    } else {
+                      cellClass +=
+                        "px-cell-padding-x overflow-hidden text-ellipsis whitespace-nowrap ";
+                    }
+
                     if (cellIndex === 0) {
                       cellClass += "border-l-4 ";
                       if (isSelected) {
