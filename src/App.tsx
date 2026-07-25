@@ -1,7 +1,7 @@
 import React from "react";
 
 import { MainAppContent } from "./components/layout/MainAppContent";
-import { SubtitleProvider } from "./features/subtitles/context/SubtitleContext";
+import { SubtitleProvider } from "./features/subtitles/context";
 
 const App = (): React.JSX.Element => {
   return (
