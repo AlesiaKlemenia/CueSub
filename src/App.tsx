@@ -77,7 +77,8 @@ const App = (): React.JSX.Element => {
   const [supportOpen, setSupportOpen] = useState(false);
   const [fileErrorMsg, setFileErrorMsg] = useState("");
 
-  const dropZoneRef = useRef<HTMLDivElement>(null);
+  const [isDraggingOverLanding, setIsDraggingOverLanding] = useState(false);
+  const landingDragCounterRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastToggledIdRef = useRef<string | null>(null);
 
@@ -624,26 +625,44 @@ const App = (): React.JSX.Element => {
     handleToggleStatus,
   ]);
 
-  // Drag & drop micro-interactions
-  const handleDragOver = (e: React.DragEvent): void => {
+  // Drag & drop micro-interactions for the landing/start page
+  const handleLandingDragEnter = (e: React.DragEvent): void => {
     e.preventDefault();
-    dropZoneRef.current?.classList.add("drag-active");
+    landingDragCounterRef.current++;
+    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      setIsDraggingOverLanding(true);
+    }
   };
 
-  const handleDragLeave = (): void => {
-    dropZoneRef.current?.classList.remove("drag-active");
+  const handleLandingDragLeave = (e: React.DragEvent): void => {
+    e.preventDefault();
+    landingDragCounterRef.current--;
+    if (landingDragCounterRef.current === 0) {
+      setIsDraggingOverLanding(false);
+    }
   };
 
-  const handleDrop = (e: React.DragEvent): void => {
+  const handleLandingDragOver = (e: React.DragEvent): void => {
     e.preventDefault();
-    dropZoneRef.current?.classList.remove("drag-active");
+  };
+
+  const handleLandingDrop = (e: React.DragEvent): void => {
+    e.preventDefault();
+    landingDragCounterRef.current = 0;
+    setIsDraggingOverLanding(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       handleUploadFiles(e.dataTransfer.files);
     }
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-background text-on-background font-body-md select-none">
+    <div
+      onDragEnter={files.length === 0 ? handleLandingDragEnter : undefined}
+      onDragOver={files.length === 0 ? handleLandingDragOver : undefined}
+      onDragLeave={files.length === 0 ? handleLandingDragLeave : undefined}
+      onDrop={files.length === 0 ? handleLandingDrop : undefined}
+      className="h-screen flex flex-col overflow-hidden bg-background text-on-background font-body-md select-none"
+    >
       {/* Top Navbar */}
       <Header
         activeFileName={activeFile ? activeFile.name : null}
@@ -674,12 +693,10 @@ const App = (): React.JSX.Element => {
             )}
 
             <div
-              ref={dropZoneRef}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className="w-full aspect-[21/9] border-2 border-dashed border-outline-variant bg-surface-container-low rounded-xl flex flex-col items-center justify-center gap-4 transition-all duration-300 cursor-pointer group hover:border-primary/50 relative overflow-hidden"
+              className={`w-full aspect-[21/9] border-2 border-dashed border-outline-variant bg-surface-container-low rounded-xl flex flex-col items-center justify-center gap-4 transition-all duration-300 cursor-pointer group hover:border-primary/50 relative overflow-hidden ${
+                isDraggingOverLanding ? "drag-active" : ""
+              }`}
             >
               {/* Subtle grid background */}
               <div

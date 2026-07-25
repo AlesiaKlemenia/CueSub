@@ -28,6 +28,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onEncodingChange,
   width,
 }) => {
+  const [isDragging, setIsDragging] = React.useState(false);
+  const dragCounter = React.useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
@@ -40,10 +42,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
     fileInputRef.current?.click();
   };
 
+  const handleDragEnter = (e: React.DragEvent): void => {
+    e.preventDefault();
+    dragCounter.current++;
+    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent): void => {
+    e.preventDefault();
+  };
+
+  const handleDragLeave = (e: React.DragEvent): void => {
+    e.preventDefault();
+    dragCounter.current--;
+    if (dragCounter.current === 0) {
+      setIsDragging(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent): void => {
+    e.preventDefault();
+    dragCounter.current = 0;
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      onUploadFiles(e.dataTransfer.files);
+    }
+  };
+
   return (
     <aside
       style={{ width: `${width}px` }}
-      className="fixed left-0 top-12 bottom-8 bg-surface-container-low border-r border-outline-variant flex flex-col z-40 select-none"
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className={`fixed left-0 top-12 bottom-8 bg-surface-container-low border-r border-outline-variant flex flex-col z-40 select-none transition-all duration-200 ${
+        isDragging ? "ring-2 ring-primary ring-inset bg-primary/5" : ""
+      }`}
     >
       {/* Sidebar Header */}
       <div className="p-4 border-b border-outline-variant">
