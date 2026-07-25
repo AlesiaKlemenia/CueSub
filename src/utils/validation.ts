@@ -43,12 +43,7 @@ export function calculateStatus(
   config: ValidationRulesConfig
 ): SubtitleStatus {
   try {
-    // 1. Additional rule: uppercase check (takes precedence to keep it orange/suspected)
-    if (config.uppercaseOnly && isUppercase(item.content)) {
-      return "suspected";
-    }
-
-    // 2. SovetRomantica rule
+    // 1. SovetRomantica rule (takes ultimate precedence when enabled)
     if (config.sovetRomantica) {
       if (item.style && item.style.toLowerCase().includes("default")) {
         const tags = item.content.match(/\{[^{}]*\}/g);
@@ -70,9 +65,14 @@ export function calculateStatus(
       return "confirmed_sign";
     }
 
-    // 3. Built-in rule (Red / confirmed_sign)
+    // 2. Built-in rule (Red / confirmed_sign)
     if (hasSignKeyword(item.style) || hasSignKeyword(item.actor) || hasSignKeyword(item.effect)) {
       return "confirmed_sign";
+    }
+
+    // 3. Additional rule: uppercase check (Amber / suspected)
+    if (config.uppercaseOnly && isUppercase(item.content)) {
+      return "suspected";
     }
 
     // 4. Additional rules (Amber / suspected)
