@@ -2,6 +2,7 @@ import { UploadCloud } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ContactModal } from "./components/ContactModal";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Header } from "./components/Header";
 import { RulesSettingsModal } from "./components/RulesSettingsModal";
 import { Sidebar } from "./components/Sidebar";
@@ -132,7 +133,7 @@ const App = (): React.JSX.Element => {
 
         if (![".srt", ".vtt", ".ass"].includes(extension)) {
           setFileErrorMsg(
-            `Формат ${extension} не поддерживается. Пожалуйста, используйте файлы .srt, .vtt или .ass`
+            `The ${extension} format is not supported. Please use .srt, .vtt, or .ass files.`
           );
           return;
         }
@@ -175,7 +176,7 @@ const App = (): React.JSX.Element => {
             setStatusSort(null);
           } catch (err) {
             console.error("Error reading file contents:", err);
-            setFileErrorMsg(`Ошибка чтения файла ${fileName}`);
+            setFileErrorMsg(`Error reading file ${fileName}`);
           }
         };
 
@@ -796,48 +797,87 @@ const App = (): React.JSX.Element => {
           )}
 
           {/* Main workspace canvas */}
-          <main
-            style={{ marginLeft: sidebarVisible ? `${sidebarWidth}px` : "0px" }}
-            className="flex-1 flex flex-col overflow-hidden h-full"
+          <ErrorBoundary
+            fallback={(error, reset) => (
+              <main
+                style={{ marginLeft: sidebarVisible ? `${sidebarWidth}px` : "0px" }}
+                className="flex-1 flex flex-col justify-center items-center p-8 bg-surface text-on-surface h-full space-y-4"
+              >
+                <div className="max-w-md text-center space-y-3">
+                  <h3 className="text-lg font-semibold text-rose-500">Workspace rendering error</h3>
+                  <p className="text-sm text-on-surface-variant leading-relaxed">
+                    The subtitle list could not be displayed due to a file markup error. Please
+                    switch to a different file in the sidebar or submit a bug report.
+                  </p>
+                  <div className="bg-surface-container-lowest p-3 rounded text-[11px] font-mono text-left text-on-surface-variant overflow-auto max-h-32 border border-outline-variant/30">
+                    {error.message}
+                  </div>
+                  <div className="flex gap-3 justify-center pt-2">
+                    <button
+                      onClick={() => {
+                        reset();
+                        if (activeFileId) {
+                          handleDeleteFile(activeFileId);
+                        }
+                      }}
+                      className="px-4 py-2 bg-[#fee2e2] dark:bg-[#7f1d1d] text-[#991b1b] dark:text-[#fca5a5] text-sm font-medium rounded hover:opacity-90 transition-all active:scale-[0.98]"
+                    >
+                      Close file
+                    </button>
+                    <button
+                      onClick={() => setSupportOpen(true)}
+                      className="px-4 py-2 bg-primary text-on-primary text-sm font-medium rounded hover:opacity-90 transition-all active:scale-[0.98]"
+                    >
+                      Write to support
+                    </button>
+                  </div>
+                </div>
+              </main>
+            )}
           >
-            <SubtitleEditor
-              item={activeItem}
-              onSave={handleSaveEditor}
-              onClearTags={handleClearAllTags}
-              availableStyles={availableStyles}
-              isAssFile={isAssFile}
-              hasActiveFile={!!activeFileId}
-            />
-            {activeFile &&
-              (() => {
-                const sortedItems = [...activeFile.items];
-                if (statusSort === "confirmed_sign") {
-                  sortedItems.sort((a, b) => {
-                    if (a.status === "confirmed_sign" && b.status !== "confirmed_sign") return -1;
-                    if (a.status !== "confirmed_sign" && b.status === "confirmed_sign") return 1;
-                    return a.index - b.index;
-                  });
-                } else if (statusSort === "suspected") {
-                  sortedItems.sort((a, b) => {
-                    if (a.status === "suspected" && b.status !== "suspected") return -1;
-                    if (a.status !== "suspected" && b.status === "suspected") return 1;
-                    return a.index - b.index;
-                  });
-                }
-                return (
-                  <SubtitleTable
-                    items={sortedItems}
-                    selectedIds={selectedItemIds}
-                    onSelectRow={handleSelectRow}
-                    onToggleStatus={handleToggleStatus}
-                    onConfirmRow={handleConfirmRow}
-                    onIgnoreRow={handleIgnoreRow}
-                    isAssFile={isAssFile}
-                    validationConfig={validationConfig}
-                  />
-                );
-              })()}
-          </main>
+            <main
+              style={{ marginLeft: sidebarVisible ? `${sidebarWidth}px` : "0px" }}
+              className="flex-1 flex flex-col overflow-hidden h-full"
+            >
+              <SubtitleEditor
+                item={activeItem}
+                onSave={handleSaveEditor}
+                onClearTags={handleClearAllTags}
+                availableStyles={availableStyles}
+                isAssFile={isAssFile}
+                hasActiveFile={!!activeFileId}
+              />
+              {activeFile &&
+                (() => {
+                  const sortedItems = [...activeFile.items];
+                  if (statusSort === "confirmed_sign") {
+                    sortedItems.sort((a, b) => {
+                      if (a.status === "confirmed_sign" && b.status !== "confirmed_sign") return -1;
+                      if (a.status !== "confirmed_sign" && b.status === "confirmed_sign") return 1;
+                      return a.index - b.index;
+                    });
+                  } else if (statusSort === "suspected") {
+                    sortedItems.sort((a, b) => {
+                      if (a.status === "suspected" && b.status !== "suspected") return -1;
+                      if (a.status !== "suspected" && b.status === "suspected") return 1;
+                      return a.index - b.index;
+                    });
+                  }
+                  return (
+                    <SubtitleTable
+                      items={sortedItems}
+                      selectedIds={selectedItemIds}
+                      onSelectRow={handleSelectRow}
+                      onToggleStatus={handleToggleStatus}
+                      onConfirmRow={handleConfirmRow}
+                      onIgnoreRow={handleIgnoreRow}
+                      isAssFile={isAssFile}
+                      validationConfig={validationConfig}
+                    />
+                  );
+                })()}
+            </main>
+          </ErrorBoundary>
         </div>
       )}
 
