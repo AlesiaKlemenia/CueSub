@@ -69,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {total > 0 && (
           <div className="hidden lg:flex items-center gap-3 text-[11px] font-mono-sm pl-2">
-            <span className="text-on-surface-variant opacity-60">{t.stats}</span>
+            <span className="text-on-surface-variant opacity-60">{t.stats}:</span>
             <span className="bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface">
               {t.total}: {total}
             </span>

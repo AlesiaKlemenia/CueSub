@@ -4,7 +4,7 @@ export const translations = {
   ru: {
     // Header
     noFileLoaded: "Файл не загружен",
-    stats: "СТАТИСТИКА:",
+    stats: "СТАТИСТИКА",
     total: "Всего",
     signs: "Надписи",
     suspected: "Подозрительные",
@@ -109,7 +109,7 @@ export const translations = {
   en: {
     // Header
     noFileLoaded: "No File Loaded",
-    stats: "STATS:",
+    stats: "STATS",
     total: "Total",
     signs: "Signs",
     suspected: "Suspected",
