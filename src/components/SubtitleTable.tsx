@@ -3,21 +3,11 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import {
-  AlertTriangle,
-  Check,
-  CheckCircle,
-  ChevronLeft,
-  ChevronRight,
-  EyeOff,
-  Search,
-  XCircle,
-} from "lucide-react";
+import { AlertTriangle, Check, CheckCircle, EyeOff, Search, XCircle } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
 import { SubtitleItem, ValidationRulesConfig } from "../types";
@@ -46,7 +36,6 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
-  const [pageSize, setPageSize] = useState(100);
 
   const columns = useMemo<ColumnDef<SubtitleItem>[]>(() => {
     const cols: ColumnDef<SubtitleItem>[] = [];
@@ -263,15 +252,9 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
   });
-
-  // Sync pageSize with state
-  React.useEffect(() => {
-    table.setPageSize(pageSize);
-  }, [pageSize, table]);
 
   return (
     <section className="flex-1 overflow-hidden flex flex-col bg-background">
@@ -289,21 +272,6 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
             placeholder="Search all fields"
             className="w-full pl-9 pr-4 py-1.5 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary"
           />
-        </div>
-
-        <div className="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant">
-          <span>Rows per page:</span>
-          <select
-            value={pageSize}
-            onChange={(e) => setPageSize(Number(e.target.value))}
-            className="bg-surface-container-lowest border border-outline-variant rounded px-1.5 py-1 focus:outline-none"
-          >
-            {[50, 100, 200, 500].map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -446,38 +414,6 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
             )}
           </tbody>
         </table>
-      </div>
-
-      {/* Pagination Controls */}
-      <div className="p-3 border-t border-outline-variant bg-surface-container-low flex justify-between items-center select-none text-body-sm font-body-sm text-on-surface-variant">
-        <div>
-          Showing {table.getState().pagination.pageIndex * pageSize + 1} to{" "}
-          {Math.min(
-            (table.getState().pagination.pageIndex + 1) * pageSize,
-            table.getFilteredRowModel().rows.length
-          )}{" "}
-          of {table.getFilteredRowModel().rows.length} lines
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-            className="p-1.5 bg-surface-container-lowest border border-outline-variant rounded disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface-container-high transition-colors"
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <span>
-            Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
-          </span>
-          <button
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-            className="p-1.5 bg-surface-container-lowest border border-outline-variant rounded disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface-container-high transition-colors"
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
       </div>
     </section>
   );
