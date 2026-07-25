@@ -77,7 +77,10 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
           <input
             type="checkbox"
             checked={isChecked}
-            onChange={() => {}} // Read-only warning bypass
+            onChange={() => {}}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+            }}
             onClick={(e) => {
               e.stopPropagation();
               onToggleStatus(item.id, e.shiftKey);
