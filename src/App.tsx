@@ -59,6 +59,7 @@ const App = (): React.JSX.Element => {
   const landingDragCounterRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastToggledIdRef = useRef<string | null>(null);
+  const [isMouseSelecting, setIsMouseSelecting] = useState(false);
 
   // Sync active theme class on <html> element
   useEffect(() => {
@@ -69,6 +70,17 @@ const App = (): React.JSX.Element => {
       root.classList.remove("dark");
     }
   }, [darkMode]);
+
+  // MouseUp listener to terminate drag-selection
+  useEffect(() => {
+    const handleGlobalMouseUp = (): void => {
+      setIsMouseSelecting(false);
+    };
+    window.addEventListener("mouseup", handleGlobalMouseUp);
+    return () => {
+      window.removeEventListener("mouseup", handleGlobalMouseUp);
+    };
+  }, []);
 
   // Retrieve active file and active selected item
   const activeFile = files.find((f) => f.id === activeFileId) || null;
@@ -185,13 +197,14 @@ const App = (): React.JSX.Element => {
     setStatusSort(null);
   };
 
-  // Row selection handler
-  const handleSelectRow = (item: SubtitleItem, e?: React.MouseEvent): void => {
+  // Row selection handlers for drag-selection and click navigation
+  const handleRowMouseDown = (item: SubtitleItem, e: React.MouseEvent): void => {
     if (!activeFile) return;
+    if (e.button !== 0) return; // Only Left Click
 
     const itemsList = activeFile.items;
 
-    if (e && e.shiftKey && anchorItemId) {
+    if (e.shiftKey && anchorItemId) {
       // Shift Click range selection
       const anchorIdx = itemsList.findIndex((i) => i.id === anchorItemId);
       const clickedIdx = itemsList.findIndex((i) => i.id === item.id);
@@ -202,7 +215,7 @@ const App = (): React.JSX.Element => {
         setSelectedItemIds(newSelected);
         setSelectedItemId(item.id);
       }
-    } else if (e && (e.ctrlKey || e.metaKey)) {
+    } else if (e.ctrlKey || e.metaKey) {
       // Ctrl/Cmd Click toggle selection
       if (selectedItemIds.includes(item.id)) {
         const newSelected = selectedItemIds.filter((id) => id !== item.id);
@@ -217,10 +230,27 @@ const App = (): React.JSX.Element => {
       }
       setAnchorItemId(item.id);
     } else {
-      // Normal Click single selection
+      // Normal click: start mouse drag selection
+      setIsMouseSelecting(true);
       setSelectedItemId(item.id);
       setSelectedItemIds([item.id]);
       setAnchorItemId(item.id);
+    }
+  };
+
+  const handleRowMouseEnter = (item: SubtitleItem): void => {
+    if (!isMouseSelecting || !anchorItemId || !activeFile) return;
+
+    const itemsList = activeFile.items;
+    const anchorIdx = itemsList.findIndex((i) => i.id === anchorItemId);
+    const enteredIdx = itemsList.findIndex((i) => i.id === item.id);
+
+    if (anchorIdx !== -1 && enteredIdx !== -1) {
+      const start = Math.min(anchorIdx, enteredIdx);
+      const end = Math.max(anchorIdx, enteredIdx);
+      const newSelected = itemsList.slice(start, end + 1).map((i) => i.id);
+      setSelectedItemIds(newSelected);
+      setSelectedItemId(item.id);
     }
   };
 
@@ -858,7 +888,8 @@ const App = (): React.JSX.Element => {
                       items={sortedItems}
                       activeId={selectedItemId}
                       selectedIds={selectedItemIds}
-                      onSelectRow={handleSelectRow}
+                      onRowMouseDown={handleRowMouseDown}
+                      onRowMouseEnter={handleRowMouseEnter}
                       onToggleStatus={handleToggleStatus}
                       onConfirmRow={handleConfirmRow}
                       onIgnoreRow={handleIgnoreRow}

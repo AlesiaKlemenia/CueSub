@@ -17,7 +17,8 @@ interface SubtitleTableProps {
   items: SubtitleItem[];
   activeId: string | null;
   selectedIds: string[];
-  onSelectRow: (item: SubtitleItem, e?: React.MouseEvent) => void;
+  onRowMouseDown: (item: SubtitleItem, e: React.MouseEvent) => void;
+  onRowMouseEnter: (item: SubtitleItem) => void;
   onToggleStatus: (id: string, isShift?: boolean) => void;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
@@ -29,7 +30,8 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
   items,
   activeId,
   selectedIds,
-  onSelectRow,
+  onRowMouseDown,
+  onRowMouseEnter,
   onToggleStatus,
   onConfirmRow,
   onIgnoreRow,
@@ -379,7 +381,8 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
                   data-id={item.id}
                   className={rowClass}
                   style={{ scrollMarginTop: "40px" }}
-                  onClick={(e) => onSelectRow(item, e)}
+                  onMouseDown={(e) => onRowMouseDown(item, e)}
+                  onMouseEnter={() => onRowMouseEnter(item)}
                 >
                   {row.getVisibleCells().map((cell, cellIndex) => {
                     const isFluid = cell.column.id === "content";
