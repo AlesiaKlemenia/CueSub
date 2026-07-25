@@ -1,11 +1,5 @@
 import { SubtitleItem } from "../types";
-import {
-  calculateStatus,
-  hasCurlyTags,
-  hasSignKeyword,
-  isUppercase,
-  stripCurlyTags,
-} from "./validation";
+import { calculateStatus, hasSignKeyword, hasTags, isUppercase, stripTags } from "./validation";
 
 describe("Validation Utility Functions", () => {
   test("hasSignKeyword detects sign keywords case-insensitively", () => {
@@ -23,16 +17,19 @@ describe("Validation Utility Functions", () => {
     expect(isUppercase("!!!")).toBe(false); // No letters
   });
 
-  test("hasCurlyTags detects curly brace tags", () => {
-    expect(hasCurlyTags("{\\an8}Hello")).toBe(true);
-    expect(hasCurlyTags("Hello {tag} world")).toBe(true);
-    expect(hasCurlyTags("Hello world")).toBe(false);
+  test("hasTags detects curly brace tags and HTML-like tags", () => {
+    expect(hasTags("{\\an8}Hello")).toBe(true);
+    expect(hasTags("Hello {tag} world")).toBe(true);
+    expect(hasTags("<i>Italic text</i>")).toBe(true);
+    expect(hasTags('Hello <font color="red">world</font>')).toBe(true);
+    expect(hasTags("Hello world")).toBe(false);
   });
 
-  test("stripCurlyTags removes curly brace tags", () => {
-    expect(stripCurlyTags("{\\an8}Hello")).toBe("Hello");
-    expect(stripCurlyTags("{\\an8}Hello {\\b1}World")).toBe("Hello World");
-    expect(stripCurlyTags("No tags here")).toBe("No tags here");
+  test("stripTags removes curly brace tags and HTML-like tags", () => {
+    expect(stripTags("{\\an8}Hello")).toBe("Hello");
+    expect(stripTags("<i>Hello</i> {\\b1}World")).toBe("Hello World");
+    expect(stripTags('Hello <font color="red">World</font>')).toBe("Hello World");
+    expect(stripTags("No tags here")).toBe("No tags here");
   });
 });
 
@@ -110,8 +107,21 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(item, defaultConfig)).toBe("suspected");
 
+    const itemHTML: Omit<SubtitleItem, "status"> = {
+      id: "2",
+      index: 2,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "Default",
+      actor: "Narrator",
+      effect: "",
+      content: "<i>Hello</i>",
+    };
+    expect(calculateStatus(itemHTML, defaultConfig)).toBe("suspected");
+
     // If disabled, should be normal
     expect(calculateStatus(item, { ...defaultConfig, containsTags: false })).toBe("normal");
+    expect(calculateStatus(itemHTML, { ...defaultConfig, containsTags: false })).toBe("normal");
   });
 
   test("should classify as normal if no rules are violated", () => {

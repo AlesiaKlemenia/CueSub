@@ -11,7 +11,7 @@ import { SubtitleTable } from "./components/SubtitleTable";
 import { WarningModal } from "./components/WarningModal";
 import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "./types";
 import { parseASS, parseSRT, parseVTT } from "./utils/subtitleParsers";
-import { calculateStatus, stripCurlyTags } from "./utils/validation";
+import { calculateStatus, stripTags } from "./utils/validation";
 
 // Recalculates status for all items when rules config changes
 const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): SubtitleItem[] => {
@@ -390,7 +390,7 @@ const App = (): React.JSX.Element => {
         return {
           ...file,
           items: file.items.map((item) => {
-            const cleaned = stripCurlyTags(item.content);
+            const cleaned = stripTags(item.content);
             if (cleaned !== item.content) {
               const updatedItem = { ...item, content: cleaned };
               const freshStatus = calculateStatus(updatedItem, validationConfig);
@@ -420,7 +420,7 @@ const App = (): React.JSX.Element => {
     // Format into WebVTT syntax
     let vttText = "WEBVTT\n\n";
     exportItems.forEach((item) => {
-      const cleanContent = stripCurlyTags(item.content).replace(/\\N/gi, "\n").replace(/\n+$/, "");
+      const cleanContent = stripTags(item.content).replace(/\\N/gi, "\n").replace(/\n+$/, "");
       const formatTime = (t: string): string => (t.startsWith("00:") ? t.substring(3) : t);
       vttText += `${formatTime(item.startTime)} --> ${formatTime(item.endTime)}\n`;
       vttText += `${cleanContent}\n\n`;

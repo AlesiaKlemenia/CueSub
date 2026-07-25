@@ -27,11 +27,11 @@ export function isUppercase(str: string): boolean {
 }
 
 /**
- * Checks if the content contains curly braces tags e.g. {...}
+ * Checks if the content contains formatting tags (curly braces e.g. {...} or HTML-like tags)
  */
-export function hasCurlyTags(str: string): boolean {
+export function hasTags(str: string): boolean {
   if (!str) return false;
-  return /\{.*?\}/.test(str);
+  return /\{.*?\}/.test(str) || /<\/?[a-zA-Z][^>]*>/.test(str);
 }
 
 /**
@@ -76,7 +76,7 @@ export function calculateStatus(
     }
 
     // 4. Additional rules (Amber / suspected)
-    if (config.containsTags && hasCurlyTags(item.content)) {
+    if (config.containsTags && hasTags(item.content)) {
       return "suspected";
     }
 
@@ -88,12 +88,15 @@ export function calculateStatus(
 }
 
 /**
- * Strips curly brace tags and what is inside them from the subtitle content.
- * e.g., "{\an8}Hello" -> "Hello"
+ * Strips formatting tags (curly brace tags and HTML-like tags) from the subtitle content.
+ * e.g., "{\an8}<i>Hello</i>" -> "Hello"
  */
-export function stripCurlyTags(content: string): string {
+export function stripTags(content: string): string {
   try {
-    return content.replace(/\{.*?\}/g, "").trim();
+    return content
+      .replace(/\{.*?\}/g, "")
+      .replace(/<\/?[a-zA-Z][^>]*>/g, "")
+      .trim();
   } catch (error) {
     console.error("Error stripping tags:", error);
     return content;
@@ -142,7 +145,7 @@ export function getValidationReasons(
     }
 
     // 4. Contains tags check
-    if (config.containsTags && hasCurlyTags(item.content)) {
+    if (config.containsTags && hasTags(item.content)) {
       reasons.push("Содержит теги");
     }
   } catch (error) {
