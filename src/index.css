@@ -121,3 +121,34 @@
 .dark .kbd-shortcut-label {
   color: #a9b1d6;
 }
+
+/* Selected Row Styles */
+.selected-row td {
+  background-color: #d5d5dd;
+  color: var(--color-on-surface);
+}
+
+.dark .selected-row td {
+  background-color: #383942;
+  color: #ffffff;
+}
+
+.selected-row-confirmed td {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.dark .selected-row-confirmed td {
+  background-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+.selected-row-suspected td {
+  background-color: #ffedd5;
+  color: #9a3412;
+}
+
+.dark .selected-row-suspected td {
+  background-color: #7c2d12;
+  color: #fdba74;
+}

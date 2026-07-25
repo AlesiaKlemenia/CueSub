@@ -372,25 +372,46 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
               // Compute row class based on status and selection
               let rowClass =
                 "hover:bg-surface-container-high transition-colors group cursor-pointer ";
-              if (item.status === "confirmed_sign") {
-                rowClass +=
-                  "bg-red-500/10 dark:bg-red-500/15 border-l-4 border-red-500 text-red-600 dark:text-red-400 ";
-              } else if (item.status === "suspected") {
-                rowClass +=
-                  "bg-orange-500/10 dark:bg-orange-500/15 border-l-4 border-orange-500 text-orange-600 dark:text-orange-400 ";
-              } else {
-                rowClass += "text-on-background ";
-              }
 
               if (isSelected) {
-                rowClass +=
-                  "bg-surface-variant/80 border-l-2 border-primary ring-1 ring-primary/50 ";
+                if (item.status === "confirmed_sign") {
+                  rowClass += "selected-row-confirmed ";
+                } else if (item.status === "suspected") {
+                  rowClass += "selected-row-suspected ";
+                } else {
+                  rowClass += "selected-row ";
+                }
+              } else {
+                if (item.status === "confirmed_sign") {
+                  rowClass += "bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-400 ";
+                } else if (item.status === "suspected") {
+                  rowClass +=
+                    "bg-orange-500/10 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 ";
+                } else {
+                  rowClass += "text-on-background ";
+                }
               }
 
               return (
                 <tr key={row.id} className={rowClass} onClick={() => onSelectRow(item)}>
-                  {row.getVisibleCells().map((cell) => {
+                  {row.getVisibleCells().map((cell, cellIndex) => {
                     const isFluid = cell.column.id === "content";
+
+                    let cellClass =
+                      "px-cell-padding-x py-2 align-middle overflow-hidden text-ellipsis whitespace-nowrap ";
+                    if (cellIndex === 0) {
+                      cellClass += "border-l-4 ";
+                      if (isSelected) {
+                        cellClass += "border-primary ";
+                      } else if (item.status === "confirmed_sign") {
+                        cellClass += "border-red-500 ";
+                      } else if (item.status === "suspected") {
+                        cellClass += "border-orange-500 ";
+                      } else {
+                        cellClass += "border-transparent ";
+                      }
+                    }
+
                     return (
                       <td
                         key={cell.id}
@@ -398,7 +419,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
                           width: isFluid ? "auto" : cell.column.getSize(),
                           minWidth: cell.column.getSize(),
                         }}
-                        className="px-cell-padding-x py-2 align-middle overflow-hidden text-ellipsis whitespace-nowrap"
+                        className={cellClass}
                       >
                         {cell.column.id === "content" ? (
                           <span className="font-body-md text-body-md whitespace-pre-wrap">
