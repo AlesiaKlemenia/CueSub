@@ -31,6 +31,8 @@ const App = (): React.JSX.Element => {
   const [files, setFiles] = useState<SubtitleFile[]>([]);
   const [activeFileId, setActiveFileId] = useState<string | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
+  const [anchorItemId, setAnchorItemId] = useState<string | null>(null);
   const [encoding, setEncoding] = useState<"utf-8" | "windows-1251">("utf-8");
   const [darkMode, setDarkMode] = useState(true);
   const [statusSort, setStatusSort] = useState<"confirmed_sign" | "suspected" | null>(null);
@@ -168,6 +170,8 @@ const App = (): React.JSX.Element => {
             });
             setActiveFileId(newFile.id);
             setSelectedItemId(null);
+            setSelectedItemIds([]);
+            setAnchorItemId(null);
             setStatusSort(null);
           } catch (err) {
             console.error("Error reading file contents:", err);
@@ -187,6 +191,8 @@ const App = (): React.JSX.Element => {
     if (activeFileId === id) {
       setActiveFileId(null);
       setSelectedItemId(null);
+      setSelectedItemIds([]);
+      setAnchorItemId(null);
     }
   };
 
@@ -194,12 +200,48 @@ const App = (): React.JSX.Element => {
   const handleSwitchFile = (id: string): void => {
     setActiveFileId(id);
     setSelectedItemId(null);
+    setSelectedItemIds([]);
+    setAnchorItemId(null);
     setStatusSort(null);
   };
 
   // Row selection handler
-  const handleSelectRow = (item: SubtitleItem): void => {
-    setSelectedItemId(item.id);
+  const handleSelectRow = (item: SubtitleItem, e?: React.MouseEvent): void => {
+    if (!activeFile) return;
+
+    const itemsList = activeFile.items;
+
+    if (e && e.shiftKey && anchorItemId) {
+      // Shift Click range selection
+      const anchorIdx = itemsList.findIndex((i) => i.id === anchorItemId);
+      const clickedIdx = itemsList.findIndex((i) => i.id === item.id);
+      if (anchorIdx !== -1 && clickedIdx !== -1) {
+        const start = Math.min(anchorIdx, clickedIdx);
+        const end = Math.max(anchorIdx, clickedIdx);
+        const newSelected = itemsList.slice(start, end + 1).map((i) => i.id);
+        setSelectedItemIds(newSelected);
+        setSelectedItemId(item.id);
+      }
+    } else if (e && (e.ctrlKey || e.metaKey)) {
+      // Ctrl/Cmd Click toggle selection
+      if (selectedItemIds.includes(item.id)) {
+        const newSelected = selectedItemIds.filter((id) => id !== item.id);
+        setSelectedItemIds(newSelected);
+        if (selectedItemId === item.id) {
+          setSelectedItemId(newSelected.length > 0 ? newSelected[newSelected.length - 1] : null);
+        }
+      } else {
+        const newSelected = [...selectedItemIds, item.id];
+        setSelectedItemIds(newSelected);
+        setSelectedItemId(item.id);
+      }
+      setAnchorItemId(item.id);
+    } else {
+      // Normal Click single selection
+      setSelectedItemId(item.id);
+      setSelectedItemIds([item.id]);
+      setAnchorItemId(item.id);
+    }
   };
 
   // Toggles row checked status (checkbox action)
@@ -211,15 +253,27 @@ const App = (): React.JSX.Element => {
           if (file.id !== activeFileId) return file;
 
           const currentIndex = file.items.findIndex((item) => item.id === id);
-          const lastIndex = lastToggledIdRef.current
-            ? file.items.findIndex((item) => item.id === lastToggledIdRef.current)
-            : -1;
-
           const targetItem = file.items[currentIndex];
           if (!targetItem) return file;
 
           const isCurrentlyChecked = targetItem.status === "confirmed_sign";
           const targetStatus: SubtitleStatus = isCurrentlyChecked ? "normal" : "confirmed_sign";
+
+          // If the toggled row is part of a multi-selection, toggle ALL selected rows
+          if (selectedItemIds.includes(id)) {
+            const updatedItems = file.items.map((item) => {
+              if (selectedItemIds.includes(item.id)) {
+                return { ...item, status: targetStatus };
+              }
+              return item;
+            });
+            return { ...file, items: updatedItems };
+          }
+
+          // Otherwise support standard single or range shift-toggle
+          const lastIndex = lastToggledIdRef.current
+            ? file.items.findIndex((item) => item.id === lastToggledIdRef.current)
+            : -1;
 
           if (isShift && lastIndex !== -1 && currentIndex !== lastIndex) {
             const start = Math.min(currentIndex, lastIndex);
@@ -245,20 +299,21 @@ const App = (): React.JSX.Element => {
       );
       lastToggledIdRef.current = id;
     },
-    [activeFileId]
+    [activeFileId, selectedItemIds]
   );
 
   // Explicit action Confirm Sign (Yellow -> Red)
   const handleConfirmRow = useCallback(
     (id: string) => {
       if (!activeFileId) return;
+      const targets = selectedItemIds.includes(id) ? selectedItemIds : [id];
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
           if (file.id !== activeFileId) return file;
           return {
             ...file,
             items: file.items.map((item) => {
-              if (item.id !== id) return item;
+              if (!targets.includes(item.id)) return item;
               if (item.status === "suspected") {
                 return { ...item, status: "confirmed_sign" };
               }
@@ -268,50 +323,61 @@ const App = (): React.JSX.Element => {
         })
       );
     },
-    [activeFileId]
+    [activeFileId, selectedItemIds]
   );
 
   // Explicit action Dismiss/Ignore Warning
   const handleIgnoreRow = useCallback(
     (id: string) => {
       if (!activeFileId) return;
+      const targets = selectedItemIds.includes(id) ? selectedItemIds : [id];
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
           if (file.id !== activeFileId) return file;
           return {
             ...file,
             items: file.items.map((item) => {
-              if (item.id !== id) return item;
+              if (!targets.includes(item.id)) return item;
               return { ...item, status: "normal" };
             }),
           };
         })
       );
     },
-    [activeFileId]
+    [activeFileId, selectedItemIds]
   );
 
   // Save changes from SubtitleEditor
   const handleSaveEditor = useCallback(
     (updatedItem: SubtitleItem) => {
-      if (!activeFileId) return;
+      if (!activeFileId || !activeItem) return;
+
+      // Determine which field changed
+      const changedField = (Object.keys(updatedItem) as Array<keyof SubtitleItem>).find(
+        (key) => updatedItem[key] !== activeItem[key]
+      );
+
+      if (!changedField) return;
+      const newValue = updatedItem[changedField];
+
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
           if (file.id !== activeFileId) return file;
           return {
             ...file,
             items: file.items.map((item) => {
-              if (item.id !== updatedItem.id) return item;
-
-              // Recalculate status from rules because content/style/actor changed
-              const freshStatus = calculateStatus(updatedItem, validationConfig);
-              return { ...updatedItem, status: freshStatus };
+              if (selectedItemIds.includes(item.id)) {
+                const updated = { ...item, [changedField]: newValue };
+                const freshStatus = calculateStatus(updated, validationConfig);
+                return { ...updated, status: freshStatus };
+              }
+              return item;
             }),
           };
         })
       );
     },
-    [activeFileId, validationConfig]
+    [activeFileId, activeItem, selectedItemIds, validationConfig]
   );
 
   // Fast tag clearance for all items containing tags
@@ -478,20 +544,59 @@ const App = (): React.JSX.Element => {
       // 3. Navigate Up (ArrowUp)
       if (e.key === "ArrowUp") {
         e.preventDefault();
-        if (currentIndex > 0) {
-          setSelectedItemId(itemsList[currentIndex - 1].id);
-        } else if (currentIndex === -1) {
-          setSelectedItemId(itemsList[0].id);
+        const prevIndex = currentIndex > 0 ? currentIndex - 1 : currentIndex === -1 ? 0 : -1;
+        if (prevIndex !== -1) {
+          const targetItem = itemsList[prevIndex];
+          if (e.shiftKey) {
+            const anchor = anchorItemId || selectedItemId || targetItem.id;
+            if (!anchorItemId) setAnchorItemId(anchor);
+
+            const start = Math.min(
+              itemsList.findIndex((i) => i.id === anchor),
+              prevIndex
+            );
+            const end = Math.max(
+              itemsList.findIndex((i) => i.id === anchor),
+              prevIndex
+            );
+            const newSelected = itemsList.slice(start, end + 1).map((i) => i.id);
+            setSelectedItemIds(newSelected);
+            setSelectedItemId(targetItem.id);
+          } else {
+            setSelectedItemId(targetItem.id);
+            setSelectedItemIds([targetItem.id]);
+            setAnchorItemId(targetItem.id);
+          }
         }
       }
 
       // 4. Navigate Down (ArrowDown)
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        if (currentIndex < itemsList.length - 1) {
-          setSelectedItemId(itemsList[currentIndex + 1].id);
-        } else if (currentIndex === -1) {
-          setSelectedItemId(itemsList[0].id);
+        const nextIndex =
+          currentIndex < itemsList.length - 1 ? currentIndex + 1 : currentIndex === -1 ? 0 : -1;
+        if (nextIndex !== -1) {
+          const targetItem = itemsList[nextIndex];
+          if (e.shiftKey) {
+            const anchor = anchorItemId || selectedItemId || targetItem.id;
+            if (!anchorItemId) setAnchorItemId(anchor);
+
+            const start = Math.min(
+              itemsList.findIndex((i) => i.id === anchor),
+              nextIndex
+            );
+            const end = Math.max(
+              itemsList.findIndex((i) => i.id === anchor),
+              nextIndex
+            );
+            const newSelected = itemsList.slice(start, end + 1).map((i) => i.id);
+            setSelectedItemIds(newSelected);
+            setSelectedItemId(targetItem.id);
+          } else {
+            setSelectedItemId(targetItem.id);
+            setSelectedItemIds([targetItem.id]);
+            setAnchorItemId(targetItem.id);
+          }
         }
       }
 
@@ -511,10 +616,10 @@ const App = (): React.JSX.Element => {
   }, [
     activeFile,
     selectedItemId,
-    activeItem,
+    selectedItemIds,
+    anchorItemId,
     handleExport,
     handleClearAllTags,
-    handleConfirmRow,
     handleToggleStatus,
   ]);
 
@@ -722,7 +827,7 @@ const App = (): React.JSX.Element => {
                 return (
                   <SubtitleTable
                     items={sortedItems}
-                    selectedId={selectedItemId}
+                    selectedIds={selectedItemIds}
                     onSelectRow={handleSelectRow}
                     onToggleStatus={handleToggleStatus}
                     onConfirmRow={handleConfirmRow}

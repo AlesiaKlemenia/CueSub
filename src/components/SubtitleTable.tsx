@@ -25,8 +25,8 @@ import { calculateStatus, getValidationReasons } from "../utils/validation";
 
 interface SubtitleTableProps {
   items: SubtitleItem[];
-  selectedId: string | null;
-  onSelectRow: (item: SubtitleItem) => void;
+  selectedIds: string[];
+  onSelectRow: (item: SubtitleItem, e?: React.MouseEvent) => void;
   onToggleStatus: (id: string, isShift?: boolean) => void;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
@@ -36,7 +36,7 @@ interface SubtitleTableProps {
 
 export const SubtitleTable: React.FC<SubtitleTableProps> = ({
   items,
-  selectedId,
+  selectedIds,
   onSelectRow,
   onToggleStatus,
   onConfirmRow,
@@ -367,7 +367,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
           <tbody className="divide-y divide-outline-variant/30">
             {table.getRowModel().rows.map((row) => {
               const item = row.original;
-              const isSelected = item.id === selectedId;
+              const isSelected = selectedIds.includes(item.id);
 
               // Compute row class based on status and selection
               let rowClass =
@@ -393,7 +393,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
               }
 
               return (
-                <tr key={row.id} className={rowClass} onClick={() => onSelectRow(item)}>
+                <tr key={row.id} className={rowClass} onClick={(e) => onSelectRow(item, e)}>
                   {row.getVisibleCells().map((cell, cellIndex) => {
                     const isFluid = cell.column.id === "content";
 

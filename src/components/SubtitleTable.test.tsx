@@ -48,7 +48,7 @@ describe("SubtitleTable Component", () => {
 
   const defaultProps = {
     items: mockItems,
-    selectedId: null,
+    selectedIds: [],
     onSelectRow: jest.fn(),
     onToggleStatus: jest.fn(),
     onConfirmRow: jest.fn(),
