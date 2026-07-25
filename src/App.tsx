@@ -38,30 +38,8 @@ const App = (): React.JSX.Element => {
   const [darkMode, setDarkMode] = useState(true);
   const [statusSort, setStatusSort] = useState<"confirmed_sign" | "suspected" | null>(null);
   const [warningOpen, setWarningOpen] = useState(false);
-  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const sidebarWidth = 280;
   const [sidebarVisible, setSidebarVisible] = useState(true);
-
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      e.preventDefault();
-      const startX = e.clientX;
-      const startWidth = sidebarWidth;
-
-      const handleMouseMove = (moveEvent: MouseEvent): void => {
-        const newWidth = Math.max(180, Math.min(600, startWidth + (moveEvent.clientX - startX)));
-        setSidebarWidth(newWidth);
-      };
-
-      const handleMouseUp = (): void => {
-        document.removeEventListener("mousemove", handleMouseMove);
-        document.removeEventListener("mouseup", handleMouseUp);
-      };
-
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
-    },
-    [sidebarWidth]
-  );
 
   // Validation Rules Configuration
   const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>({
@@ -805,11 +783,6 @@ const App = (): React.JSX.Element => {
                 onEncodingChange={setEncoding}
                 width={sidebarWidth}
               />
-              <div
-                onMouseDown={handleMouseDown}
-                className="fixed top-12 bottom-8 w-1 cursor-col-resize hover:bg-primary/50 active:bg-primary z-50 transition-colors border-r border-outline-variant/30"
-                style={{ left: `${sidebarWidth - 1}px` }}
-              />
             </>
           )}
 
@@ -883,6 +856,7 @@ const App = (): React.JSX.Element => {
                   return (
                     <SubtitleTable
                       items={sortedItems}
+                      activeId={selectedItemId}
                       selectedIds={selectedItemIds}
                       onSelectRow={handleSelectRow}
                       onToggleStatus={handleToggleStatus}

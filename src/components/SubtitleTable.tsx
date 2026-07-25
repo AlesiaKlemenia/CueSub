@@ -15,6 +15,7 @@ import { calculateStatus, getValidationReasons } from "../utils/validation";
 
 interface SubtitleTableProps {
   items: SubtitleItem[];
+  activeId: string | null;
   selectedIds: string[];
   onSelectRow: (item: SubtitleItem, e?: React.MouseEvent) => void;
   onToggleStatus: (id: string, isShift?: boolean) => void;
@@ -26,6 +27,7 @@ interface SubtitleTableProps {
 
 export const SubtitleTable: React.FC<SubtitleTableProps> = ({
   items,
+  activeId,
   selectedIds,
   onSelectRow,
   onToggleStatus,
@@ -36,6 +38,14 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
 }) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
+
+  React.useEffect(() => {
+    if (!activeId) return;
+    const rowEl = document.querySelector(`tr[data-id="${activeId}"]`);
+    if (rowEl) {
+      rowEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [activeId]);
 
   const columns = useMemo<ColumnDef<SubtitleItem>[]>(() => {
     const cols: ColumnDef<SubtitleItem>[] = [];
@@ -286,6 +296,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   const isFluid = header.column.id === "content";
+                  const isSelectCol = header.column.id === "select";
                   return (
                     <th
                       key={header.id}
@@ -294,7 +305,9 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
                         minWidth: header.getSize(),
                         position: "relative",
                       }}
-                      className="px-cell-padding-x py-2 font-label-caps text-label-caps text-on-surface-variant group/header transition-colors"
+                      className={`py-2 font-label-caps text-label-caps text-on-surface-variant bg-surface-container-low group/header transition-colors ${
+                        isSelectCol ? "px-2" : "px-cell-padding-x"
+                      }`}
                     >
                       <div
                         className="flex items-center gap-1 cursor-pointer hover:text-primary transition-colors"
@@ -361,7 +374,13 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
               }
 
               return (
-                <tr key={row.id} className={rowClass} onClick={(e) => onSelectRow(item, e)}>
+                <tr
+                  key={row.id}
+                  data-id={item.id}
+                  className={rowClass}
+                  style={{ scrollMarginTop: "40px" }}
+                  onClick={(e) => onSelectRow(item, e)}
+                >
                   {row.getVisibleCells().map((cell, cellIndex) => {
                     const isFluid = cell.column.id === "content";
 
@@ -376,15 +395,12 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
                     }
 
                     if (cellIndex === 0) {
-                      cellClass += "border-l-4 ";
                       if (isSelected) {
-                        cellClass += "border-primary ";
+                        cellClass += "shadow-[inset_4px_0_0_0_var(--color-primary)] ";
                       } else if (item.status === "confirmed_sign") {
-                        cellClass += "border-red-500 ";
+                        cellClass += "shadow-[inset_4px_0_0_0_#ef4444] ";
                       } else if (item.status === "suspected") {
-                        cellClass += "border-orange-500 ";
-                      } else {
-                        cellClass += "border-transparent ";
+                        cellClass += "shadow-[inset_4px_0_0_0_#f97316] ";
                       }
                     }
 
