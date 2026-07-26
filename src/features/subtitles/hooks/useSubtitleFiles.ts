@@ -1,18 +1,18 @@
 import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
-import React, { useCallback, useRef, useState } from "react";
+import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
 
 export interface UseSubtitleFilesReturn {
   files: SubtitleFile[];
-  setFiles: React.Dispatch<React.SetStateAction<SubtitleFile[]>>;
+  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   activeFileId: string | null;
   activeFile: SubtitleFile | null;
   encoding: "utf-8" | "windows-1251";
   statusSort: "confirmed_sign" | "suspected" | null;
   fileErrorMsg: string;
-  setEncoding: React.Dispatch<React.SetStateAction<"utf-8" | "windows-1251">>;
-  setStatusSort: React.Dispatch<React.SetStateAction<"confirmed_sign" | "suspected" | null>>;
+  setEncoding: Dispatch<SetStateAction<"utf-8" | "windows-1251">>;
+  setStatusSort: Dispatch<SetStateAction<"confirmed_sign" | "suspected" | null>>;
   setFileErrorMsg: (msg: string) => void;
   handleUploadFiles: (fileList: FileList) => void;
   handleDeleteFile: (id: string) => void;

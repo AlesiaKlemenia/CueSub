@@ -9,7 +9,7 @@ import {
 import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 import { Search } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import { FC, MouseEvent, useEffect, useMemo, useState } from "react";
 
 import { buildSubtitleColumns } from "./subtitleColumns";
 
@@ -17,7 +17,7 @@ interface SubtitleTableProps {
   items: SubtitleItem[];
   activeId: string | null;
   selectedIds: string[];
-  onRowMouseDown: (item: SubtitleItem, e: React.MouseEvent) => void;
+  onRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
   onRowMouseEnter: (item: SubtitleItem) => void;
   onToggleStatus: (id: string, isShift?: boolean) => void;
   onConfirmRow: (id: string) => void;
@@ -27,7 +27,7 @@ interface SubtitleTableProps {
   t: (typeof translations)["ru"];
 }
 
-export const SubtitleTable: React.FC<SubtitleTableProps> = ({
+export const SubtitleTable: FC<SubtitleTableProps> = ({
   items,
   activeId,
   selectedIds,
@@ -43,7 +43,7 @@ export const SubtitleTable: React.FC<SubtitleTableProps> = ({
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!activeId) return;
     const rowEl = document.querySelector(`tr[data-id="${activeId}"]`);
     if (rowEl) {

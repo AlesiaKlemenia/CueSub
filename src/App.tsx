@@ -1,8 +1,8 @@
 import { MainAppContent } from "@components/layout/MainAppContent";
 import { SubtitleProvider } from "@features/subtitles/context";
-import React from "react";
+import { JSX } from "react";
 
-const App = (): React.JSX.Element => {
+const App = (): JSX.Element => {
   return (
     <SubtitleProvider>
       <MainAppContent />

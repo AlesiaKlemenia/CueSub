@@ -1,5 +1,5 @@
 import { translations } from "@utils/i18n";
-import React from "react";
+import { FC } from "react";
 
 interface ContactFormFieldsProps {
   type: string;
@@ -12,7 +12,7 @@ interface ContactFormFieldsProps {
   t: (typeof translations)["ru"];
 }
 
-export const ContactFormFields: React.FC<ContactFormFieldsProps> = ({
+export const ContactFormFields: FC<ContactFormFieldsProps> = ({
   type,
   setType,
   description,

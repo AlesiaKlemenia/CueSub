@@ -1,7 +1,7 @@
 import { SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
-import React, { useRef } from "react";
+import { ChangeEvent, FC, useRef } from "react";
 
 interface SidebarFileListProps {
   files: SubtitleFile[];
@@ -14,7 +14,7 @@ interface SidebarFileListProps {
   t: (typeof translations)["ru"];
 }
 
-export const SidebarFileList: React.FC<SidebarFileListProps> = ({
+export const SidebarFileList: FC<SidebarFileListProps> = ({
   files,
   activeFileId,
   encoding,
@@ -26,7 +26,7 @@ export const SidebarFileList: React.FC<SidebarFileListProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>): void => {
     if (e.target.files && e.target.files.length > 0) {
       onUploadFiles(e.target.files);
     }

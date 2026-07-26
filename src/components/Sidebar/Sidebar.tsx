@@ -1,7 +1,7 @@
 import { useSubtitles } from "@features/subtitles/context";
 import { SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
-import React, { useRef, useState } from "react";
+import { DragEvent, FC, useRef, useState } from "react";
 
 import { SidebarFileList } from "./SidebarFileList";
 import { SidebarFooter } from "./SidebarFooter";
@@ -21,7 +21,7 @@ export interface SidebarProps {
   t: (typeof translations)["ru"];
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({
+export const Sidebar: FC<SidebarProps> = ({
   files: propFiles,
   activeFileId: propActiveFileId,
   onSwitchFile: propOnSwitchFile,
@@ -47,7 +47,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const dragCounter = useRef(0);
 
-  const handleDragEnter = (e: React.DragEvent): void => {
+  const handleDragEnter = (e: DragEvent): void => {
     e.preventDefault();
     dragCounter.current++;
     if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
@@ -55,11 +55,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const handleDragOver = (e: React.DragEvent): void => {
+  const handleDragOver = (e: DragEvent): void => {
     e.preventDefault();
   };
 
-  const handleDragLeave = (e: React.DragEvent): void => {
+  const handleDragLeave = (e: DragEvent): void => {
     e.preventDefault();
     dragCounter.current--;
     if (dragCounter.current === 0) {
@@ -67,7 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const handleDrop = (e: React.DragEvent): void => {
+  const handleDrop = (e: DragEvent): void => {
     e.preventDefault();
     dragCounter.current = 0;
     setIsDragging(false);

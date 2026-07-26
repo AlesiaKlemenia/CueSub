@@ -1,4 +1,4 @@
-import React from "react";
+import { FC } from "react";
 
 interface RuleToggleItemProps {
   title: string;
@@ -11,7 +11,7 @@ interface RuleToggleItemProps {
   onChange?: () => void;
 }
 
-export const RuleToggleItem: React.FC<RuleToggleItemProps> = ({
+export const RuleToggleItem: FC<RuleToggleItemProps> = ({
   title,
   description,
   badgeText,

@@ -1,7 +1,7 @@
 import { Modal } from "@components/ui/Modal";
 import { translations } from "@utils/i18n";
 import { Check, Loader2, Send } from "lucide-react";
-import React, { useState } from "react";
+import { FC, FormEvent, useState } from "react";
 
 import { ContactFormFields } from "./ContactFormFields";
 
@@ -12,7 +12,7 @@ export interface ContactModalProps {
   t: (typeof translations)["ru"];
 }
 
-export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onSubmit, t }) => {
+export const ContactModal: FC<ContactModalProps> = ({ isOpen, onClose, onSubmit, t }) => {
   const [type, setType] = useState("bug");
   const [description, setDescription] = useState("");
   const [attachDump, setAttachDump] = useState(true);
@@ -20,7 +20,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, onS
   const [success, setSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent<Element>): Promise<void> => {
+  const handleSubmit = async (e: FormEvent<Element>): Promise<void> => {
     e.preventDefault();
     if (!description.trim()) {
       setErrorMsg(t.descPlaceholder);

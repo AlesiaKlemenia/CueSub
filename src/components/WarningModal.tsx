@@ -1,5 +1,5 @@
 import { Modal } from "@components/ui/Modal";
-import React from "react";
+import { FC } from "react";
 
 interface WarningModalProps {
   isOpen: boolean;
@@ -7,7 +7,7 @@ interface WarningModalProps {
   message: string;
 }
 
-export const WarningModal: React.FC<WarningModalProps> = ({ isOpen, onClose, message }) => {
+export const WarningModal: FC<WarningModalProps> = ({ isOpen, onClose, message }) => {
   return (
     <Modal
       isOpen={isOpen}

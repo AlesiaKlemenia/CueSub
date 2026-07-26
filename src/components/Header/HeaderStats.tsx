@@ -1,6 +1,6 @@
 import { SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
-import React from "react";
+import { FC } from "react";
 
 interface HeaderStatsProps {
   items: SubtitleItem[];
@@ -9,7 +9,7 @@ interface HeaderStatsProps {
   t: (typeof translations)["ru"];
 }
 
-export const HeaderStats: React.FC<HeaderStatsProps> = ({ items, activeSort, onSortChange, t }) => {
+export const HeaderStats: FC<HeaderStatsProps> = ({ items, activeSort, onSortChange, t }) => {
   const total = items.length;
   const confirmed = items.filter((item) => item.status === "confirmed_sign").length;
   const suspected = items.filter((item) => item.status === "suspected").length;

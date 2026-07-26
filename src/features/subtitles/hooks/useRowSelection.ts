@@ -1,16 +1,16 @@
 import { SubtitleFile, SubtitleItem } from "@types";
-import React, { useCallback, useEffect, useState } from "react";
+import { Dispatch, MouseEvent, SetStateAction, useCallback, useEffect, useState } from "react";
 
 export interface UseRowSelectionReturn {
   selectedItemId: string | null;
   selectedItemIds: string[];
   anchorItemId: string | null;
   isMouseSelecting: boolean;
-  setSelectedItemId: React.Dispatch<React.SetStateAction<string | null>>;
-  setSelectedItemIds: React.Dispatch<React.SetStateAction<string[]>>;
-  setIsMouseSelecting: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedItemId: Dispatch<SetStateAction<string | null>>;
+  setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
+  setIsMouseSelecting: Dispatch<SetStateAction<boolean>>;
   resetSelection: () => void;
-  handleRowMouseDown: (item: SubtitleItem, e: React.MouseEvent) => void;
+  handleRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
   handleRowMouseEnter: (item: SubtitleItem) => void;
 }
 
@@ -37,7 +37,7 @@ export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectio
   }, []);
 
   const handleRowMouseDown = useCallback(
-    (item: SubtitleItem, e: React.MouseEvent): void => {
+    (item: SubtitleItem, e: MouseEvent): void => {
       if (!activeFile) return;
       if (e.button !== 0) return;
 

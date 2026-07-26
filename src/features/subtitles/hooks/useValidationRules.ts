@@ -1,10 +1,10 @@
-import { useRef, useState } from "react";
+import { Dispatch, SetStateAction, useRef, useState } from "react";
 
 import { ValidationRulesConfig } from "@/types";
 
 export interface UseValidationRulesReturn {
   validationConfig: ValidationRulesConfig;
-  setValidationConfig: React.Dispatch<React.SetStateAction<ValidationRulesConfig>>;
+  setValidationConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
   checkRuleWasEnabled: () => boolean;
 }
 

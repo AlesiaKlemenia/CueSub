@@ -3,7 +3,7 @@ import { useSubtitles } from "@features/subtitles/context";
 import { ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 import { RotateCcw, Settings } from "lucide-react";
-import React from "react";
+import { FC } from "react";
 
 import { RuleToggleItem } from "./RuleToggleItem";
 
@@ -15,7 +15,7 @@ export interface RulesSettingsModalProps {
   t: (typeof translations)["ru"];
 }
 
-export const RulesSettingsModal: React.FC<RulesSettingsModalProps> = ({
+export const RulesSettingsModal: FC<RulesSettingsModalProps> = ({
   isOpen,
   onClose,
   config: propConfig,

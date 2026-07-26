@@ -1,12 +1,12 @@
 import { translations } from "@utils/i18n";
-import React from "react";
+import { FC } from "react";
 
 interface SidebarHeaderProps {
   filesCount: number;
   t: (typeof translations)["ru"];
 }
 
-export const SidebarHeader: React.FC<SidebarHeaderProps> = ({ filesCount, t }) => {
+export const SidebarHeader: FC<SidebarHeaderProps> = ({ filesCount, t }) => {
   return (
     <div className="p-4 border-b border-outline-variant">
       <div className="mb-1">

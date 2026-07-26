@@ -1,7 +1,7 @@
 import { useSubtitles } from "@features/subtitles/context";
 import { SubtitleItem } from "@types";
 import { Language, translations } from "@utils/i18n";
-import React from "react";
+import { FC } from "react";
 
 import { HeaderActions } from "./HeaderActions";
 import { HeaderBrand } from "./HeaderBrand";
@@ -23,7 +23,7 @@ export interface HeaderProps {
   t: (typeof translations)["ru"];
 }
 
-export const Header: React.FC<HeaderProps> = ({
+export const Header: FC<HeaderProps> = ({
   activeFileName: propActiveFileName,
   items: propItems,
   onExport,

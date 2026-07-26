@@ -1,17 +1,17 @@
 import { X } from "lucide-react";
-import React, { useEffect } from "react";
+import { FC, ReactNode, useEffect } from "react";
 
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  title?: React.ReactNode;
-  icon?: React.ReactNode;
+  title?: ReactNode;
+  icon?: ReactNode;
   maxWidthClassName?: string;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
 }
 
-export const Modal: React.FC<ModalProps> = ({
+export const Modal: FC<ModalProps> = ({
   isOpen,
   onClose,
   title,

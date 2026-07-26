@@ -1,12 +1,12 @@
 import { translations } from "@utils/i18n";
-import React from "react";
+import { FC } from "react";
 
 interface FooterProps {
   filesLength: number;
   t: typeof translations.ru;
 }
 
-export const Footer: React.FC<FooterProps> = ({ filesLength, t }) => {
+export const Footer: FC<FooterProps> = ({ filesLength, t }) => {
   return (
     <footer className="fixed bottom-0 left-0 w-full h-8 flex items-center px-container-padding justify-between z-50 bg-surface-container-lowest text-on-surface-variant border-t border-outline-variant select-none">
       <div className="flex items-center gap-6">

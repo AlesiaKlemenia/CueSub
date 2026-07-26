@@ -1,6 +1,6 @@
 import { translations } from "@utils/i18n";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import React from "react";
+import { FC } from "react";
 
 interface HeaderBrandProps {
   activeFileName: string | null;
@@ -10,7 +10,7 @@ interface HeaderBrandProps {
   t: (typeof translations)["ru"];
 }
 
-export const HeaderBrand: React.FC<HeaderBrandProps> = ({
+export const HeaderBrand: FC<HeaderBrandProps> = ({
   activeFileName,
   isSidebarVisible,
   onLogoClick,

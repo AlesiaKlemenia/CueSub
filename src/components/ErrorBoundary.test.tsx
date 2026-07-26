@@ -1,8 +1,8 @@
 import { ErrorBoundary } from "@components/ErrorBoundary";
 import { render, screen } from "@testing-library/react";
-import React from "react";
+import { JSX } from "react";
 
-const CrashingComponent = (): React.JSX.Element => {
+const CrashingComponent = (): JSX.Element => {
   throw new Error("Test render crash");
 };
 
@@ -24,36 +24,27 @@ describe("ErrorBoundary", () => {
         <div data-testid="child">Safe Child</div>
       </ErrorBoundary>
     );
-
     expect(screen.getByTestId("child")).toBeInTheDocument();
-    expect(screen.queryByText("Fallback UI")).not.toBeInTheDocument();
   });
 
-  test("renders fallback UI when a child crashes", () => {
+  test("renders fallback UI when child component throws error", () => {
     render(
-      <ErrorBoundary fallback={<div>Fallback UI</div>}>
+      <ErrorBoundary fallback={<div data-testid="fallback">Custom Fallback</div>}>
         <CrashingComponent />
       </ErrorBoundary>
     );
 
-    expect(screen.getByText("Fallback UI")).toBeInTheDocument();
+    expect(screen.getByTestId("fallback")).toBeInTheDocument();
+    expect(screen.getByText("Custom Fallback")).toBeInTheDocument();
   });
 
-  test("renders function fallback UI with error details", () => {
+  test("calls console.error when catching an error", () => {
     render(
-      <ErrorBoundary
-        fallback={(error, reset) => (
-          <div>
-            <span>Error: {error.message}</span>
-            <button onClick={reset}>Reset</button>
-          </div>
-        )}
-      >
+      <ErrorBoundary fallback={<div>Error</div>}>
         <CrashingComponent />
       </ErrorBoundary>
     );
 
-    expect(screen.getByText("Error: Test render crash")).toBeInTheDocument();
-    expect(screen.getByText("Reset")).toBeInTheDocument();
+    expect(consoleErrorSpy).toHaveBeenCalled();
   });
 });

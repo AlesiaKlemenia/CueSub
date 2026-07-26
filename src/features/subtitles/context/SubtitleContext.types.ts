@@ -1,5 +1,5 @@
 import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
-import React from "react";
+import { Dispatch, MouseEvent, SetStateAction } from "react";
 
 export interface SubtitleContextType {
   files: SubtitleFile[];
@@ -19,20 +19,20 @@ export interface SubtitleContextType {
 
   // Actions
   setEncoding: (encoding: "utf-8" | "windows-1251") => void;
-  setValidationConfig: React.Dispatch<React.SetStateAction<ValidationRulesConfig>>;
-  setStatusSort: React.Dispatch<React.SetStateAction<"confirmed_sign" | "suspected" | null>>;
+  setValidationConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
+  setStatusSort: Dispatch<SetStateAction<"confirmed_sign" | "suspected" | null>>;
   setFileErrorMsg: (msg: string) => void;
   setIsMouseSelecting: (val: boolean) => void;
 
   handleUploadFiles: (fileList: FileList) => void;
   handleDeleteFile: (id: string) => void;
   handleSwitchFile: (id: string) => void;
-  handleRowMouseDown: (item: SubtitleItem, e: React.MouseEvent) => void;
+  handleRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
   handleRowMouseEnter: (item: SubtitleItem) => void;
   handleToggleStatus: (id: string, isShift?: boolean) => void;
   handleConfirmRow: (id: string) => void;
   handleIgnoreRow: (id: string) => void;
   handleSaveEditor: (updatedItem: SubtitleItem) => void;
   setSelectedItemId: (id: string | null) => void;
-  setSelectedItemIds: React.Dispatch<React.SetStateAction<string[]>>;
+  setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
 }

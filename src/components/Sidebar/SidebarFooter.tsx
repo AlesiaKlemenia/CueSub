@@ -1,6 +1,6 @@
 import { translations } from "@utils/i18n";
 import { HelpCircle, Settings } from "lucide-react";
-import React from "react";
+import { FC } from "react";
 
 interface SidebarFooterProps {
   onOpenSettings: () => void;
@@ -8,11 +8,7 @@ interface SidebarFooterProps {
   t: (typeof translations)["ru"];
 }
 
-export const SidebarFooter: React.FC<SidebarFooterProps> = ({
-  onOpenSettings,
-  onOpenSupport,
-  t,
-}) => {
+export const SidebarFooter: FC<SidebarFooterProps> = ({ onOpenSettings, onOpenSupport, t }) => {
   return (
     <div className="mt-auto border-t border-outline-variant p-2 bg-surface-container-lowest flex gap-1">
       <button

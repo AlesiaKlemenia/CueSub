@@ -1,7 +1,7 @@
 import { SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
-import React from "react";
+import { FC } from "react";
 
 interface SubtitleEditorProps {
   item: SubtitleItem | null;
@@ -13,7 +13,7 @@ interface SubtitleEditorProps {
   t: (typeof translations)["ru"];
 }
 
-export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({
+export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   item,
   onSave,
   onClearTags,

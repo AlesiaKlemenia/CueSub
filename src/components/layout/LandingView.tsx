@@ -1,19 +1,19 @@
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
 import { translations } from "@utils/i18n";
 import { UploadCloud } from "lucide-react";
-import React, { useRef, useState } from "react";
+import { DragEvent, FC, useRef, useState } from "react";
 
 interface LandingViewProps {
   t: typeof translations.ru;
 }
 
-export const LandingView: React.FC<LandingViewProps> = ({ t }) => {
+export const LandingView: FC<LandingViewProps> = ({ t }) => {
   const { encoding, setEncoding, handleUploadFiles, fileErrorMsg } = useSubtitles();
   const [isDraggingOverLanding, setIsDraggingOverLanding] = useState(false);
   const landingDragCounterRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleLandingDragEnter = (e: React.DragEvent): void => {
+  const handleLandingDragEnter = (e: DragEvent): void => {
     e.preventDefault();
     landingDragCounterRef.current++;
     if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
@@ -21,7 +21,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ t }) => {
     }
   };
 
-  const handleLandingDragLeave = (e: React.DragEvent): void => {
+  const handleLandingDragLeave = (e: DragEvent): void => {
     e.preventDefault();
     landingDragCounterRef.current--;
     if (landingDragCounterRef.current === 0) {
@@ -29,11 +29,11 @@ export const LandingView: React.FC<LandingViewProps> = ({ t }) => {
     }
   };
 
-  const handleLandingDragOver = (e: React.DragEvent): void => {
+  const handleLandingDragOver = (e: DragEvent): void => {
     e.preventDefault();
   };
 
-  const handleLandingDrop = (e: React.DragEvent): void => {
+  const handleLandingDrop = (e: DragEvent): void => {
     e.preventDefault();
     landingDragCounterRef.current = 0;
     setIsDraggingOverLanding(false);

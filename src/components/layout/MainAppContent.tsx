@@ -11,9 +11,9 @@ import { WarningModal } from "@components/WarningModal";
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
 import { detectSystemLanguage, Language, translations } from "@utils/i18n";
 import { stripTags } from "@utils/validation";
-import React, { useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 
-export const MainAppContent: React.FC = () => {
+export const MainAppContent: FC = () => {
   const [lang, setLang] = useState<Language>(() => detectSystemLanguage());
   const [darkMode, setDarkMode] = useState(true);
   const [warningOpen, setWarningOpen] = useState(false);

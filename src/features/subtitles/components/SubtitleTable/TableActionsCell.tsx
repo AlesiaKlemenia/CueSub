@@ -1,7 +1,7 @@
 import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { calculateStatus, getValidationReasons } from "@utils/validation";
 import { AlertTriangle, CheckCircle, EyeOff, XCircle } from "lucide-react";
-import React from "react";
+import { FC, memo } from "react";
 
 interface TableActionsCellProps {
   item: SubtitleItem;
@@ -10,7 +10,7 @@ interface TableActionsCellProps {
   onIgnoreRow: (id: string) => void;
 }
 
-export const TableActionsCell: React.FC<TableActionsCellProps> = React.memo(
+export const TableActionsCell: FC<TableActionsCellProps> = memo(
   ({ item, validationConfig, onConfirmRow, onIgnoreRow }) => {
     const effectiveStatus = calculateStatus(item, validationConfig);
 

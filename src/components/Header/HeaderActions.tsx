@@ -1,6 +1,6 @@
 import { Language, translations } from "@utils/i18n";
 import { Download, Globe, Moon, Sun } from "lucide-react";
-import React from "react";
+import { FC } from "react";
 
 interface HeaderActionsProps {
   hasItems: boolean;
@@ -12,7 +12,7 @@ interface HeaderActionsProps {
   t: (typeof translations)["ru"];
 }
 
-export const HeaderActions: React.FC<HeaderActionsProps> = ({
+export const HeaderActions: FC<HeaderActionsProps> = ({
   hasItems,
   onExport,
   lang,
