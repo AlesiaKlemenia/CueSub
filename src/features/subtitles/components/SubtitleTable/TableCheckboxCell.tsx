@@ -1,6 +1,5 @@
+import { SubtitleItem } from "@types";
 import React from "react";
-
-import { SubtitleItem } from "../../../../types";
 
 interface TableCheckboxCellProps {
   item: SubtitleItem;

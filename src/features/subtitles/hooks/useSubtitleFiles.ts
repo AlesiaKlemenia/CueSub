@@ -1,8 +1,7 @@
-import { useCallback, useRef, useState } from "react";
-
-import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "../../../types";
-import { parseASS, parseSRT, parseVTT } from "../../../utils/subtitleParsers";
-import { calculateStatus } from "../../../utils/validation";
+import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
+import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
+import { calculateStatus } from "@utils/validation";
+import React, { useCallback, useRef, useState } from "react";
 
 export interface UseSubtitleFilesReturn {
   files: SubtitleFile[];

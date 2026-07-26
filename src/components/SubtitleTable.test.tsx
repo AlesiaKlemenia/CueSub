@@ -1,8 +1,7 @@
+import { SubtitleTable } from "@components/SubtitleTable";
 import { render, screen } from "@testing-library/react";
-
-import { SubtitleItem, ValidationRulesConfig } from "../types";
-import { translations } from "../utils/i18n";
-import { SubtitleTable } from "./SubtitleTable";
+import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { translations } from "@utils/i18n";
 
 jest.mock("lucide-react", () => ({
   AlertTriangle: () => <span data-testid="AlertTriangle" />,

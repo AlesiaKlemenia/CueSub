@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { ValidationRulesConfig } from "../../../types";
+import { ValidationRulesConfig } from "@/types";
 
 export interface UseValidationRulesReturn {
   validationConfig: ValidationRulesConfig;

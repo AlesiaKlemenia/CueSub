@@ -1,10 +1,10 @@
+import { Modal } from "@components/ui/Modal";
+import { useSubtitles } from "@features/subtitles/context";
+import { ValidationRulesConfig } from "@types";
+import { translations } from "@utils/i18n";
 import { RotateCcw, Settings } from "lucide-react";
 import React from "react";
 
-import { Modal } from "../../../../components/ui/Modal";
-import { ValidationRulesConfig } from "../../../../types";
-import { translations } from "../../../../utils/i18n";
-import { useSubtitles } from "../../../subtitles/context";
 import { RuleToggleItem } from "./RuleToggleItem";
 
 export interface RulesSettingsModalProps {

@@ -1,7 +1,7 @@
+import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { calculateStatus } from "@utils/validation";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
-import { SubtitleItem, ValidationRulesConfig } from "../../../types";
-import { calculateStatus } from "../../../utils/validation";
 import { SubtitleContextType } from "../context/SubtitleContext.types";
 import { useRowSelection } from "./useRowSelection";
 import { useSubtitleFiles } from "./useSubtitleFiles";

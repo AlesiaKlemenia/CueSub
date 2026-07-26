@@ -1,7 +1,7 @@
 import { ColumnDef } from "@tanstack/react-table";
+import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { translations } from "@utils/i18n";
 
-import { SubtitleItem, ValidationRulesConfig } from "../../../../types";
-import { translations } from "../../../../utils/i18n";
 import { TableActionsCell } from "./TableActionsCell";
 import { TableCheckboxCell } from "./TableCheckboxCell";
 

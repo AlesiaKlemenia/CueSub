@@ -1,6 +1,5 @@
+import { SubtitleFile, SubtitleItem } from "@types";
 import React, { useCallback, useEffect, useState } from "react";
-
-import { SubtitleFile, SubtitleItem } from "../../../types";
 
 export interface UseRowSelectionReturn {
   selectedItemId: string | null;

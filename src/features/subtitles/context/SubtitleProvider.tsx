@@ -1,6 +1,6 @@
+import { useSubtitlesState } from "@features/subtitles/hooks/useSubtitlesState";
 import React from "react";
 
-import { useSubtitlesState } from "../hooks/useSubtitlesState";
 import { SubtitleContext } from "./SubtitleContext";
 
 export const SubtitleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

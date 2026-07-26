@@ -1,8 +1,7 @@
+import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { calculateStatus, getValidationReasons } from "@utils/validation";
 import { AlertTriangle, CheckCircle, EyeOff, XCircle } from "lucide-react";
 import React from "react";
-
-import { SubtitleItem, ValidationRulesConfig } from "../../../../types";
-import { calculateStatus, getValidationReasons } from "../../../../utils/validation";
 
 interface TableActionsCellProps {
   item: SubtitleItem;

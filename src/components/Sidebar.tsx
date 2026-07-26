@@ -1,2 +1,2 @@
-export type { SidebarProps } from "./Sidebar/Sidebar";
-export { Sidebar } from "./Sidebar/Sidebar";
+export type { SidebarProps } from "@components/Sidebar/Sidebar";
+export { Sidebar } from "@components/Sidebar/Sidebar";

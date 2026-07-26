@@ -1,8 +1,8 @@
+import { useSubtitles } from "@features/subtitles/context";
+import { SubtitleItem } from "@types";
+import { Language, translations } from "@utils/i18n";
 import React from "react";
 
-import { useSubtitles } from "../../features/subtitles/context";
-import { SubtitleItem } from "../../types";
-import { Language, translations } from "../../utils/i18n";
 import { HeaderActions } from "./HeaderActions";
 import { HeaderBrand } from "./HeaderBrand";
 import { HeaderStats } from "./HeaderStats";

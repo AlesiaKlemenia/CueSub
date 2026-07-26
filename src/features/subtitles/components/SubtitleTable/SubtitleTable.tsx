@@ -6,11 +6,11 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
+import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { translations } from "@utils/i18n";
 import { Search } from "lucide-react";
 import React, { useMemo, useState } from "react";
 
-import { SubtitleItem, ValidationRulesConfig } from "../../../../types";
-import { translations } from "../../../../utils/i18n";
 import { buildSubtitleColumns } from "./subtitleColumns";
 
 interface SubtitleTableProps {

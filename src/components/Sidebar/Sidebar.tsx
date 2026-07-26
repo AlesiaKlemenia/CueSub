@@ -1,8 +1,8 @@
+import { useSubtitles } from "@features/subtitles/context";
+import { SubtitleFile } from "@types";
+import { translations } from "@utils/i18n";
 import React, { useRef, useState } from "react";
 
-import { useSubtitles } from "../../features/subtitles/context";
-import { SubtitleFile } from "../../types";
-import { translations } from "../../utils/i18n";
 import { SidebarFileList } from "./SidebarFileList";
 import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";

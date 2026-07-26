@@ -1,6 +1,5 @@
+import { translations } from "@utils/i18n";
 import React from "react";
-
-import { translations } from "../../../../utils/i18n";
 
 interface ContactFormFieldsProps {
   type: string;

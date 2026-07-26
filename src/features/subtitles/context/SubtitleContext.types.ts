@@ -1,6 +1,5 @@
+import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
 import React from "react";
-
-import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "../../../types";
 
 export interface SubtitleContextType {
   files: SubtitleFile[];

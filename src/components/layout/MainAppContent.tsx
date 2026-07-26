@@ -1,18 +1,17 @@
+import { ContactModal } from "@components/ContactModal";
+import { ErrorBoundary } from "@components/ErrorBoundary";
+import { Header } from "@components/Header";
+import { Footer } from "@components/layout/Footer";
+import { LandingView } from "@components/layout/LandingView";
+import { RulesSettingsModal } from "@components/RulesSettingsModal";
+import { Sidebar } from "@components/Sidebar";
+import { SubtitleEditor } from "@components/SubtitleEditor";
+import { SubtitleTable } from "@components/SubtitleTable";
+import { WarningModal } from "@components/WarningModal";
+import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
+import { detectSystemLanguage, Language, translations } from "@utils/i18n";
+import { stripTags } from "@utils/validation";
 import React, { useCallback, useEffect, useState } from "react";
-
-import { useSubtitles } from "../../features/subtitles/context/SubtitleContext";
-import { detectSystemLanguage, Language, translations } from "../../utils/i18n";
-import { stripTags } from "../../utils/validation";
-import { ContactModal } from "../ContactModal";
-import { ErrorBoundary } from "../ErrorBoundary";
-import { Header } from "../Header";
-import { RulesSettingsModal } from "../RulesSettingsModal";
-import { Sidebar } from "../Sidebar";
-import { SubtitleEditor } from "../SubtitleEditor";
-import { SubtitleTable } from "../SubtitleTable";
-import { WarningModal } from "../WarningModal";
-import { Footer } from "./Footer";
-import { LandingView } from "./LandingView";
 
 export const MainAppContent: React.FC = () => {
   const [lang, setLang] = useState<Language>(() => detectSystemLanguage());

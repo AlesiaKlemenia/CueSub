@@ -1,4 +1,4 @@
-import { SubtitleItem } from "../types";
+import { SubtitleItem } from "@types";
 
 /**
  * Normalizes any parsed timecode to HH:MM:SS.mmm format

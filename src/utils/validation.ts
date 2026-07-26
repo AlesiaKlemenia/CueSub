@@ -1,4 +1,4 @@
-import { SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "../types";
+import { SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
 
 // Keywords for the built-in "signs" check
 const SIGN_KEYWORDS = ["sign", "signs", "text", "надпись", "надписи", "текст"];

@@ -1,8 +1,7 @@
+import { SubtitleFile } from "@types";
+import { translations } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
 import React, { useRef } from "react";
-
-import { SubtitleFile } from "../../types";
-import { translations } from "../../utils/i18n";
 
 interface SidebarFileListProps {
   files: SubtitleFile[];

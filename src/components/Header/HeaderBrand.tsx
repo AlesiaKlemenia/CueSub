@@ -1,7 +1,6 @@
+import { translations } from "@utils/i18n";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import React from "react";
-
-import { translations } from "../../utils/i18n";
 
 interface HeaderBrandProps {
   activeFileName: string | null;

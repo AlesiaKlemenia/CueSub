@@ -1,6 +1,5 @@
+import { Modal } from "@components/ui/Modal";
 import React from "react";
-
-import { Modal } from "./ui/Modal";
 
 interface WarningModalProps {
   isOpen: boolean;

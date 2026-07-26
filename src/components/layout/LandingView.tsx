@@ -1,8 +1,7 @@
+import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
+import { translations } from "@utils/i18n";
 import { UploadCloud } from "lucide-react";
 import React, { useRef, useState } from "react";
-
-import { useSubtitles } from "../../features/subtitles/context/SubtitleContext";
-import { translations } from "../../utils/i18n";
 
 interface LandingViewProps {
   t: typeof translations.ru;

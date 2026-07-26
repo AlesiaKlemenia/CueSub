@@ -1,2 +1,2 @@
-export type { HeaderProps } from "./Header/Header";
-export { Header } from "./Header/Header";
+export type { HeaderProps } from "@components/Header/Header";
+export { Header } from "@components/Header/Header";

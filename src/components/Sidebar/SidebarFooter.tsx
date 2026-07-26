@@ -1,7 +1,6 @@
+import { translations } from "@utils/i18n";
 import { HelpCircle, Settings } from "lucide-react";
 import React from "react";
-
-import { translations } from "../../utils/i18n";
 
 interface SidebarFooterProps {
   onOpenSettings: () => void;

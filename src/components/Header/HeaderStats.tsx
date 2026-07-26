@@ -1,7 +1,6 @@
+import { SubtitleItem } from "@types";
+import { translations } from "@utils/i18n";
 import React from "react";
-
-import { SubtitleItem } from "../../types";
-import { translations } from "../../utils/i18n";
 
 interface HeaderStatsProps {
   items: SubtitleItem[];

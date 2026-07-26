@@ -1,8 +1,7 @@
+import { SubtitleItem } from "@types";
+import { translations } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
 import React from "react";
-
-import { SubtitleItem } from "../types";
-import { translations } from "../utils/i18n";
 
 interface SubtitleEditorProps {
   item: SubtitleItem | null;

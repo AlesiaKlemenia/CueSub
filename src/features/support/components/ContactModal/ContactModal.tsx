@@ -1,8 +1,8 @@
+import { Modal } from "@components/ui/Modal";
+import { translations } from "@utils/i18n";
 import { Check, Loader2, Send } from "lucide-react";
 import React, { useState } from "react";
 
-import { Modal } from "../../../../components/ui/Modal";
-import { translations } from "../../../../utils/i18n";
 import { ContactFormFields } from "./ContactFormFields";
 
 export interface ContactModalProps {

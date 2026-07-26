@@ -1,7 +1,6 @@
+import { Language, translations } from "@utils/i18n";
 import { Download, Globe, Moon, Sun } from "lucide-react";
 import React from "react";
-
-import { Language, translations } from "../../utils/i18n";
 
 interface HeaderActionsProps {
   hasItems: boolean;
