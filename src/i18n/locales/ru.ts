@@ -13,7 +13,7 @@ export const ru = {
   goToUpload: "Перейти к загрузке файла",
   sortBySigns: "Сортировать по надписям",
   sortBySuspected: "Сортировать по подозрительным",
-  langSwitch: "RU",
+  langSwitch: "Сменить язык",
 
   // Sidebar
   projectSession: "Сессия проекта",

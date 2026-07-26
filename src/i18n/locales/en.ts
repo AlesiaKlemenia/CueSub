@@ -15,7 +15,7 @@ export const en: TranslationSchema = {
   goToUpload: "Go to file upload",
   sortBySigns: "Click to sort by Signs",
   sortBySuspected: "Click to sort by Suspected",
-  langSwitch: "EN",
+  langSwitch: "Switch language",
 
   // Sidebar
   projectSession: "Project Session",
