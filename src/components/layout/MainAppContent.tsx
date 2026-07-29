@@ -1,13 +1,10 @@
-import { ContactModal } from "@components/ContactModal";
 import { ErrorBoundary } from "@components/ErrorBoundary";
 import { Header } from "@components/Header";
 import { Footer } from "@components/layout/Footer";
 import { LandingView } from "@components/layout/LandingView";
-import { RulesSettingsModal } from "@components/RulesSettingsModal";
 import { Sidebar } from "@components/Sidebar";
 import { SubtitleEditor } from "@components/SubtitleEditor";
-import { SubtitleTable } from "@components/SubtitleTable";
-import { WarningModal } from "@components/WarningModal";
+import { SubtitleTableContainer } from "@features/subtitles/components/SubtitleTableContainer";
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
 import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
 import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
@@ -15,8 +12,12 @@ import { useAppLayoutState } from "@hooks/useAppLayoutState";
 import { useFeedbackSubmit } from "@hooks/useFeedbackSubmit";
 import { FC } from "react";
 
+import { AppModals } from "./AppModals";
+
 export const MainAppContent: FC = () => {
   const sidebarWidth = 280;
+
+  const subtitles = useSubtitles();
 
   const {
     files,
@@ -45,8 +46,9 @@ export const MainAppContent: FC = () => {
     handleSaveEditor,
     setSelectedItemId,
     setSelectedItemIds,
-  } = useSubtitles();
+  } = subtitles;
 
+  const layout = useAppLayoutState();
   const {
     lang,
     darkMode,
@@ -59,7 +61,7 @@ export const MainAppContent: FC = () => {
     setSupportOpen,
     handleToggleLang,
     handleToggleTheme,
-  } = useAppLayoutState();
+  } = layout;
 
   const { warningOpen, setWarningOpen, handleClearAllTags, handleExport } = useSubtitleExport(
     activeFile,
@@ -169,38 +171,21 @@ export const MainAppContent: FC = () => {
                 hasActiveFile={!!activeFileId}
                 t={t}
               />
-              {activeFile &&
-                (() => {
-                  const sortedItems = [...activeFile.items];
-                  if (statusSort === "confirmed_sign") {
-                    sortedItems.sort((a, b) => {
-                      if (a.status === "confirmed_sign" && b.status !== "confirmed_sign") return -1;
-                      if (a.status !== "confirmed_sign" && b.status === "confirmed_sign") return 1;
-                      return a.index - b.index;
-                    });
-                  } else if (statusSort === "suspected") {
-                    sortedItems.sort((a, b) => {
-                      if (a.status === "suspected" && b.status !== "suspected") return -1;
-                      if (a.status !== "suspected" && b.status === "suspected") return 1;
-                      return a.index - b.index;
-                    });
-                  }
-                  return (
-                    <SubtitleTable
-                      items={sortedItems}
-                      activeId={selectedItemId}
-                      selectedIds={selectedItemIds}
-                      onRowMouseDown={handleRowMouseDown}
-                      onRowMouseEnter={handleRowMouseEnter}
-                      onToggleStatus={handleToggleStatus}
-                      onConfirmRow={handleConfirmRow}
-                      onIgnoreRow={handleIgnoreRow}
-                      isAssFile={isAssFile}
-                      validationConfig={validationConfig}
-                      t={t}
-                    />
-                  );
-                })()}
+
+              <SubtitleTableContainer
+                activeFile={activeFile}
+                statusSort={statusSort}
+                selectedItemId={selectedItemId}
+                selectedItemIds={selectedItemIds}
+                isAssFile={isAssFile}
+                validationConfig={validationConfig}
+                t={t}
+                onRowMouseDown={handleRowMouseDown}
+                onRowMouseEnter={handleRowMouseEnter}
+                onToggleStatus={handleToggleStatus}
+                onConfirmRow={handleConfirmRow}
+                onIgnoreRow={handleIgnoreRow}
+              />
             </main>
           </ErrorBoundary>
         </div>
@@ -208,25 +193,17 @@ export const MainAppContent: FC = () => {
 
       <Footer filesLength={files.length} t={t} />
 
-      <ContactModal
-        isOpen={supportOpen}
-        onClose={() => setSupportOpen(false)}
-        onSubmit={handleSubmitFeedback}
+      <AppModals
+        supportOpen={supportOpen}
+        warningOpen={warningOpen}
+        settingsOpen={settingsOpen}
+        validationConfig={validationConfig}
         t={t}
-      />
-
-      <WarningModal
-        isOpen={warningOpen}
-        onClose={() => setWarningOpen(false)}
-        message={t.warningDesc}
-      />
-
-      <RulesSettingsModal
-        isOpen={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        config={validationConfig}
+        onCloseSupport={() => setSupportOpen(false)}
+        onSubmitFeedback={handleSubmitFeedback}
+        onCloseWarning={() => setWarningOpen(false)}
+        onCloseSettings={() => setSettingsOpen(false)}
         onChangeConfig={setValidationConfig}
-        t={t}
       />
     </div>
   );
