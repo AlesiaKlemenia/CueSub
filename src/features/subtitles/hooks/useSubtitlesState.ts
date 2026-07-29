@@ -1,9 +1,10 @@
 import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { calculateStatus } from "@utils/validation";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { SubtitleContextType } from "../context/SubtitleContext.types";
 import { useRowSelection } from "./useRowSelection";
+import { useSubtitleDerivedState } from "./useSubtitleDerivedState";
 import { useSubtitleFiles } from "./useSubtitleFiles";
 import { useValidationRules } from "./useValidationRules";
 
@@ -57,20 +58,9 @@ export const useSubtitlesState = (): SubtitleContextType => {
 
   selectionResetRef.current = resetSelection;
 
-  const activeItem = useMemo(
-    () => activeFile?.items.find((i) => i.id === selectedItemId) || null,
-    [activeFile, selectedItemId]
-  );
-
-  const availableStyles = useMemo(() => {
-    if (!activeFile) return [];
-    const styles = activeFile.items.map((i) => i.style).filter(Boolean);
-    return Array.from(new Set(styles));
-  }, [activeFile]);
-
-  const isAssFile = useMemo(
-    () => activeFile?.name.toLowerCase().endsWith(".ass") || false,
-    [activeFile]
+  const { activeItem, availableStyles, isAssFile } = useSubtitleDerivedState(
+    activeFile,
+    selectedItemId
   );
 
   useEffect(() => {
