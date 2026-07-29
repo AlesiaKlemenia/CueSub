@@ -17,6 +17,24 @@ export interface UseSubtitleUploaderReturn {
   handleUploadFiles: (fileList: FileList) => void;
 }
 
+const readFileAsText = (
+  file: File,
+  encoding: string
+): Promise<{ fileName: string; extension: string; content: string }> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      resolve({
+        fileName: file.name,
+        extension: file.name.substring(file.name.lastIndexOf(".")).toLowerCase(),
+        content: (e.target?.result as string) || "",
+      });
+    };
+    reader.onerror = (err) => reject(err);
+    reader.readAsText(file, encoding);
+  });
+};
+
 export function useSubtitleUploader({
   encoding,
   validationConfig,
@@ -29,21 +47,27 @@ export function useSubtitleUploader({
   const handleUploadFiles = useCallback(
     (fileList: FileList) => {
       setFileErrorMsg("");
-      Array.from(fileList).forEach((file) => {
-        const fileName = file.name;
-        const extension = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
+      const filesArray = Array.from(fileList);
 
+      const validFiles: File[] = [];
+      for (const file of filesArray) {
+        const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
         if (![".srt", ".vtt", ".ass"].includes(extension)) {
           setFileErrorMsg(
             `The ${extension} format is not supported. Please use .srt, .vtt, or .ass files.`
           );
           return;
         }
+        validFiles.push(file);
+      }
 
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const content = e.target?.result as string;
+      if (validFiles.length === 0) return;
+
+      Promise.all(validFiles.map((file) => readFileAsText(file, encoding)))
+        .then((results) => {
+          const newFiles: SubtitleFile[] = [];
+
+          for (const { fileName, extension, content } of results) {
             let parsedItems: SubtitleItem[] = [];
 
             if (extension === ".srt") {
@@ -59,25 +83,25 @@ export function useSubtitleUploader({
               status: calculateStatus(item, validationConfig),
             }));
 
-            const newFile: SubtitleFile = {
+            newFiles.push({
               id: Math.random().toString(36).substring(2, 9),
               name: fileName,
               items: validatedItems,
               encoding,
-            };
+            });
+          }
 
-            setFiles((prev) => [...prev, newFile]);
-            setActiveFileId(newFile.id);
+          if (newFiles.length > 0) {
+            setFiles((prev) => [...prev, ...newFiles]);
+            setActiveFileId(newFiles[0].id);
             onResetSelection();
             setStatusSort(null);
-          } catch (err) {
-            console.error("Error reading file contents:", err);
-            setFileErrorMsg(`Error reading file ${fileName}`);
           }
-        };
-
-        reader.readAsText(file, encoding);
-      });
+        })
+        .catch((err) => {
+          console.error("Error reading file contents:", err);
+          setFileErrorMsg("Error reading uploaded files.");
+        });
     },
     [
       encoding,
