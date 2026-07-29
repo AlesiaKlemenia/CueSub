@@ -10,6 +10,8 @@ import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
 import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import { useAppLayoutState } from "@hooks/useAppLayoutState";
 import { useFeedbackSubmit } from "@hooks/useFeedbackSubmit";
+import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
+import { UploadCloud } from "lucide-react";
 import { FC } from "react";
 
 import { AppModals } from "./AppModals";
@@ -70,6 +72,9 @@ export const MainAppContent: FC = () => {
 
   const { handleSubmitFeedback } = useFeedbackSubmit(activeFile, files, validationConfig);
 
+  const { isDraggingGlobal, handleDragEnter, handleDragOver, handleDragLeave, handleDrop } =
+    useGlobalDragDrop(handleUploadFiles);
+
   useSubtitleHotkeys({
     activeFile,
     selectedItemId,
@@ -82,7 +87,22 @@ export const MainAppContent: FC = () => {
   });
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-background text-on-background font-body-md select-none">
+    <div
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className="h-screen flex flex-col overflow-hidden bg-background text-on-background font-body-md select-none relative"
+    >
+      {isDraggingGlobal && (
+        <div className="absolute inset-0 z-50 bg-background/80 backdrop-blur-sm border-4 border-dashed border-primary flex flex-col items-center justify-center gap-4 text-primary pointer-events-none transition-all">
+          <div className="bg-primary-container/30 p-6 rounded-full animate-bounce">
+            <UploadCloud size={48} className="text-primary" />
+          </div>
+          <h2 className="text-2xl font-bold">{t.dragDropTitle}</h2>
+          <p className="text-on-surface-variant font-medium">{t.dragDropSub}</p>
+        </div>
+      )}
       <Header
         activeFileName={activeFile ? activeFile.name : null}
         items={activeFile ? activeFile.items : []}

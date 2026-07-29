@@ -28,11 +28,18 @@ export function useFileStore(onResetSelection: () => void): UseFileStoreReturn {
 
   const handleDeleteFile = useCallback(
     (id: string): void => {
-      setFiles((prev) => prev.filter((f) => f.id !== id));
-      if (activeFileId === id) {
-        setActiveFileId(null);
-        onResetSelection();
-      }
+      setFiles((prev) => {
+        const nextFiles = prev.filter((f) => f.id !== id);
+        if (activeFileId === id) {
+          if (nextFiles.length > 0) {
+            setActiveFileId(nextFiles[nextFiles.length - 1].id);
+          } else {
+            setActiveFileId(null);
+          }
+          onResetSelection();
+        }
+        return nextFiles;
+      });
     },
     [activeFileId, onResetSelection]
   );
