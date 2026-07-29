@@ -247,9 +247,11 @@ export function parseASS(content: string): SubtitleItem[] {
         continue;
       }
 
-      // Parse Dialogue lines
-      if (line.startsWith("Dialogue:")) {
-        const dialogueData = line.slice("Dialogue:".length).trim();
+      // Parse Dialogue and Comment lines
+      if (line.startsWith("Dialogue:") || line.startsWith("Comment:")) {
+        const isComment = line.startsWith("Comment:");
+        const prefixLength = isComment ? "Comment:".length : "Dialogue:".length;
+        const dialogueData = line.slice(prefixLength).trim();
 
         // Split dialogue fields. The last field (Text) can contain commas.
         // Therefore, we split by commas up to the count of format columns - 1.
@@ -305,7 +307,7 @@ export function parseASS(content: string): SubtitleItem[] {
           endTime: normalizeTime(rawEnd),
           style,
           actor,
-          effect,
+          effect: isComment ? `[Comment] ${effect}`.trim() : effect,
           content: rawContent,
           status: "normal",
         });

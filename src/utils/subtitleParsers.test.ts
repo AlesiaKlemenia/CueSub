@@ -107,4 +107,17 @@ Dialogue: 0,0:01:25.00,0:01:28.10,Signs,Signboard,0000,0000,0000,Banner, {\\an8}
     expect(result[1].effect).toBe("Banner");
     expect(result[1].content).toBe(" {\\an8}WARNING: HIGH VOLTAGE");
   });
+
+  test("should parse Comment lines in ASS files and preserve them", () => {
+    const assWithComments = `[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello, world!
+Comment: 0,0:01:24.00,0:01:25.00,Default,Editor,0000,0000,0000,,This line is a comment
+`;
+    const result = parseASS(assWithComments);
+    expect(result).toHaveLength(2);
+    expect(result[1].index).toBe(2);
+    expect(result[1].content).toBe("This line is a comment");
+    expect(result[1].effect).toBe("[Comment]");
+  });
 });
