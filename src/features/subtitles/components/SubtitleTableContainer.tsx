@@ -1,13 +1,18 @@
 import { SubtitleTable } from "@components/SubtitleTable";
 import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
 import { TranslationSchema } from "@utils/i18n";
-import { FC, MouseEvent, useMemo } from "react";
+import { Dispatch, FC, MouseEvent, SetStateAction, useMemo } from "react";
 
 export interface SubtitleTableContainerProps {
   activeFile: SubtitleFile | null;
   statusSort: "confirmed_sign" | "suspected" | null;
   selectedItemId: string | null;
   selectedItemIds: string[];
+  anchorItemId: string | null;
+  handleExport: () => void;
+  handleClearAllTags: () => void;
+  setSelectedItemId: (id: string | null) => void;
+  setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
   isAssFile: boolean;
   validationConfig: ValidationRulesConfig;
   t: TranslationSchema;
@@ -23,6 +28,11 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
   statusSort,
   selectedItemId,
   selectedItemIds,
+  anchorItemId,
+  handleExport,
+  handleClearAllTags,
+  setSelectedItemId,
+  setSelectedItemIds,
   isAssFile,
   validationConfig,
   t,
@@ -60,6 +70,11 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
       items={sortedItems}
       activeId={selectedItemId}
       selectedIds={selectedItemIds}
+      anchorItemId={anchorItemId}
+      handleExport={handleExport}
+      handleClearAllTags={handleClearAllTags}
+      setSelectedItemId={setSelectedItemId}
+      setSelectedItemIds={setSelectedItemIds}
       onRowMouseDown={onRowMouseDown}
       onRowMouseEnter={onRowMouseEnter}
       onToggleStatus={onToggleStatus}

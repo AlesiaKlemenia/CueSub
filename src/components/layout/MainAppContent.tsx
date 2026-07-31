@@ -7,7 +7,6 @@ import { SubtitleEditor } from "@components/SubtitleEditor";
 import { SubtitleTableContainer } from "@features/subtitles/components/SubtitleTableContainer";
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
 import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
-import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import { useAppLayoutState } from "@hooks/useAppLayoutState";
 import { useFeedbackSubmit } from "@hooks/useFeedbackSubmit";
 import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
@@ -74,17 +73,6 @@ export const MainAppContent: FC = () => {
 
   const { isDraggingGlobal, handleDragEnter, handleDragOver, handleDragLeave, handleDrop } =
     useGlobalDragDrop(handleUploadFiles);
-
-  useSubtitleHotkeys({
-    activeFile,
-    selectedItemId,
-    anchorItemId,
-    handleExport,
-    handleClearAllTags,
-    handleToggleStatus,
-    setSelectedItemId,
-    setSelectedItemIds,
-  });
 
   return (
     <div
@@ -197,6 +185,11 @@ export const MainAppContent: FC = () => {
                 statusSort={statusSort}
                 selectedItemId={selectedItemId}
                 selectedItemIds={selectedItemIds}
+                anchorItemId={anchorItemId}
+                handleExport={handleExport}
+                handleClearAllTags={handleClearAllTags}
+                setSelectedItemId={setSelectedItemId}
+                setSelectedItemIds={setSelectedItemIds}
                 isAssFile={isAssFile}
                 validationConfig={validationConfig}
                 t={t}

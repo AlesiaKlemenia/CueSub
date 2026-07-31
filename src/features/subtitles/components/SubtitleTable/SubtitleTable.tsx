@@ -1,3 +1,4 @@
+import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import {
   flexRender,
   getCoreRowModel,
@@ -9,7 +10,7 @@ import {
 import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 import { Search } from "lucide-react";
-import { FC, MouseEvent, useEffect, useMemo, useState } from "react";
+import { Dispatch, FC, MouseEvent, SetStateAction, useEffect, useMemo, useState } from "react";
 
 import { buildSubtitleColumns } from "./subtitleColumns";
 
@@ -17,6 +18,11 @@ interface SubtitleTableProps {
   items: SubtitleItem[];
   activeId: string | null;
   selectedIds: string[];
+  anchorItemId: string | null;
+  handleExport: () => void;
+  handleClearAllTags: () => void;
+  setSelectedItemId: (id: string | null) => void;
+  setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
   onRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
   onRowMouseEnter: (item: SubtitleItem) => void;
   onToggleStatus: (id: string, isShift?: boolean) => void;
@@ -31,6 +37,11 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
   items,
   activeId,
   selectedIds,
+  anchorItemId,
+  handleExport,
+  handleClearAllTags,
+  setSelectedItemId,
+  setSelectedItemIds,
   onRowMouseDown,
   onRowMouseEnter,
   onToggleStatus,
@@ -77,6 +88,22 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+  });
+
+  const visibleItems = useMemo(
+    () => table.getRowModel().rows.map((row) => row.original),
+    [table.getRowModel().rows]
+  );
+
+  useSubtitleHotkeys({
+    itemsList: visibleItems,
+    selectedItemId: activeId,
+    anchorItemId,
+    handleExport,
+    handleClearAllTags,
+    handleToggleStatus: onToggleStatus,
+    setSelectedItemId,
+    setSelectedItemIds,
   });
 
   return (

@@ -1,8 +1,8 @@
-import { SubtitleFile } from "@types";
+import { SubtitleItem } from "@types";
 import { Dispatch, SetStateAction, useEffect } from "react";
 
 export interface UseSubtitleHotkeysParams {
-  activeFile: SubtitleFile | null;
+  itemsList: SubtitleItem[];
   selectedItemId: string | null;
   anchorItemId: string | null;
   handleExport: () => void;
@@ -13,7 +13,7 @@ export interface UseSubtitleHotkeysParams {
 }
 
 export function useSubtitleHotkeys({
-  activeFile,
+  itemsList,
   selectedItemId,
   anchorItemId,
   handleExport,
@@ -44,9 +44,8 @@ export function useSubtitleHotkeys({
         return;
       }
 
-      if (!activeFile || activeFile.items.length === 0) return;
+      if (!itemsList || itemsList.length === 0) return;
 
-      const itemsList = activeFile.items;
       const currentIndex = itemsList.findIndex((item) => item.id === selectedItemId);
 
       if (e.key === "ArrowUp") {
@@ -113,7 +112,7 @@ export function useSubtitleHotkeys({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [
-    activeFile,
+    itemsList,
     selectedItemId,
     anchorItemId,
     handleExport,
