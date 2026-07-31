@@ -1,6 +1,6 @@
 import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
 import { calculateStatus } from "@utils/validation";
-import { Dispatch, SetStateAction, useCallback, useRef } from "react";
+import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
 
 export interface UseSubtitleItemsManagerParams {
   activeFileId: string | null;
@@ -25,6 +25,10 @@ export function useSubtitleItemsManager({
   validationConfig,
 }: UseSubtitleItemsManagerParams): UseSubtitleItemsManagerReturn {
   const lastToggledIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    lastToggledIdRef.current = null;
+  }, [activeFileId]);
 
   const handleToggleStatus = useCallback(
     (id: string, selectedItemIds: string[], isShift?: boolean) => {
