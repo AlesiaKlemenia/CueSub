@@ -11,7 +11,13 @@ import { useValidationRules } from "./useValidationRules";
 const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): SubtitleItem[] => {
   return items.map((item) => {
     const ruleStatus = calculateStatus(item, config);
+    // Preserve manual status decisions made by the user:
+    // 1. confirmed_sign should never revert to suspected/normal
+    // 2. normal (ignored/resolved) should not flip back to suspected unless rules explicitly changed
     if (item.status === "confirmed_sign" && ruleStatus !== "confirmed_sign") {
+      return item;
+    }
+    if (item.status === "normal" && ruleStatus === "suspected") {
       return item;
     }
     return { ...item, status: ruleStatus };
