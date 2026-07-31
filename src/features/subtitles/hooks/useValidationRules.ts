@@ -5,7 +5,7 @@ import { ValidationRulesConfig } from "@/types";
 export interface UseValidationRulesReturn {
   validationConfig: ValidationRulesConfig;
   setValidationConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
-  checkRuleWasEnabled: () => boolean;
+  checkRuleConfigChanged: () => boolean;
 }
 
 export function useValidationRules(): UseValidationRulesReturn {
@@ -17,18 +17,18 @@ export function useValidationRules(): UseValidationRulesReturn {
 
   const prevConfigRef = useRef<ValidationRulesConfig>(validationConfig);
 
-  const checkRuleWasEnabled = (): boolean => {
-    const enabled =
-      (validationConfig.uppercaseOnly && !prevConfigRef.current.uppercaseOnly) ||
-      (validationConfig.containsTags && !prevConfigRef.current.containsTags) ||
-      (validationConfig.sovetRomantica && !prevConfigRef.current.sovetRomantica);
+  const checkRuleConfigChanged = (): boolean => {
+    const changed =
+      validationConfig.uppercaseOnly !== prevConfigRef.current.uppercaseOnly ||
+      validationConfig.containsTags !== prevConfigRef.current.containsTags ||
+      validationConfig.sovetRomantica !== prevConfigRef.current.sovetRomantica;
     prevConfigRef.current = validationConfig;
-    return enabled;
+    return changed;
   };
 
   return {
     validationConfig,
     setValidationConfig,
-    checkRuleWasEnabled,
+    checkRuleConfigChanged,
   };
 }

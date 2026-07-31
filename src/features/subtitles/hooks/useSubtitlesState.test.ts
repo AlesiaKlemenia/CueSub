@@ -14,8 +14,8 @@ const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): 
   });
 };
 
-describe("revalidateItems status preservation", () => {
-  test("should preserve ignored (normal) rows when revalidating rules", () => {
+describe("revalidateItems status clearing", () => {
+  test("should clear suspected status when validation rule is disabled", () => {
     const items: SubtitleItem[] = [
       {
         id: "1",
@@ -26,12 +26,13 @@ describe("revalidateItems status preservation", () => {
         actor: "",
         effect: "",
         content: "CAPS ONLY TEXT",
-        status: "normal",
+        status: "suspected",
       },
     ];
 
+    // Rule disabled (uppercaseOnly: false)
     const config: ValidationRulesConfig = {
-      uppercaseOnly: true,
+      uppercaseOnly: false,
       containsTags: false,
       sovetRomantica: false,
     };
