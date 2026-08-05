@@ -23,4 +23,5 @@ export interface SubtitleFile {
   name: string;
   items: SubtitleItem[];
   encoding: "utf-8" | "windows-1251";
+  rawFile?: File;
 }

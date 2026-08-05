@@ -20,14 +20,43 @@ export interface UseSubtitleUploaderReturn {
 const readFileAsText = (
   file: File,
   encoding: string
-): Promise<{ fileName: string; extension: string; content: string }> => {
+): Promise<{
+  fileName: string;
+  extension: string;
+  content: string;
+  detectedEncoding: "utf-8" | "windows-1251";
+  rawFile: File;
+}> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
+      const content = (e.target?.result as string) || "";
+      const detectedEncoding: "utf-8" | "windows-1251" = encoding as "utf-8" | "windows-1251";
+
+      // Auto-detect CP-1251 if UTF-8 produces replacement characters (\uFFFD)
+      if (encoding === "utf-8" && content.includes("\uFFFD")) {
+        const fallbackReader = new FileReader();
+        fallbackReader.onload = (fallbackEvent) => {
+          const fallbackContent = (fallbackEvent.target?.result as string) || "";
+          resolve({
+            fileName: file.name,
+            extension: file.name.substring(file.name.lastIndexOf(".")).toLowerCase(),
+            content: fallbackContent,
+            detectedEncoding: "windows-1251",
+            rawFile: file,
+          });
+        };
+        fallbackReader.onerror = (err) => reject(err);
+        fallbackReader.readAsText(file, "windows-1251");
+        return;
+      }
+
       resolve({
         fileName: file.name,
         extension: file.name.substring(file.name.lastIndexOf(".")).toLowerCase(),
-        content: (e.target?.result as string) || "",
+        content,
+        detectedEncoding,
+        rawFile: file,
       });
     };
     reader.onerror = (err) => reject(err);
@@ -67,7 +96,7 @@ export function useSubtitleUploader({
         .then((results) => {
           const newFiles: SubtitleFile[] = [];
 
-          for (const { fileName, extension, content } of results) {
+          for (const { fileName, extension, content, detectedEncoding, rawFile } of results) {
             let parsedItems: SubtitleItem[] = [];
 
             if (extension === ".srt") {
@@ -87,7 +116,8 @@ export function useSubtitleUploader({
               id: Math.random().toString(36).substring(2, 9),
               name: fileName,
               items: validatedItems,
-              encoding,
+              encoding: detectedEncoding,
+              rawFile,
             });
           }
 

@@ -90,10 +90,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
     getFilteredRowModel: getFilteredRowModel(),
   });
 
-  const visibleItems = useMemo(
-    () => table.getRowModel().rows.map((row) => row.original),
-    [table.getRowModel().rows]
-  );
+  const visibleItems = useMemo(() => table.getRowModel().rows.map((row) => row.original), [table]);
 
   useSubtitleHotkeys({
     itemsList: visibleItems,

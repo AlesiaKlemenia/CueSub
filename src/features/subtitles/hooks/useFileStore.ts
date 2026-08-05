@@ -1,4 +1,5 @@
-import { SubtitleFile } from "@types";
+import { SubtitleFile, SubtitleItem } from "@types";
+import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { Dispatch, SetStateAction, useCallback, useState } from "react";
 
 export interface UseFileStoreReturn {
@@ -46,11 +47,56 @@ export function useFileStore(onResetSelection: () => void): UseFileStoreReturn {
 
   const handleSwitchFile = useCallback(
     (id: string): void => {
-      setActiveFileId(id);
-      onResetSelection();
-      setStatusSort(null);
+      if (id !== activeFileId) {
+        setActiveFileId(id);
+        onResetSelection();
+      }
     },
-    [onResetSelection]
+    [activeFileId, onResetSelection]
+  );
+
+  const handleSetEncoding = useCallback(
+    (newEncoding: SetStateAction<"utf-8" | "windows-1251">) => {
+      setEncoding((prevEnc) => {
+        const nextEnc = typeof newEncoding === "function" ? newEncoding(prevEnc) : newEncoding;
+        if (nextEnc !== prevEnc && activeFileId) {
+          setFiles((prevFiles) =>
+            prevFiles.map((file) => {
+              if (file.id !== activeFileId || !file.rawFile) return { ...file, encoding: nextEnc };
+
+              const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+              const reader = new FileReader();
+              reader.onload = (e) => {
+                const content = (e.target?.result as string) || "";
+                let parsedItems: SubtitleItem[] = [];
+                if (extension === ".srt") {
+                  parsedItems = parseSRT(content);
+                } else if (extension === ".vtt") {
+                  parsedItems = parseVTT(content);
+                } else if (extension === ".ass") {
+                  parsedItems = parseASS(content);
+                }
+                setFiles((latestFiles) =>
+                  latestFiles.map((f) =>
+                    f.id === file.id
+                      ? {
+                          ...f,
+                          encoding: nextEnc,
+                          items: parsedItems,
+                        }
+                      : f
+                  )
+                );
+              };
+              reader.readAsText(file.rawFile, nextEnc);
+              return { ...file, encoding: nextEnc };
+            })
+          );
+        }
+        return nextEnc;
+      });
+    },
+    [activeFileId]
   );
 
   return {
@@ -60,7 +106,7 @@ export function useFileStore(onResetSelection: () => void): UseFileStoreReturn {
     setActiveFileId,
     activeFile,
     encoding,
-    setEncoding,
+    setEncoding: handleSetEncoding,
     statusSort,
     setStatusSort,
     fileErrorMsg,

@@ -29,6 +29,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>): void => {
     if (e.target.files && e.target.files.length > 0) {
       onUploadFiles(e.target.files);
+      e.target.value = "";
     }
   };
 
