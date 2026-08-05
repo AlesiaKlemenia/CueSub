@@ -47,17 +47,10 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
     const items = [...activeFile.items];
 
     if (statusSort === "confirmed_sign") {
-      items.sort((a, b) => {
-        if (a.status === "confirmed_sign" && b.status !== "confirmed_sign") return -1;
-        if (a.status !== "confirmed_sign" && b.status === "confirmed_sign") return 1;
-        return a.index - b.index;
-      });
-    } else if (statusSort === "suspected") {
-      items.sort((a, b) => {
-        if (a.status === "suspected" && b.status !== "suspected") return -1;
-        if (a.status !== "suspected" && b.status === "suspected") return 1;
-        return a.index - b.index;
-      });
+      return items.filter((item) => item.status === "confirmed_sign");
+    }
+    if (statusSort === "suspected") {
+      return items.filter((item) => item.status === "suspected");
     }
 
     return items;
