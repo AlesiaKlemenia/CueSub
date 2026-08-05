@@ -10,8 +10,12 @@ export interface UseRowSelectionReturn {
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
   setIsMouseSelecting: Dispatch<SetStateAction<boolean>>;
   resetSelection: () => void;
-  handleRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
-  handleRowMouseEnter: (item: SubtitleItem) => void;
+  handleRowMouseDown: (
+    item: SubtitleItem,
+    e: MouseEvent,
+    visibleItemsList?: SubtitleItem[]
+  ) => void;
+  handleRowMouseEnter: (item: SubtitleItem, visibleItemsList?: SubtitleItem[]) => void;
 }
 
 export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectionReturn {
@@ -37,11 +41,11 @@ export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectio
   }, []);
 
   const handleRowMouseDown = useCallback(
-    (item: SubtitleItem, e: MouseEvent): void => {
+    (item: SubtitleItem, e: MouseEvent, visibleItemsList?: SubtitleItem[]): void => {
       if (!activeFile) return;
       if (e.button !== 0) return;
 
-      const itemsList = activeFile.items;
+      const itemsList = visibleItemsList || activeFile.items;
 
       if (e.shiftKey && anchorItemId) {
         const anchorIdx = itemsList.findIndex((i) => i.id === anchorItemId);
@@ -77,10 +81,10 @@ export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectio
   );
 
   const handleRowMouseEnter = useCallback(
-    (item: SubtitleItem): void => {
+    (item: SubtitleItem, visibleItemsList?: SubtitleItem[]): void => {
       if (!isMouseSelecting || !anchorItemId || !activeFile) return;
 
-      const itemsList = activeFile.items;
+      const itemsList = visibleItemsList || activeFile.items;
       const anchorIdx = itemsList.findIndex((i) => i.id === anchorItemId);
       const enteredIdx = itemsList.findIndex((i) => i.id === item.id);
 

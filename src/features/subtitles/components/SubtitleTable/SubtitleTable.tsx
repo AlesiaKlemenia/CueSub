@@ -23,8 +23,8 @@ interface SubtitleTableProps {
   handleClearAllTags: () => void;
   setSelectedItemId: (id: string | null) => void;
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
-  onRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
-  onRowMouseEnter: (item: SubtitleItem) => void;
+  onRowMouseDown: (item: SubtitleItem, e: MouseEvent, visibleItems?: SubtitleItem[]) => void;
+  onRowMouseEnter: (item: SubtitleItem, visibleItems?: SubtitleItem[]) => void;
   onToggleStatus: (id: string, isShift?: boolean) => void;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
@@ -212,8 +212,8 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
                   data-id={item.id}
                   className={rowClass}
                   style={{ scrollMarginTop: "40px" }}
-                  onMouseDown={(e) => onRowMouseDown(item, e)}
-                  onMouseEnter={() => onRowMouseEnter(item)}
+                  onMouseDown={(e) => onRowMouseDown(item, e, visibleItems)}
+                  onMouseEnter={() => onRowMouseEnter(item, visibleItems)}
                 >
                   {row.getVisibleCells().map((cell, cellIndex) => {
                     const isFluid = cell.column.id === "content";
