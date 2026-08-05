@@ -108,13 +108,14 @@ export function stripTags(content: string): string {
  */
 export function getValidationReasons(
   item: Omit<SubtitleItem, "status">,
-  config: ValidationRulesConfig
+  config: ValidationRulesConfig,
+  t?: Record<string, string>
 ): string[] {
   const reasons: string[] = [];
   try {
     // 1. Uppercase check
     if (config.uppercaseOnly && isUppercase(item.content)) {
-      reasons.push("Только заглавные буквы");
+      reasons.push(t?.reasonUppercase ?? "Только заглавные буквы");
     }
 
     // 2. SovetRomantica rule
@@ -132,21 +133,21 @@ export function getValidationReasons(
           }
         }
         if (hasSuspectedTag) {
-          reasons.push("SovetRomantica (2+ тегов в Default стиле)");
+          reasons.push(t?.reasonSovetRomanticaTags ?? "SovetRomantica (2+ тегов в Default стиле)");
         }
       } else {
-        reasons.push("SovetRomantica (Не-Default стиль)");
+        reasons.push(t?.reasonSovetRomanticaStyle ?? "SovetRomantica (Не-Default стиль)");
       }
     }
 
     // 3. Built-in rule
     if (hasSignKeyword(item.style) || hasSignKeyword(item.actor) || hasSignKeyword(item.effect)) {
-      reasons.push("Стиль/Актёр/Эффект содержит ключевые слова");
+      reasons.push(t?.reasonKeywords ?? "Стиль/Актёр/Эффект содержит ключевые слова");
     }
 
     // 4. Contains tags check
     if (config.containsTags && hasTags(item.content)) {
-      reasons.push("Содержит теги");
+      reasons.push(t?.reasonTags ?? "Содержит теги");
     }
   } catch (error) {
     console.error("Error getting validation reasons:", error);

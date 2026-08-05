@@ -103,4 +103,15 @@ export const en: TranslationSchema = {
   linesCount: "lines",
   selectedCount: "selected",
   systemReady: "SYSTEM READY",
+
+  // Table Actions & Validation Tooltips
+  confirmSignTooltip: "Confirm Sign",
+  ignoreWarningTooltip: "Ignore Warning",
+  unmarkSignTooltip: "Remove Sign Tag",
+  defaultValidationCheckTooltip: "Check formatting or syntax",
+  reasonUppercase: "UPPERCASE only",
+  reasonSovetRomanticaTags: "SovetRomantica (2+ tags in Default style)",
+  reasonSovetRomanticaStyle: "SovetRomantica (Non-Default style)",
+  reasonKeywords: "Style/Actor/Effect contains keywords",
+  reasonTags: "Contains tags",
 };

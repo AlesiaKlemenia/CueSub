@@ -1,4 +1,5 @@
 import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { translations } from "@utils/i18n";
 import { calculateStatus, getValidationReasons } from "@utils/validation";
 import { AlertTriangle, CheckCircle, EyeOff, XCircle } from "lucide-react";
 import { FC, memo } from "react";
@@ -8,14 +9,15 @@ interface TableActionsCellProps {
   validationConfig: ValidationRulesConfig;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
+  t: typeof translations.ru;
 }
 
 export const TableActionsCell: FC<TableActionsCellProps> = memo(
-  ({ item, validationConfig, onConfirmRow, onIgnoreRow }) => {
+  ({ item, validationConfig, onConfirmRow, onIgnoreRow, t }) => {
     const effectiveStatus = calculateStatus(item, validationConfig);
 
     if (effectiveStatus === "suspected") {
-      const reasons = getValidationReasons(item, validationConfig);
+      const reasons = getValidationReasons(item, validationConfig, t);
       return (
         <div className="flex items-center gap-1">
           <button
@@ -24,7 +26,7 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
               onConfirmRow(item.id);
             }}
             className="p-1 hover:bg-surface-container-highest text-error hover:text-error/80 transition-colors rounded"
-            title="Подтвердить надпись / Confirm Sign"
+            title={t.confirmSignTooltip}
           >
             <CheckCircle size={15} />
           </button>
@@ -34,13 +36,13 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
               onIgnoreRow(item.id);
             }}
             className="p-1 hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors rounded"
-            title="Игнорировать / Ignore Warning"
+            title={t.ignoreWarningTooltip}
           >
             <EyeOff size={15} />
           </button>
           <div
             className="p-1 text-tertiary cursor-help"
-            title={reasons.length > 0 ? reasons.join("\n") : "Проверьте оформление или синтаксис"}
+            title={reasons.length > 0 ? reasons.join("\n") : t.defaultValidationCheckTooltip}
           >
             <AlertTriangle size={15} />
           </div>
@@ -57,7 +59,7 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
               onConfirmRow(item.id);
             }}
             className="p-1 hover:bg-surface-container-highest text-error hover:text-error/80 transition-colors rounded"
-            title="Снять отметку надписи"
+            title={t.unmarkSignTooltip}
           >
             <XCircle size={15} />
           </button>

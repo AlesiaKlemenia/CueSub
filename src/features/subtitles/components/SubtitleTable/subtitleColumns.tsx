@@ -129,6 +129,7 @@ export function buildSubtitleColumns({
         validationConfig={validationConfig}
         onConfirmRow={onConfirmRow}
         onIgnoreRow={onIgnoreRow}
+        t={t}
       />
     ),
   });

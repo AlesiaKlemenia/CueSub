@@ -102,6 +102,17 @@ export const ru = {
   linesCount: "строк",
   selectedCount: "выделено",
   systemReady: "СИСТЕМА ГОТОВА",
+
+  // Table Actions & Validation Tooltips
+  confirmSignTooltip: "Подтвердить надпись",
+  ignoreWarningTooltip: "Игнорировать предупреждение",
+  unmarkSignTooltip: "Снять отметку надписи",
+  defaultValidationCheckTooltip: "Проверьте оформление или синтаксис",
+  reasonUppercase: "Только заглавные буквы",
+  reasonSovetRomanticaTags: "SovetRomantica (2+ тегов в Default стиле)",
+  reasonSovetRomanticaStyle: "SovetRomantica (Не-Default стиль)",
+  reasonKeywords: "Стиль/Актёр/Эффект содержит ключевые слова",
+  reasonTags: "Содержит теги",
 };
 
 export type TranslationSchema = typeof ru;
