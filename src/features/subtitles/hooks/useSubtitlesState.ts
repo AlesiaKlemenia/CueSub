@@ -118,6 +118,7 @@ export const useSubtitlesState = (): SubtitleContextType => {
     isAssFile,
     fileErrorMsg,
     isMouseSelecting,
+    setFiles,
     setEncoding,
     setValidationConfig,
     setStatusSort,

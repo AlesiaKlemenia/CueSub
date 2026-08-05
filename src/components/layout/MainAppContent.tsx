@@ -22,6 +22,7 @@ export const MainAppContent: FC = () => {
 
   const {
     files,
+    setFiles,
     activeFileId,
     activeFile,
     selectedItemId,
@@ -66,7 +67,9 @@ export const MainAppContent: FC = () => {
 
   const { warningOpen, setWarningOpen, handleClearAllTags, handleExport } = useSubtitleExport(
     activeFile,
-    handleSaveEditor
+    setFiles,
+    validationConfig,
+    selectedItemIds
   );
 
   const { handleSubmitFeedback } = useFeedbackSubmit(activeFile, files, validationConfig);

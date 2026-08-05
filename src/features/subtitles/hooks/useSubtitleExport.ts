@@ -1,5 +1,5 @@
-import { SubtitleFile, SubtitleItem } from "@types";
-import { stripTags } from "@utils/validation";
+import { SubtitleFile, ValidationRulesConfig } from "@types";
+import { calculateStatus, stripTags } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback, useState } from "react";
 
 export interface UseSubtitleExportReturn {
@@ -11,19 +11,30 @@ export interface UseSubtitleExportReturn {
 
 export function useSubtitleExport(
   activeFile: SubtitleFile | null,
-  onSaveEditor: (item: SubtitleItem) => void
+  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>,
+  validationConfig: ValidationRulesConfig,
+  selectedItemIds: string[] = []
 ): UseSubtitleExportReturn {
   const [warningOpen, setWarningOpen] = useState(false);
 
   const handleClearAllTags = useCallback(() => {
     if (!activeFile) return;
-    activeFile.items.forEach((item) => {
-      const cleaned = stripTags(item.content);
-      if (cleaned !== item.content) {
-        onSaveEditor({ ...item, content: cleaned });
-      }
-    });
-  }, [activeFile, onSaveEditor]);
+    const targetIds = new Set(selectedItemIds);
+    setFiles((prevFiles) =>
+      prevFiles.map((file) => {
+        if (file.id !== activeFile.id) return file;
+        const updatedItems = file.items.map((item) => {
+          if (targetIds.size > 0 && !targetIds.has(item.id)) return item;
+          const cleaned = stripTags(item.content);
+          if (cleaned === item.content) return item;
+          const updated = { ...item, content: cleaned };
+          const freshStatus = calculateStatus(updated, validationConfig);
+          return { ...updated, status: freshStatus };
+        });
+        return { ...file, items: updatedItems };
+      })
+    );
+  }, [activeFile, setFiles, validationConfig, selectedItemIds]);
 
   const handleExport = useCallback(() => {
     if (!activeFile) return;

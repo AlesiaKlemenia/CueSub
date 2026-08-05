@@ -18,6 +18,7 @@ export interface SubtitleContextType {
   isMouseSelecting: boolean;
 
   // Actions
+  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   setEncoding: (encoding: "utf-8" | "windows-1251") => void;
   setValidationConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
   setStatusSort: Dispatch<SetStateAction<"confirmed_sign" | "suspected" | null>>;
