@@ -222,6 +222,8 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
 
                     if (isSelectCol) {
                       cellClass += "px-2 text-center overflow-visible ";
+                    } else if (isFluid) {
+                      cellClass += "px-cell-padding-x overflow-hidden ";
                     } else {
                       cellClass +=
                         "px-cell-padding-x overflow-hidden text-ellipsis whitespace-nowrap ";
