@@ -6,7 +6,9 @@ export interface UseSubtitleExportReturn {
   warningOpen: boolean;
   setWarningOpen: Dispatch<SetStateAction<boolean>>;
   handleClearAllTags: () => void;
-  handleExport: () => void;
+  handleExport: (options?: { convertSuspectedToConfirmed?: boolean }) => void;
+  handleConfirmExport: () => void;
+  handleCancelExport: () => void;
 }
 
 export function useSubtitleExport(
@@ -46,46 +48,83 @@ export function useSubtitleExport(
     );
   }, [activeFile, setFiles, validationConfig, selectedItemIds]);
 
-  const handleExport = useCallback(() => {
+  const executeExport = useCallback(
+    (fileToExport: SubtitleFile, convertSuspected: boolean = false) => {
+      let currentItems = fileToExport.items;
+
+      if (convertSuspected) {
+        currentItems = fileToExport.items.map((item) =>
+          item.status === "suspected" ? { ...item, status: "confirmed_sign" as const } : item
+        );
+        setFiles((prevFiles) =>
+          prevFiles.map((file) =>
+            file.id === fileToExport.id ? { ...file, items: currentItems } : file
+          )
+        );
+      }
+
+      const exportItems = currentItems.filter((item) => item.status === "normal");
+
+      // UTF-8 BOM for compatibility with some players/editors
+      let vttText = "\uFEFF" + "WEBVTT\n\n";
+      exportItems.forEach((item) => {
+        const cleanContent = stripTags(item.content).replace(/\\N/gi, "\n").replace(/\n+$/, "");
+        // Always use full HH:MM:SS.mmm format for maximum compatibility
+        vttText += `${item.startTime} --> ${item.endTime}\n`;
+        vttText += `${cleanContent}\n\n`;
+      });
+
+      const blob = new Blob([vttText], { type: "text/vtt;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement("a");
+        link.href = url;
+
+        const baseName = fileToExport.name.substring(0, fileToExport.name.lastIndexOf("."));
+        link.setAttribute("download", `${baseName}_exported.vtt`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    },
+    [setFiles]
+  );
+
+  const handleExport = useCallback(
+    (options?: { convertSuspectedToConfirmed?: boolean }) => {
+      if (!activeFile) return;
+
+      const convertSuspected = options?.convertSuspectedToConfirmed ?? false;
+      const hasSuspected = activeFile.items.some((item) => item.status === "suspected");
+
+      if (hasSuspected && !convertSuspected) {
+        setWarningOpen(true);
+        return;
+      }
+
+      executeExport(activeFile, convertSuspected);
+    },
+    [activeFile, executeExport]
+  );
+
+  const handleConfirmExport = useCallback(() => {
     if (!activeFile) return;
+    executeExport(activeFile, true);
+    setWarningOpen(false);
+  }, [activeFile, executeExport]);
 
-    const hasSuspected = activeFile.items.some((item) => item.status === "suspected");
-    if (hasSuspected) {
-      setWarningOpen(true);
-      return;
-    }
-
-    const exportItems = activeFile.items.filter((item) => item.status === "normal");
-
-    // UTF-8 BOM for compatibility with some players/editors
-    let vttText = "\uFEFF" + "WEBVTT\n\n";
-    exportItems.forEach((item) => {
-      const cleanContent = stripTags(item.content).replace(/\\N/gi, "\n").replace(/\n+$/, "");
-      // Always use full HH:MM:SS.mmm format for maximum compatibility
-      vttText += `${item.startTime} --> ${item.endTime}\n`;
-      vttText += `${cleanContent}\n\n`;
-    });
-
-    const blob = new Blob([vttText], { type: "text/vtt;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    try {
-      const link = document.createElement("a");
-      link.href = url;
-
-      const baseName = activeFile.name.substring(0, activeFile.name.lastIndexOf("."));
-      link.setAttribute("download", `${baseName}_exported.vtt`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }, [activeFile]);
+  const handleCancelExport = useCallback(() => {
+    setWarningOpen(false);
+  }, []);
 
   return {
     warningOpen,
     setWarningOpen,
     handleClearAllTags,
     handleExport,
+    handleConfirmExport,
+    handleCancelExport,
   };
 }

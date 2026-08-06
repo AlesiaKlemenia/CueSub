@@ -15,6 +15,7 @@ export interface AppModalsProps {
   onCloseSupport: () => void;
   onSubmitFeedback: (data: FeedbackData) => Promise<boolean>;
   onCloseWarning: () => void;
+  onConfirmWarning?: () => void;
   onCloseSettings: () => void;
   onChangeConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
 }
@@ -28,6 +29,7 @@ export const AppModals: FC<AppModalsProps> = ({
   onCloseSupport,
   onSubmitFeedback,
   onCloseWarning,
+  onConfirmWarning,
   onCloseSettings,
   onChangeConfig,
 }) => {
@@ -40,7 +42,13 @@ export const AppModals: FC<AppModalsProps> = ({
         t={t}
       />
 
-      <WarningModal isOpen={warningOpen} onClose={onCloseWarning} message={t.warningDesc} t={t} />
+      <WarningModal
+        isOpen={warningOpen}
+        onClose={onCloseWarning}
+        onConfirm={onConfirmWarning}
+        message={t.warningDesc}
+        t={t}
+      />
 
       <RulesSettingsModal
         isOpen={settingsOpen}

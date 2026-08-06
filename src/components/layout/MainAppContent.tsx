@@ -65,12 +65,8 @@ export const MainAppContent: FC = () => {
     handleToggleTheme,
   } = layout;
 
-  const { warningOpen, setWarningOpen, handleClearAllTags, handleExport } = useSubtitleExport(
-    activeFile,
-    setFiles,
-    validationConfig,
-    selectedItemIds
-  );
+  const { warningOpen, handleClearAllTags, handleExport, handleConfirmExport, handleCancelExport } =
+    useSubtitleExport(activeFile, setFiles, validationConfig, selectedItemIds);
 
   const { handleSubmitFeedback } = useFeedbackSubmit(activeFile, files, validationConfig);
 
@@ -218,7 +214,8 @@ export const MainAppContent: FC = () => {
         t={t}
         onCloseSupport={() => setSupportOpen(false)}
         onSubmitFeedback={handleSubmitFeedback}
-        onCloseWarning={() => setWarningOpen(false)}
+        onCloseWarning={handleCancelExport}
+        onConfirmWarning={handleConfirmExport}
         onCloseSettings={() => setSettingsOpen(false)}
         onChangeConfig={setValidationConfig}
       />
