@@ -1,7 +1,7 @@
 import { SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
-import { FC } from "react";
+import { FC, useCallback, useEffect, useRef, useState } from "react";
 
 interface SubtitleEditorProps {
   item: SubtitleItem | null;
@@ -13,6 +13,13 @@ interface SubtitleEditorProps {
   t: (typeof translations)["ru"];
 }
 
+/** Validates timecode format HH:MM:SS.mmm — returns true if valid */
+function isValidTimecode(value: string): boolean {
+  return /^\d{2}:\d{2}:\d{2}\.\d{3}$/.test(value);
+}
+
+const DEBOUNCE_MS = 300;
+
 export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   item,
   onSave,
@@ -22,20 +29,107 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   hasActiveFile,
   t,
 }) => {
-  const handleChange = (field: keyof SubtitleItem, value: string): void => {
-    if (!item) return;
-    onSave({
-      ...item,
-      [field]: value,
-    });
-  };
+  // Local state for all editable fields — decoupled from parent to enable debounce
+  const [localStartTime, setLocalStartTime] = useState("");
+  const [localEndTime, setLocalEndTime] = useState("");
+  const [localStyle, setLocalStyle] = useState("");
+  const [localActor, setLocalActor] = useState("");
+  const [localEffect, setLocalEffect] = useState("");
+  const [localContent, setLocalContent] = useState("");
 
-  const startTime = item ? item.startTime : "";
-  const endTime = item ? item.endTime : "";
-  const style = item ? item.style : "";
-  const actor = item ? item.actor : "";
-  const effect = item ? item.effect : "";
-  const content = item ? item.content : "";
+  // Timecode validation errors
+  const [startTimeError, setStartTimeError] = useState(false);
+  const [endTimeError, setEndTimeError] = useState(false);
+
+  // Debounce timer ref
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync local state when the selected item changes from outside
+  useEffect(() => {
+    setLocalStartTime(item?.startTime ?? "");
+    setLocalEndTime(item?.endTime ?? "");
+    setLocalStyle(item?.style ?? "");
+    setLocalActor(item?.actor ?? "");
+    setLocalEffect(item?.effect ?? "");
+    setLocalContent(item?.content ?? "");
+    setStartTimeError(false);
+    setEndTimeError(false);
+  }, [item?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- reset on item change only
+
+  const debouncedSave = useCallback(
+    (updatedItem: SubtitleItem) => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+      debounceRef.current = setTimeout(() => {
+        onSave(updatedItem);
+      }, DEBOUNCE_MS);
+    },
+    [onSave]
+  );
+
+  // Cleanup debounce on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+    };
+  }, []);
+
+  const handleChange = useCallback(
+    (field: keyof SubtitleItem, value: string): void => {
+      if (!item) return;
+
+      // Update local state immediately for responsive UI
+      switch (field) {
+        case "startTime":
+          setLocalStartTime(value);
+          break;
+        case "endTime":
+          setLocalEndTime(value);
+          break;
+        case "style":
+          setLocalStyle(value);
+          break;
+        case "actor":
+          setLocalActor(value);
+          break;
+        case "effect":
+          setLocalEffect(value);
+          break;
+        case "content":
+          setLocalContent(value);
+          break;
+      }
+
+      // Debounce the save to parent
+      debouncedSave({
+        ...item,
+        [field]: value,
+      });
+    },
+    [item, debouncedSave]
+  );
+
+  const handleTimecodeBlur = useCallback(
+    (field: "startTime" | "endTime") => {
+      const value = field === "startTime" ? localStartTime : localEndTime;
+      const setError = field === "startTime" ? setStartTimeError : setEndTimeError;
+
+      if (value && !isValidTimecode(value)) {
+        setError(true);
+      } else {
+        setError(false);
+      }
+    },
+    [localStartTime, localEndTime]
+  );
+
+  const timecodeInputClass = (hasError: boolean): string =>
+    `w-full bg-surface-container-lowest border font-mono-md text-mono-md text-primary px-3 py-1.5 rounded focus:ring-0 focus:outline-none disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed ${
+      hasError ? "border-error focus:border-error" : "border-outline-variant focus:border-primary"
+    }`;
 
   return (
     <section className="bg-surface-container-high border-b border-outline-variant p-4 z-30 editor-pane-shadow">
@@ -48,12 +142,16 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
             </label>
             <input
               type="text"
-              value={startTime}
+              value={localStartTime}
               disabled={!item}
               onChange={(e) => handleChange("startTime", e.target.value)}
+              onBlur={() => handleTimecodeBlur("startTime")}
               placeholder="00:00:00.000"
-              className="w-full bg-surface-container-lowest border border-outline-variant font-mono-md text-mono-md text-primary px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed"
+              className={timecodeInputClass(startTimeError)}
             />
+            {startTimeError && (
+              <span className="text-error text-[10px] mt-0.5 block">HH:MM:SS.mmm</span>
+            )}
           </div>
           <div className="w-28 md:w-32 flex-shrink-0">
             <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
@@ -61,12 +159,16 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
             </label>
             <input
               type="text"
-              value={endTime}
+              value={localEndTime}
               disabled={!item}
               onChange={(e) => handleChange("endTime", e.target.value)}
+              onBlur={() => handleTimecodeBlur("endTime")}
               placeholder="00:00:00.000"
-              className="w-full bg-surface-container-lowest border border-outline-variant font-mono-md text-mono-md text-primary px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed"
+              className={timecodeInputClass(endTimeError)}
             />
+            {endTimeError && (
+              <span className="text-error text-[10px] mt-0.5 block">HH:MM:SS.mmm</span>
+            )}
           </div>
         </div>
 
@@ -78,7 +180,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
             </label>
             {isAssFile ? (
               <select
-                value={style}
+                value={localStyle}
                 disabled={!item}
                 onChange={(e) => handleChange("style", e.target.value)}
                 className="w-full bg-surface-container-lowest border border-outline-variant font-mono-sm text-mono-sm text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none cursor-pointer disabled:bg-surface-container disabled:cursor-not-allowed"
@@ -89,14 +191,14 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
                     {s}
                   </option>
                 ))}
-                {style && !availableStyles.includes(style) && (
-                  <option value={style}>{style}</option>
+                {localStyle && !availableStyles.includes(localStyle) && (
+                  <option value={localStyle}>{localStyle}</option>
                 )}
               </select>
             ) : (
               <input
                 type="text"
-                value={style}
+                value={localStyle}
                 disabled
                 placeholder="N/A"
                 className="w-full bg-surface-container border border-outline-variant font-mono-sm text-mono-sm text-on-surface-variant/40 px-3 py-1.5 rounded select-none cursor-not-allowed"
@@ -109,7 +211,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
             </label>
             <input
               type="text"
-              value={actor}
+              value={localActor}
               disabled={!item || !isAssFile}
               onChange={(e) => handleChange("actor", e.target.value)}
               placeholder={isAssFile ? t.actor : "N/A"}
@@ -126,7 +228,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
             </label>
             <input
               type="text"
-              value={effect}
+              value={localEffect}
               disabled={!item || !isAssFile}
               onChange={(e) => handleChange("effect", e.target.value)}
               placeholder={isAssFile ? t.effect : "N/A"}
@@ -146,7 +248,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
           </label>
           <input
             type="text"
-            value={content}
+            value={localContent}
             disabled={!item}
             onChange={(e) => handleChange("content", e.target.value)}
             placeholder={item ? t.content : ""}

@@ -9,6 +9,7 @@ describe("useSubtitleUploader batch processing", () => {
     const setActiveFileId = jest.fn();
     const setStatusSort = jest.fn();
     const setFileErrorMsg = jest.fn();
+    const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
     const validationConfig: ValidationRulesConfig = {
@@ -25,6 +26,7 @@ describe("useSubtitleUploader batch processing", () => {
         setActiveFileId,
         setStatusSort,
         setFileErrorMsg,
+        setIsUploading,
         onResetSelection,
       })
     );

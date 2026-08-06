@@ -186,6 +186,7 @@ export const MainAppContent: FC = () => {
               <SubtitleTableContainer
                 activeFile={activeFile}
                 statusSort={statusSort}
+                onClearStatusSort={() => setStatusSort(null)}
                 selectedItemId={selectedItemId}
                 selectedItemIds={selectedItemIds}
                 anchorItemId={anchorItemId}

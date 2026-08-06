@@ -1,6 +1,8 @@
-import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
+import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
 import { calculateStatus } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
+
+import { transitionStatus } from "../utils/statusFsm";
 
 export interface UseSubtitleItemsManagerParams {
   activeFileId: string | null;
@@ -41,8 +43,7 @@ export function useSubtitleItemsManager({
           const targetItem = file.items[currentIndex];
           if (!targetItem) return file;
 
-          const isCurrentlyChecked = targetItem.status === "confirmed_sign";
-          const targetStatus: SubtitleStatus = isCurrentlyChecked ? "normal" : "confirmed_sign";
+          const targetStatus = transitionStatus(targetItem, "TOGGLE");
 
           const isTargetSelected = selectedItemIds.includes(id);
 
@@ -98,16 +99,13 @@ export function useSubtitleItemsManager({
             ...file,
             items: file.items.map((item) => {
               if (!targets.includes(item.id)) return item;
-              if (item.status === "suspected") {
-                return { ...item, status: "confirmed_sign" };
-              }
-              return item;
+              return { ...item, status: transitionStatus(item, "CONFIRM", validationConfig) };
             }),
           };
         })
       );
     },
-    [activeFileId, setFiles]
+    [activeFileId, setFiles, validationConfig]
   );
 
   const handleIgnoreRow = useCallback(
@@ -121,7 +119,7 @@ export function useSubtitleItemsManager({
             ...file,
             items: file.items.map((item) => {
               if (!targets.includes(item.id)) return item;
-              return { ...item, status: "normal" };
+              return { ...item, status: transitionStatus(item, "IGNORE") };
             }),
           };
         })
@@ -134,12 +132,12 @@ export function useSubtitleItemsManager({
     (updatedItem: SubtitleItem, activeItem: SubtitleItem | null, selectedItemIds: string[]) => {
       if (!activeFileId || !activeItem) return;
 
-      const changedField = (Object.keys(updatedItem) as Array<keyof SubtitleItem>).find(
+      // Collect ALL changed fields (not just the first one)
+      const changedFields = (Object.keys(updatedItem) as Array<keyof SubtitleItem>).filter(
         (key) => updatedItem[key] !== activeItem[key]
       );
 
-      if (!changedField) return;
-      const newValue = updatedItem[changedField];
+      if (changedFields.length === 0) return;
 
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
@@ -148,7 +146,11 @@ export function useSubtitleItemsManager({
             ...file,
             items: file.items.map((item) => {
               if (selectedItemIds.includes(item.id)) {
-                const updated = { ...item, [changedField]: newValue };
+                const updated = { ...item };
+                for (const field of changedFields) {
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  (updated as any)[field] = updatedItem[field];
+                }
                 const freshStatus = calculateStatus(updated, validationConfig);
                 return { ...updated, status: freshStatus };
               }

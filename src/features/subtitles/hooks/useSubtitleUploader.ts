@@ -1,16 +1,20 @@
-import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
+import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } from "@types";
 import { generateId } from "@utils/idGenerator";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback } from "react";
 
+/** Maximum file size in bytes (10 MB) */
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
 export interface UseSubtitleUploaderParams {
-  encoding: "utf-8" | "windows-1251";
+  encoding: SupportedEncoding;
   validationConfig: ValidationRulesConfig;
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   setActiveFileId: (id: string) => void;
   setStatusSort: (sort: "confirmed_sign" | "suspected" | null) => void;
   setFileErrorMsg: (msg: string) => void;
+  setIsUploading: (val: boolean) => void;
   onResetSelection: () => void;
 }
 
@@ -18,21 +22,31 @@ export interface UseSubtitleUploaderReturn {
   handleUploadFiles: (fileList: FileList) => void;
 }
 
-const readFileAsText = (
+const readBuffer = (file: File): Promise<ArrayBuffer> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve((e.target?.result as ArrayBuffer) || new ArrayBuffer(0));
+    reader.onerror = (err) => reject(err);
+    reader.readAsArrayBuffer(file);
+  });
+};
+
+const readFileAsText = async (
   file: File,
   encoding: string
 ): Promise<{
   fileName: string;
   extension: string;
   content: string;
-  detectedEncoding: "utf-8" | "windows-1251";
-  rawFile: File;
+  detectedEncoding: SupportedEncoding;
+  rawBuffer: ArrayBuffer;
 }> => {
+  const rawBuffer = await readBuffer(file);
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const content = (e.target?.result as string) || "";
-      const detectedEncoding: "utf-8" | "windows-1251" = encoding as "utf-8" | "windows-1251";
+      const detectedEncoding: SupportedEncoding = encoding as SupportedEncoding;
 
       // Auto-detect CP-1251 if UTF-8 produces replacement characters (\uFFFD)
       if (encoding === "utf-8" && content.includes("\uFFFD")) {
@@ -44,7 +58,7 @@ const readFileAsText = (
             extension: file.name.substring(file.name.lastIndexOf(".")).toLowerCase(),
             content: fallbackContent,
             detectedEncoding: "windows-1251",
-            rawFile: file,
+            rawBuffer,
           });
         };
         fallbackReader.onerror = (err) => reject(err);
@@ -57,7 +71,7 @@ const readFileAsText = (
         extension: file.name.substring(file.name.lastIndexOf(".")).toLowerCase(),
         content,
         detectedEncoding,
-        rawFile: file,
+        rawBuffer,
       });
     };
     reader.onerror = (err) => reject(err);
@@ -72,6 +86,7 @@ export function useSubtitleUploader({
   setActiveFileId,
   setStatusSort,
   setFileErrorMsg,
+  setIsUploading,
   onResetSelection,
 }: UseSubtitleUploaderParams): UseSubtitleUploaderReturn {
   const handleUploadFiles = useCallback(
@@ -88,16 +103,28 @@ export function useSubtitleUploader({
           );
           return;
         }
+        if (file.size > MAX_FILE_SIZE) {
+          setFileErrorMsg(
+            `File "${file.name}" exceeds the ${MAX_FILE_SIZE / (1024 * 1024)} MB size limit.`
+          );
+          return;
+        }
+        if (file.size === 0) {
+          setFileErrorMsg(`File "${file.name}" is empty.`);
+          return;
+        }
         validFiles.push(file);
       }
 
       if (validFiles.length === 0) return;
 
+      setIsUploading(true);
+
       Promise.all(validFiles.map((file) => readFileAsText(file, encoding)))
         .then((results) => {
           const newFiles: SubtitleFile[] = [];
 
-          for (const { fileName, extension, content, detectedEncoding, rawFile } of results) {
+          for (const { fileName, extension, content, detectedEncoding, rawBuffer } of results) {
             let parsedItems: SubtitleItem[] = [];
 
             if (extension === ".srt") {
@@ -106,6 +133,13 @@ export function useSubtitleUploader({
               parsedItems = parseVTT(content);
             } else if (extension === ".ass") {
               parsedItems = parseASS(content);
+            }
+
+            if (parsedItems.length === 0) {
+              setFileErrorMsg(
+                `File "${fileName}" was parsed but contains no subtitle events. It may be empty or in an unsupported format variant.`
+              );
+              continue;
             }
 
             const validatedItems = parsedItems.map((item) => ({
@@ -118,7 +152,7 @@ export function useSubtitleUploader({
               name: fileName,
               items: validatedItems,
               encoding: detectedEncoding,
-              rawFile,
+              rawBuffer,
             });
           }
 
@@ -132,6 +166,9 @@ export function useSubtitleUploader({
         .catch((err) => {
           console.error("Error reading file contents:", err);
           setFileErrorMsg("Error reading uploaded files.");
+        })
+        .finally(() => {
+          setIsUploading(false);
         });
     },
     [
@@ -141,6 +178,7 @@ export function useSubtitleUploader({
       setActiveFileId,
       setStatusSort,
       setFileErrorMsg,
+      setIsUploading,
       onResetSelection,
     ]
   );

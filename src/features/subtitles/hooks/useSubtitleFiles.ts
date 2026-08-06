@@ -1,4 +1,4 @@
-import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
+import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } from "@types";
 import { Dispatch, SetStateAction } from "react";
 
 import { useFileStore } from "./useFileStore";
@@ -10,12 +10,15 @@ export interface UseSubtitleFilesReturn {
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   activeFileId: string | null;
   activeFile: SubtitleFile | null;
-  encoding: "utf-8" | "windows-1251";
+  encoding: SupportedEncoding;
   statusSort: "confirmed_sign" | "suspected" | null;
   fileErrorMsg: string;
-  setEncoding: Dispatch<SetStateAction<"utf-8" | "windows-1251">>;
+  isUploading: boolean;
+  isReencoding: boolean;
+  setEncoding: (enc: SupportedEncoding) => void;
   setStatusSort: Dispatch<SetStateAction<"confirmed_sign" | "suspected" | null>>;
   setFileErrorMsg: (msg: string) => void;
+  setIsUploading: (val: boolean) => void;
   handleUploadFiles: (fileList: FileList) => void;
   handleDeleteFile: (id: string) => void;
   handleSwitchFile: (id: string) => void;
@@ -45,9 +48,12 @@ export function useSubtitleFiles(
     setStatusSort,
     fileErrorMsg,
     setFileErrorMsg,
+    isUploading,
+    setIsUploading,
+    isReencoding,
     handleDeleteFile,
     handleSwitchFile,
-  } = useFileStore(onResetSelection);
+  } = useFileStore(onResetSelection, validationConfig);
 
   const { handleUploadFiles } = useSubtitleUploader({
     encoding,
@@ -56,6 +62,7 @@ export function useSubtitleFiles(
     setActiveFileId,
     setStatusSort,
     setFileErrorMsg,
+    setIsUploading,
     onResetSelection,
   });
 
@@ -74,9 +81,12 @@ export function useSubtitleFiles(
     encoding,
     statusSort,
     fileErrorMsg,
+    isUploading,
+    isReencoding,
     setEncoding,
     setStatusSort,
     setFileErrorMsg,
+    setIsUploading,
     handleUploadFiles,
     handleDeleteFile,
     handleSwitchFile,

@@ -19,7 +19,17 @@ export function useSubtitleExport(
 
   const handleClearAllTags = useCallback(() => {
     if (!activeFile) return;
+
+    // Safety: if no items are selected, warn that all items will be affected
     const targetIds = new Set(selectedItemIds);
+    const affectsAll = targetIds.size === 0;
+
+    if (affectsAll && activeFile.items.length > 0) {
+      // Still proceed, but this behavior is intentional — the UI should
+      // indicate clearly that "Clear Tags" with no selection = clear all
+      console.warn("handleClearAllTags: No selection — clearing tags from all items");
+    }
+
     setFiles((prevFiles) =>
       prevFiles.map((file) => {
         if (file.id !== activeFile.id) return file;
@@ -47,12 +57,12 @@ export function useSubtitleExport(
 
     const exportItems = activeFile.items.filter((item) => item.status === "normal");
 
-    let vttText = "WEBVTT\n\n";
+    // UTF-8 BOM for compatibility with some players/editors
+    let vttText = "\uFEFF" + "WEBVTT\n\n";
     exportItems.forEach((item) => {
       const cleanContent = stripTags(item.content).replace(/\\N/gi, "\n").replace(/\n+$/, "");
-      const formatTime = (timeStr: string): string =>
-        timeStr.startsWith("00:") ? timeStr.substring(3) : timeStr;
-      vttText += `${formatTime(item.startTime)} --> ${formatTime(item.endTime)}\n`;
+      // Always use full HH:MM:SS.mmm format for maximum compatibility
+      vttText += `${item.startTime} --> ${item.endTime}\n`;
       vttText += `${cleanContent}\n\n`;
     });
 

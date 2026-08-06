@@ -1,6 +1,5 @@
+import { ValidationRulesConfig } from "@types";
 import { Dispatch, SetStateAction, useState } from "react";
-
-import { ValidationRulesConfig } from "@/types";
 
 export interface UseValidationRulesReturn {
   validationConfig: ValidationRulesConfig;

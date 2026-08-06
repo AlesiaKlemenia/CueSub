@@ -1,7 +1,17 @@
 import { SubtitleItem } from "@types";
+import { generateId } from "@utils/idGenerator";
 
 /**
- * Normalizes any parsed timecode to HH:MM:SS.mmm format
+ * Normalizes any parsed timecode to HH:MM:SS.mmm format.
+ *
+ * Handles various input formats:
+ * - Full: "01:23:45.678" → "01:23:45.678"
+ * - No hours: "23:45.678" → "00:23:45.678"
+ * - ASS centiseconds: "0:12:34.56" → "00:12:34.560" (`.56` = 56cs = 560ms)
+ * - SRT comma separator: "00:01:02,500" → "00:01:02.500"
+ *
+ * Single-digit fractional parts are treated as tenths of a second (e.g. `.5` = 500ms),
+ * two-digit as centiseconds (`.15` = 150ms), consistent with ASS format semantics.
  */
 export function normalizeTime(timeStr: string): string {
   try {
@@ -58,12 +68,7 @@ export function normalizeTime(timeStr: string): string {
   }
 }
 
-/**
- * Generates a unique ID (simple browser-compatible UUID fallback)
- */
-export function generateId(): string {
-  return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-}
+// generateId is imported from @utils/idGenerator (crypto.randomUUID with fallback)
 
 /**
  * Parses an SRT file content

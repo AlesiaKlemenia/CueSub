@@ -1,6 +1,6 @@
 import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { TranslationSchema } from "@utils/i18n";
-import { calculateStatus, getValidationReasons } from "@utils/validation";
+import { getValidationReasons } from "@utils/validation";
 import { AlertTriangle, CheckCircle, EyeOff, XCircle } from "lucide-react";
 import { FC, memo } from "react";
 
@@ -14,7 +14,8 @@ interface TableActionsCellProps {
 
 export const TableActionsCell: FC<TableActionsCellProps> = memo(
   ({ item, validationConfig, onConfirmRow, onIgnoreRow, t }) => {
-    const effectiveStatus = calculateStatus(item, validationConfig);
+    // Use the pre-computed status from state instead of recalculating on every render
+    const effectiveStatus = item.status;
 
     if (effectiveStatus === "suspected") {
       const reasons = getValidationReasons(item, validationConfig, t);

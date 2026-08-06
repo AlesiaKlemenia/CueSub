@@ -40,7 +40,7 @@ export const AppModals: FC<AppModalsProps> = ({
         t={t}
       />
 
-      <WarningModal isOpen={warningOpen} onClose={onCloseWarning} message={t.warningDesc} />
+      <WarningModal isOpen={warningOpen} onClose={onCloseWarning} message={t.warningDesc} t={t} />
 
       <RulesSettingsModal
         isOpen={settingsOpen}

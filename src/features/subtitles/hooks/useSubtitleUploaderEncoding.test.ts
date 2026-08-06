@@ -8,6 +8,7 @@ describe("useSubtitleUploader encoding auto-detection", () => {
     const setActiveFileId = jest.fn();
     const setStatusSort = jest.fn();
     const setFileErrorMsg = jest.fn();
+    const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
     const validationConfig = {
@@ -24,12 +25,17 @@ describe("useSubtitleUploader encoding auto-detection", () => {
         setActiveFileId,
         setStatusSort,
         setFileErrorMsg,
+        setIsUploading,
         onResetSelection,
       })
     );
 
-    // Create a mock File that returns \uFFFD when read as utf-8
-    const mockFile = new File(["test \uFFFD content"], "cyrillic.srt", { type: "text/plain" });
+    // Create a mock File with valid SRT timing and replacement char when read as utf-8
+    const mockFile = new File(
+      ["1\n00:00:01,000 --> 00:00:02,000\nПривет \uFFFD\n"],
+      "cyrillic.srt",
+      { type: "text/plain" }
+    );
 
     result.current.handleUploadFiles([mockFile] as unknown as FileList);
 
@@ -38,6 +44,6 @@ describe("useSubtitleUploader encoding auto-detection", () => {
     expect(setFiles).toHaveBeenCalledTimes(1);
     const addedFiles = setFiles.mock.calls[0][0]([]);
     expect(addedFiles[0].encoding).toBe("windows-1251");
-    expect(addedFiles[0].rawFile).toBe(mockFile);
+    expect(addedFiles[0].rawBuffer).toBeDefined();
   });
 });

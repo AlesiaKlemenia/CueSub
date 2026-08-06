@@ -1,5 +1,4 @@
 import { Modal } from "@components/ui/Modal";
-import { useSubtitles } from "@features/subtitles/context";
 import { ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 import { RotateCcw, Settings } from "lucide-react";
@@ -10,23 +9,18 @@ import { RuleToggleItem } from "./RuleToggleItem";
 export interface RulesSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  config?: ValidationRulesConfig;
-  onChangeConfig?: (newConfig: ValidationRulesConfig) => void;
+  config: ValidationRulesConfig;
+  onChangeConfig: (newConfig: ValidationRulesConfig) => void;
   t: (typeof translations)["ru"];
 }
 
 export const RulesSettingsModal: FC<RulesSettingsModalProps> = ({
   isOpen,
   onClose,
-  config: propConfig,
-  onChangeConfig: propOnChangeConfig,
+  config,
+  onChangeConfig,
   t,
 }) => {
-  const context = useSubtitles();
-
-  const config = propConfig ?? context.validationConfig;
-  const onChangeConfig = propOnChangeConfig ?? context.setValidationConfig;
-
   const handleToggleUppercase = (): void => {
     onChangeConfig({
       ...config,

@@ -5,8 +5,17 @@ import { TranslationSchema } from "@utils/i18n";
 import { TableActionsCell } from "./TableActionsCell";
 import { TableCheckboxCell } from "./TableCheckboxCell";
 
+export interface ColumnVisibility {
+  hasStartTime: boolean;
+  hasEndTime: boolean;
+  hasStyle: boolean;
+  hasActor: boolean;
+  hasEffect: boolean;
+  hasContent: boolean;
+}
+
 interface BuildColumnsParams {
-  items: SubtitleItem[];
+  columnVisibility: ColumnVisibility;
   isAssFile: boolean;
   validationConfig: ValidationRulesConfig;
   t: TranslationSchema;
@@ -16,7 +25,7 @@ interface BuildColumnsParams {
 }
 
 export function buildSubtitleColumns({
-  items,
+  columnVisibility,
   isAssFile,
   validationConfig,
   t,
@@ -25,12 +34,6 @@ export function buildSubtitleColumns({
   onIgnoreRow,
 }: BuildColumnsParams): ColumnDef<SubtitleItem>[] {
   const cols: ColumnDef<SubtitleItem>[] = [];
-
-  const hasValue = (key: keyof SubtitleItem): boolean => {
-    return items.some(
-      (item) => item[key] !== undefined && item[key] !== null && String(item[key]).trim() !== ""
-    );
-  };
 
   cols.push({
     id: "select",
@@ -42,7 +45,7 @@ export function buildSubtitleColumns({
     cell: ({ row }) => <TableCheckboxCell item={row.original} onToggleStatus={onToggleStatus} />,
   });
 
-  if (hasValue("startTime")) {
+  if (columnVisibility.hasStartTime) {
     cols.push({
       accessorKey: "startTime",
       header: t.startTime,
@@ -54,7 +57,7 @@ export function buildSubtitleColumns({
     });
   }
 
-  if (hasValue("endTime")) {
+  if (columnVisibility.hasEndTime) {
     cols.push({
       accessorKey: "endTime",
       header: t.endTime,
@@ -67,7 +70,7 @@ export function buildSubtitleColumns({
   }
 
   if (isAssFile) {
-    if (hasValue("style")) {
+    if (columnVisibility.hasStyle) {
       cols.push({
         accessorKey: "style",
         header: t.style,
@@ -78,7 +81,7 @@ export function buildSubtitleColumns({
         ),
       });
     }
-    if (hasValue("actor")) {
+    if (columnVisibility.hasActor) {
       cols.push({
         accessorKey: "actor",
         header: t.actor,
@@ -89,7 +92,7 @@ export function buildSubtitleColumns({
         ),
       });
     }
-    if (hasValue("effect")) {
+    if (columnVisibility.hasEffect) {
       cols.push({
         accessorKey: "effect",
         header: t.effect,
@@ -102,15 +105,13 @@ export function buildSubtitleColumns({
     }
   }
 
-  if (hasValue("content")) {
+  if (columnVisibility.hasContent) {
     cols.push({
       accessorKey: "content",
       header: t.content,
       size: 500,
       minSize: 150,
-      cell: ({ getValue }) => (
-        <span className="font-body-md text-body-md whitespace-pre-wrap">{getValue<string>()}</span>
-      ),
+      // Cell renderer intentionally omitted — MemoizedTableRow handles content rendering directly
     });
   }
 

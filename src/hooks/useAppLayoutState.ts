@@ -17,7 +17,15 @@ export interface UseAppLayoutStateReturn {
 
 export function useAppLayoutState(): UseAppLayoutStateReturn {
   const [lang, setLang] = useState<Language>(() => detectSystemLanguage());
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cuesub_dark_mode");
+      if (saved === "false") return false;
+    } catch (e) {
+      console.error(e);
+    }
+    return true;
+  });
   const [sidebarVisible, setSidebarVisible] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -37,7 +45,15 @@ export function useAppLayoutState(): UseAppLayoutStateReturn {
   }, []);
 
   const handleToggleTheme = useCallback(() => {
-    setDarkMode((prev) => !prev);
+    setDarkMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("cuesub_dark_mode", String(next));
+      } catch (e) {
+        console.error(e);
+      }
+      return next;
+    });
   }, []);
 
   useEffect(() => {

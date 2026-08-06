@@ -1,4 +1,4 @@
-import { SubtitleFile } from "@types";
+import { SubtitleFile, SupportedEncoding } from "@types";
 import { translations } from "@utils/i18n";
 import { DragEvent, FC, useRef, useState } from "react";
 
@@ -7,29 +7,29 @@ import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
 
 export interface SidebarProps {
-  files?: SubtitleFile[];
-  activeFileId?: string | null;
-  onSwitchFile?: (id: string) => void;
-  onUploadFiles?: (fileList: FileList) => void;
-  onDeleteFile?: (id: string) => void;
+  files: SubtitleFile[];
+  activeFileId: string | null;
+  onSwitchFile: (id: string) => void;
+  onUploadFiles: (fileList: FileList) => void;
+  onDeleteFile: (id: string) => void;
   onOpenSettings: () => void;
   onOpenSupport: () => void;
-  encoding?: "utf-8" | "windows-1251";
-  onEncodingChange?: (enc: "utf-8" | "windows-1251") => void;
+  encoding: SupportedEncoding;
+  onEncodingChange: (enc: SupportedEncoding) => void;
   width: number;
   t: (typeof translations)["ru"];
 }
 
 export const Sidebar: FC<SidebarProps> = ({
-  files = [],
-  activeFileId = null,
-  onSwitchFile = () => {},
-  onUploadFiles = () => {},
-  onDeleteFile = () => {},
+  files,
+  activeFileId,
+  onSwitchFile,
+  onUploadFiles,
+  onDeleteFile,
   onOpenSettings,
   onOpenSupport,
-  encoding = "utf-8",
-  onEncodingChange = () => {},
+  encoding,
+  onEncodingChange,
   width,
   t,
 }) => {

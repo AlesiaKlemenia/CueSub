@@ -1,13 +1,15 @@
 import { Modal } from "@components/ui/Modal";
+import { TranslationSchema } from "@utils/i18n";
 import { FC } from "react";
 
 interface WarningModalProps {
   isOpen: boolean;
   onClose: () => void;
   message: string;
+  t?: TranslationSchema;
 }
 
-export const WarningModal: FC<WarningModalProps> = ({ isOpen, onClose, message }) => {
+export const WarningModal: FC<WarningModalProps> = ({ isOpen, onClose, message, t }) => {
   return (
     <Modal
       isOpen={isOpen}
@@ -19,7 +21,7 @@ export const WarningModal: FC<WarningModalProps> = ({ isOpen, onClose, message }
             onClick={onClose}
             className="px-5 py-2 bg-primary text-on-primary font-label-caps text-label-caps rounded hover:opacity-90 active:scale-95 transition-all shadow-sm"
           >
-            ОК
+            {t?.close ?? "OK"}
           </button>
         </div>
       }

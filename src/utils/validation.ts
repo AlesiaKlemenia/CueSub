@@ -120,12 +120,7 @@ export function getValidationReasons(
 ): string[] {
   const reasons: string[] = [];
   try {
-    // 1. Uppercase check
-    if (config.uppercaseOnly && isUppercase(item.content)) {
-      reasons.push(t?.reasonUppercase ?? "Только заглавные буквы");
-    }
-
-    // 2. SovetRomantica rule
+    // 1. SovetRomantica rule (matches calculateStatus priority)
     if (config.sovetRomantica) {
       if (item.style && item.style.toLowerCase().includes("default")) {
         if (hasSovetRomanticaTags(item.content)) {
@@ -136,9 +131,14 @@ export function getValidationReasons(
       }
     }
 
-    // 3. Built-in rule
+    // 2. Built-in rule (keywords)
     if (hasSignKeyword(item.style) || hasSignKeyword(item.actor) || hasSignKeyword(item.effect)) {
       reasons.push(t?.reasonKeywords ?? "Стиль/Актёр/Эффект содержит ключевые слова");
+    }
+
+    // 3. Uppercase check
+    if (config.uppercaseOnly && isUppercase(item.content)) {
+      reasons.push(t?.reasonUppercase ?? "Только заглавные буквы");
     }
 
     // 4. Contains tags check
