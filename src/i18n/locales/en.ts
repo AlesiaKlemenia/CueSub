@@ -84,7 +84,7 @@ export const en: TranslationSchema = {
 
   warningTitle: "Unresolved Lines Detected!",
   warningDesc:
-    "The file contains lines marked as 'Suspected' (yellow). Are you sure you want to export without reviewing them?",
+    "The file contains lines marked as 'Suspected'. Are you sure you want to export without reviewing them?",
   cancelExport: "Cancel Export",
   confirmExport: "Export Anyway",
 

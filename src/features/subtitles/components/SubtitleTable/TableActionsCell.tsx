@@ -22,6 +22,9 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
       return (
         <div className="flex items-center gap-1">
           <button
+            onMouseDown={(e) => {
+              e.stopPropagation();
+            }}
             onClick={(e) => {
               e.stopPropagation();
               onConfirmRow(item.id);
@@ -32,6 +35,9 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
             <CheckCircle size={15} />
           </button>
           <button
+            onMouseDown={(e) => {
+              e.stopPropagation();
+            }}
             onClick={(e) => {
               e.stopPropagation();
               onIgnoreRow(item.id);
@@ -55,6 +61,9 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
       return (
         <div className="flex items-center gap-1">
           <button
+            onMouseDown={(e) => {
+              e.stopPropagation();
+            }}
             onClick={(e) => {
               e.stopPropagation();
               onConfirmRow(item.id);
