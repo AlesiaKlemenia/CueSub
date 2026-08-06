@@ -113,6 +113,7 @@ export const ru = {
   reasonSovetRomanticaStyle: "SovetRomantica (Не-Default стиль)",
   reasonKeywords: "Стиль/Актёр/Эффект содержит ключевые слова",
   reasonTags: "Содержит теги",
+  signText: "Надпись",
 };
 
 export type TranslationSchema = typeof ru;

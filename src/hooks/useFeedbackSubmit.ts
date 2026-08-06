@@ -39,13 +39,6 @@ export function useFeedbackSubmit(
           diagnosticDump = JSON.stringify(payload, null, 2);
         }
 
-        const botToken = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-        const chatId = import.meta.env.VITE_TELEGRAM_CHAT_ID;
-
-        const messageText = `🔔 *CueSub Feedback Report*\n*Type:* ${data.type.toUpperCase()}\n*Description:* ${data.description}\n\n${
-          data.attachDump ? `*Diagnostics Dump:*\n\`\`\`json\n${diagnosticDump}\n\`\`\`` : ""
-        }`;
-
         try {
           const response = await fetch("/api/support", {
             method: "POST",
@@ -56,26 +49,11 @@ export function useFeedbackSubmit(
               diagnosticDump: data.attachDump ? diagnosticDump : null,
             }),
           });
-          if (response.ok) return true;
-        } catch (err) {
-          console.warn("Proxy endpoint unavailable, falling back to direct API.", err);
-        }
-
-        if (botToken && chatId) {
-          const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: chatId,
-              text: messageText,
-              parse_mode: "Markdown",
-            }),
-          });
           return response.ok;
+        } catch (err) {
+          console.error("Error submitting support form to proxy API:", err);
+          return false;
         }
-
-        console.error("No Telegram Bot credentials configured");
-        return false;
       } catch (err) {
         console.error("Error submitting support form:", err);
         return false;

@@ -58,14 +58,18 @@ export function useSubtitleExport(
 
     const blob = new Blob([vttText], { type: "text/vtt;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
+    try {
+      const link = document.createElement("a");
+      link.href = url;
 
-    const baseName = activeFile.name.substring(0, activeFile.name.lastIndexOf("."));
-    link.setAttribute("download", `${baseName}_exported.vtt`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      const baseName = activeFile.name.substring(0, activeFile.name.lastIndexOf("."));
+      link.setAttribute("download", `${baseName}_exported.vtt`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }, [activeFile]);
 
   return {

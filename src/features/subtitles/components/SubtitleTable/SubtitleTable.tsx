@@ -1,16 +1,27 @@
 import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import {
+  Cell,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getSortedRowModel,
+  Row,
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 import { Search } from "lucide-react";
-import { Dispatch, FC, MouseEvent, SetStateAction, useEffect, useMemo, useState } from "react";
+import {
+  Dispatch,
+  FC,
+  memo,
+  MouseEvent,
+  SetStateAction,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { buildSubtitleColumns } from "./subtitleColumns";
 
@@ -32,6 +43,80 @@ interface SubtitleTableProps {
   validationConfig: ValidationRulesConfig;
   t: (typeof translations)["ru"];
 }
+
+const MemoizedTableRow = memo(
+  ({ row, isSelected }: { row: Row<SubtitleItem>; isSelected: boolean }) => {
+    const item = row.original;
+    let rowClass = "group transition-colors duration-150 cursor-pointer ";
+
+    if (isSelected) {
+      if (item.status === "confirmed_sign") {
+        rowClass += "selected-row-confirmed ";
+      } else if (item.status === "suspected") {
+        rowClass += "selected-row-suspected ";
+      } else {
+        rowClass += "selected-row ";
+      }
+    } else {
+      if (item.status === "confirmed_sign") {
+        rowClass += "bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-400 ";
+      } else if (item.status === "suspected") {
+        rowClass += "bg-orange-500/10 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 ";
+      } else {
+        rowClass += "text-on-background ";
+      }
+    }
+
+    return (
+      <tr data-id={item.id} className={rowClass} style={{ scrollMarginTop: "40px" }}>
+        {row.getVisibleCells().map((cell: Cell<SubtitleItem, unknown>, cellIndex: number) => {
+          const isFluid = cell.column.id === "content";
+          const isSelectCol = cell.column.id === "select";
+          let cellClass = "py-2 align-middle ";
+
+          if (isSelectCol) {
+            cellClass += "px-2 text-center overflow-visible ";
+          } else if (isFluid) {
+            cellClass += "px-cell-padding-x overflow-hidden ";
+          } else {
+            cellClass += "px-cell-padding-x overflow-hidden text-ellipsis whitespace-nowrap ";
+          }
+
+          if (cellIndex === 0) {
+            if (isSelected) {
+              cellClass += "shadow-[inset_4px_0_0_0_var(--color-primary)] ";
+            } else if (item.status === "confirmed_sign") {
+              cellClass += "shadow-[inset_4px_0_0_0_#ef4444] ";
+            } else if (item.status === "suspected") {
+              cellClass += "shadow-[inset_4px_0_0_0_#f97316] ";
+            }
+          }
+
+          return (
+            <td
+              key={cell.id}
+              style={{
+                width: isFluid ? "auto" : cell.column.getSize(),
+                minWidth: cell.column.getSize(),
+              }}
+              className={cellClass}
+            >
+              {cell.column.id === "content" ? (
+                <span className="font-body-md text-body-md whitespace-pre-wrap">
+                  {cell.getValue() as string}
+                </span>
+              ) : (
+                flexRender(cell.column.columnDef.cell, cell.getContext())
+              )}
+            </td>
+          );
+        })}
+      </tr>
+    );
+  }
+);
+
+MemoizedTableRow.displayName = "MemoizedTableRow";
 
 export const SubtitleTable: FC<SubtitleTableProps> = ({
   items,
@@ -102,6 +187,22 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
     setSelectedItemId,
     setSelectedItemIds,
   });
+
+  const handleTbodyMouseDown = (e: MouseEvent<HTMLTableSectionElement>): void => {
+    const tr = (e.target as HTMLElement).closest("tr[data-id]");
+    if (!tr) return;
+    const id = tr.getAttribute("data-id");
+    const item = visibleItems.find((i) => i.id === id);
+    if (item) onRowMouseDown(item, e, visibleItems);
+  };
+
+  const handleTbodyMouseOver = (e: MouseEvent<HTMLTableSectionElement>): void => {
+    const tr = (e.target as HTMLElement).closest("tr[data-id]");
+    if (!tr) return;
+    const id = tr.getAttribute("data-id");
+    const item = visibleItems.find((i) => i.id === id);
+    if (item) onRowMouseEnter(item, visibleItems);
+  };
 
   return (
     <section className="flex-1 flex flex-col min-h-0 bg-surface text-on-surface">
@@ -180,87 +281,18 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-outline-variant/20">
-            {table.getRowModel().rows.map((row) => {
-              const item = row.original;
-              const isSelected = selectedIds.includes(item.id);
-
-              let rowClass = "group transition-colors duration-150 cursor-pointer ";
-
-              if (isSelected) {
-                if (item.status === "confirmed_sign") {
-                  rowClass += "selected-row-confirmed ";
-                } else if (item.status === "suspected") {
-                  rowClass += "selected-row-suspected ";
-                } else {
-                  rowClass += "selected-row ";
-                }
-              } else {
-                if (item.status === "confirmed_sign") {
-                  rowClass += "bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-400 ";
-                } else if (item.status === "suspected") {
-                  rowClass +=
-                    "bg-orange-500/10 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 ";
-                } else {
-                  rowClass += "text-on-background ";
-                }
-              }
-
-              return (
-                <tr
-                  key={row.id}
-                  data-id={item.id}
-                  className={rowClass}
-                  style={{ scrollMarginTop: "40px" }}
-                  onMouseDown={(e) => onRowMouseDown(item, e, visibleItems)}
-                  onMouseEnter={() => onRowMouseEnter(item, visibleItems)}
-                >
-                  {row.getVisibleCells().map((cell, cellIndex) => {
-                    const isFluid = cell.column.id === "content";
-                    const isSelectCol = cell.column.id === "select";
-                    let cellClass = "py-2 align-middle ";
-
-                    if (isSelectCol) {
-                      cellClass += "px-2 text-center overflow-visible ";
-                    } else if (isFluid) {
-                      cellClass += "px-cell-padding-x overflow-hidden ";
-                    } else {
-                      cellClass +=
-                        "px-cell-padding-x overflow-hidden text-ellipsis whitespace-nowrap ";
-                    }
-
-                    if (cellIndex === 0) {
-                      if (isSelected) {
-                        cellClass += "shadow-[inset_4px_0_0_0_var(--color-primary)] ";
-                      } else if (item.status === "confirmed_sign") {
-                        cellClass += "shadow-[inset_4px_0_0_0_#ef4444] ";
-                      } else if (item.status === "suspected") {
-                        cellClass += "shadow-[inset_4px_0_0_0_#f97316] ";
-                      }
-                    }
-
-                    return (
-                      <td
-                        key={cell.id}
-                        style={{
-                          width: isFluid ? "auto" : cell.column.getSize(),
-                          minWidth: cell.column.getSize(),
-                        }}
-                        className={cellClass}
-                      >
-                        {cell.column.id === "content" ? (
-                          <span className="font-body-md text-body-md whitespace-pre-wrap">
-                            {cell.getValue() as string}
-                          </span>
-                        ) : (
-                          flexRender(cell.column.columnDef.cell, cell.getContext())
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
+          <tbody
+            className="divide-y divide-outline-variant/20"
+            onMouseDown={handleTbodyMouseDown}
+            onMouseOver={handleTbodyMouseOver}
+          >
+            {table.getRowModel().rows.map((row) => (
+              <MemoizedTableRow
+                key={row.id}
+                row={row}
+                isSelected={selectedIds.includes(row.original.id)}
+              />
+            ))}
             {table.getRowModel().rows.length === 0 && (
               <tr>
                 <td

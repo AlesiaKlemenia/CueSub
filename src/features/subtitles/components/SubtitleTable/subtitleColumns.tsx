@@ -1,6 +1,6 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { SubtitleItem, ValidationRulesConfig } from "@types";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 
 import { TableActionsCell } from "./TableActionsCell";
 import { TableCheckboxCell } from "./TableCheckboxCell";
@@ -9,7 +9,7 @@ interface BuildColumnsParams {
   items: SubtitleItem[];
   isAssFile: boolean;
   validationConfig: ValidationRulesConfig;
-  t: typeof translations.ru;
+  t: TranslationSchema;
   onToggleStatus: (id: string, isShift?: boolean) => void;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
@@ -49,7 +49,7 @@ export function buildSubtitleColumns({
       size: 100,
       minSize: 80,
       cell: ({ getValue }) => (
-        <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>
+        <span className="font-mono-sm text-mono-sm">{getValue<string>()}</span>
       ),
     });
   }
@@ -61,7 +61,7 @@ export function buildSubtitleColumns({
       size: 100,
       minSize: 80,
       cell: ({ getValue }) => (
-        <span className="font-mono-sm text-mono-sm">{getValue() as string}</span>
+        <span className="font-mono-sm text-mono-sm">{getValue<string>()}</span>
       ),
     });
   }
@@ -74,7 +74,7 @@ export function buildSubtitleColumns({
         size: 120,
         minSize: 80,
         cell: ({ getValue }) => (
-          <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>
+          <span className="font-mono-sm text-mono-sm opacity-75">{getValue<string>()}</span>
         ),
       });
     }
@@ -85,7 +85,7 @@ export function buildSubtitleColumns({
         size: 120,
         minSize: 80,
         cell: ({ getValue }) => (
-          <span className="font-body-sm text-body-sm">{getValue() as string}</span>
+          <span className="font-body-sm text-body-sm">{getValue<string>()}</span>
         ),
       });
     }
@@ -96,7 +96,7 @@ export function buildSubtitleColumns({
         size: 100,
         minSize: 80,
         cell: ({ getValue }) => (
-          <span className="font-mono-sm text-mono-sm opacity-75">{getValue() as string}</span>
+          <span className="font-mono-sm text-mono-sm opacity-75">{getValue<string>()}</span>
         ),
       });
     }
@@ -109,9 +109,7 @@ export function buildSubtitleColumns({
       size: 500,
       minSize: 150,
       cell: ({ getValue }) => (
-        <span className="font-body-md text-body-md whitespace-pre-wrap">
-          {getValue() as string}
-        </span>
+        <span className="font-body-md text-body-md whitespace-pre-wrap">{getValue<string>()}</span>
       ),
     });
   }

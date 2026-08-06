@@ -60,38 +60,45 @@ export function useFileStore(onResetSelection: () => void): UseFileStoreReturn {
       setEncoding((prevEnc) => {
         const nextEnc = typeof newEncoding === "function" ? newEncoding(prevEnc) : newEncoding;
         if (nextEnc !== prevEnc && activeFileId) {
-          setFiles((prevFiles) =>
-            prevFiles.map((file) => {
-              if (file.id !== activeFileId || !file.rawFile) return { ...file, encoding: nextEnc };
+          setFiles((prevFiles) => {
+            const active = prevFiles.find((f) => f.id === activeFileId);
+            if (active && active.rawFile) {
+              const extension = active.name.substring(active.name.lastIndexOf(".")).toLowerCase();
+              active.rawFile
+                .arrayBuffer()
+                .then((buffer) => {
+                  const decoder = new TextDecoder(nextEnc);
+                  const content = decoder.decode(buffer);
+                  let parsedItems: SubtitleItem[] = [];
+                  if (extension === ".srt") {
+                    parsedItems = parseSRT(content);
+                  } else if (extension === ".vtt") {
+                    parsedItems = parseVTT(content);
+                  } else if (extension === ".ass") {
+                    parsedItems = parseASS(content);
+                  }
+                  setFiles((latestFiles) =>
+                    latestFiles.map((f) =>
+                      f.id === activeFileId
+                        ? {
+                            ...f,
+                            encoding: nextEnc,
+                            items: parsedItems,
+                          }
+                        : f
+                    )
+                  );
+                })
+                .catch((err) => {
+                  console.error("Error reading file on encoding change:", err);
+                });
 
-              const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
-              const reader = new FileReader();
-              reader.onload = (e) => {
-                const content = (e.target?.result as string) || "";
-                let parsedItems: SubtitleItem[] = [];
-                if (extension === ".srt") {
-                  parsedItems = parseSRT(content);
-                } else if (extension === ".vtt") {
-                  parsedItems = parseVTT(content);
-                } else if (extension === ".ass") {
-                  parsedItems = parseASS(content);
-                }
-                setFiles((latestFiles) =>
-                  latestFiles.map((f) =>
-                    f.id === file.id
-                      ? {
-                          ...f,
-                          encoding: nextEnc,
-                          items: parsedItems,
-                        }
-                      : f
-                  )
-                );
-              };
-              reader.readAsText(file.rawFile, nextEnc);
-              return { ...file, encoding: nextEnc };
-            })
-          );
+              return prevFiles.map((file) =>
+                file.id === activeFileId ? { ...file, encoding: nextEnc } : file
+              );
+            }
+            return prevFiles;
+          });
         }
         return nextEnc;
       });

@@ -20,7 +20,10 @@ const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): 
 };
 
 export const useSubtitlesState = (): SubtitleContextType => {
-  const { validationConfig, setValidationConfig, checkRuleConfigChanged } = useValidationRules();
+  const { validationConfig, setValidationConfig } = useValidationRules();
+
+  const prevConfigRef = useRef<ValidationRulesConfig>(validationConfig);
+  const isFirstRender = useRef(true);
 
   const selectionResetRef = useRef<() => void>(() => {});
 
@@ -65,15 +68,26 @@ export const useSubtitlesState = (): SubtitleContextType => {
   );
 
   useEffect(() => {
-    if (checkRuleConfigChanged()) {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const changed =
+      validationConfig.uppercaseOnly !== prevConfigRef.current.uppercaseOnly ||
+      validationConfig.containsTags !== prevConfigRef.current.containsTags ||
+      validationConfig.sovetRomantica !== prevConfigRef.current.sovetRomantica;
+
+    if (changed) {
       setFiles((prevFiles) =>
         prevFiles.map((file) => ({
           ...file,
           items: revalidateItems(file.items, validationConfig),
         }))
       );
+      prevConfigRef.current = validationConfig;
     }
-  }, [validationConfig, checkRuleConfigChanged, setFiles]);
+  }, [validationConfig, setFiles]);
 
   const onToggleStatus = useCallback(
     (id: string, isShift?: boolean) => {

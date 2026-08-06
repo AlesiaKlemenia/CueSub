@@ -1,7 +1,8 @@
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
+import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
 import { translations } from "@utils/i18n";
 import { UploadCloud } from "lucide-react";
-import { DragEvent, FC, useRef, useState } from "react";
+import { FC, useRef } from "react";
 
 interface LandingViewProps {
   t: typeof translations.ru;
@@ -9,45 +10,17 @@ interface LandingViewProps {
 
 export const LandingView: FC<LandingViewProps> = ({ t }) => {
   const { encoding, setEncoding, handleUploadFiles, fileErrorMsg } = useSubtitles();
-  const [isDraggingOverLanding, setIsDraggingOverLanding] = useState(false);
-  const landingDragCounterRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleLandingDragEnter = (e: DragEvent): void => {
-    e.preventDefault();
-    landingDragCounterRef.current++;
-    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
-      setIsDraggingOverLanding(true);
-    }
-  };
-
-  const handleLandingDragLeave = (e: DragEvent): void => {
-    e.preventDefault();
-    landingDragCounterRef.current--;
-    if (landingDragCounterRef.current === 0) {
-      setIsDraggingOverLanding(false);
-    }
-  };
-
-  const handleLandingDragOver = (e: DragEvent): void => {
-    e.preventDefault();
-  };
-
-  const handleLandingDrop = (e: DragEvent): void => {
-    e.preventDefault();
-    landingDragCounterRef.current = 0;
-    setIsDraggingOverLanding(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleUploadFiles(e.dataTransfer.files);
-    }
-  };
+  const { isDraggingGlobal, handleDragEnter, handleDragLeave, handleDragOver, handleDrop } =
+    useGlobalDragDrop(handleUploadFiles);
 
   return (
     <main
-      onDragEnter={handleLandingDragEnter}
-      onDragOver={handleLandingDragOver}
-      onDragLeave={handleLandingDragLeave}
-      onDrop={handleLandingDrop}
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
       className="flex-1 w-full pt-12 flex flex-col items-center justify-center px-container-padding"
     >
       <div className="w-full max-w-3xl flex flex-col items-center">
@@ -60,7 +33,7 @@ export const LandingView: FC<LandingViewProps> = ({ t }) => {
         <div
           onClick={() => fileInputRef.current?.click()}
           className={`w-full aspect-[21/9] border-2 border-dashed border-outline-variant bg-surface-container-low rounded-xl flex flex-col items-center justify-center gap-4 transition-all duration-300 cursor-pointer group hover:border-primary/50 relative overflow-hidden ${
-            isDraggingOverLanding ? "drag-active" : ""
+            isDraggingGlobal ? "drag-active" : ""
           }`}
         >
           <div

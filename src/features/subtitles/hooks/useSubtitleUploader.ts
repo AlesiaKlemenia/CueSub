@@ -1,4 +1,5 @@
 import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
+import { generateId } from "@utils/idGenerator";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback } from "react";
@@ -113,7 +114,7 @@ export function useSubtitleUploader({
             }));
 
             newFiles.push({
-              id: Math.random().toString(36).substring(2, 9),
+              id: generateId(),
               name: fileName,
               items: validatedItems,
               encoding: detectedEncoding,

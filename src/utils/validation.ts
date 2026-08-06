@@ -35,6 +35,24 @@ export function hasTags(str: string): boolean {
 }
 
 /**
+ * Checks if the content has 2 or more backslashes inside ASS tags.
+ * This is used for the SovetRomantica rule.
+ */
+export function hasSovetRomanticaTags(content: string): boolean {
+  if (!content) return false;
+  const tags = content.match(/\{[^{}]*\}/g);
+  if (!tags) return false;
+
+  for (const tag of tags) {
+    const slashes = tag.match(/\\/g);
+    if (slashes && slashes.length >= 2) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Validates a subtitle item and returns its rule-based status.
  * This does NOT account for user overrides which are handled at the state layer.
  */
@@ -46,18 +64,7 @@ export function calculateStatus(
     // 1. SovetRomantica rule (takes ultimate precedence when enabled)
     if (config.sovetRomantica) {
       if (item.style && item.style.toLowerCase().includes("default")) {
-        const tags = item.content.match(/\{[^{}]*\}/g);
-        let hasSuspectedTag = false;
-        if (tags) {
-          for (const tag of tags) {
-            const slashes = tag.match(/\\/g);
-            if (slashes && slashes.length >= 2) {
-              hasSuspectedTag = true;
-              break;
-            }
-          }
-        }
-        if (hasSuspectedTag) {
+        if (hasSovetRomanticaTags(item.content)) {
           return "suspected";
         }
         return "normal";
@@ -121,18 +128,7 @@ export function getValidationReasons(
     // 2. SovetRomantica rule
     if (config.sovetRomantica) {
       if (item.style && item.style.toLowerCase().includes("default")) {
-        const tags = item.content.match(/\{[^{}]*\}/g);
-        let hasSuspectedTag = false;
-        if (tags) {
-          for (const tag of tags) {
-            const slashes = tag.match(/\\/g);
-            if (slashes && slashes.length >= 2) {
-              hasSuspectedTag = true;
-              break;
-            }
-          }
-        }
-        if (hasSuspectedTag) {
+        if (hasSovetRomanticaTags(item.content)) {
           reasons.push(t?.reasonSovetRomanticaTags ?? "SovetRomantica (2+ тегов в Default стиле)");
         }
       } else {

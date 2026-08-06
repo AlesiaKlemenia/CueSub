@@ -1,7 +1,8 @@
-import { SubtitleTable } from "@components/SubtitleTable";
 import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { Dispatch, FC, MouseEvent, SetStateAction, useMemo } from "react";
+
+import { SubtitleTable } from "./SubtitleTable/SubtitleTable";
 
 export interface SubtitleTableContainerProps {
   activeFile: SubtitleFile | null;

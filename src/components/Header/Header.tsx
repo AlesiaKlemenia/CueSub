@@ -1,4 +1,3 @@
-import { useSubtitles } from "@features/subtitles/context";
 import { SubtitleItem } from "@types";
 import { Language, translations } from "@utils/i18n";
 import { FC } from "react";
@@ -24,13 +23,13 @@ export interface HeaderProps {
 }
 
 export const Header: FC<HeaderProps> = ({
-  activeFileName: propActiveFileName,
-  items: propItems,
+  activeFileName,
+  items = [],
   onExport,
   darkMode,
   onToggleTheme,
-  activeSort: propActiveSort,
-  onSortChange: propOnSortChange,
+  activeSort = null,
+  onSortChange = () => {},
   onLogoClick,
   isSidebarVisible,
   onToggleSidebar,
@@ -38,15 +37,6 @@ export const Header: FC<HeaderProps> = ({
   onToggleLang,
   t,
 }) => {
-  const context = useSubtitles();
-
-  const activeFileName = propActiveFileName ?? context.activeFile?.name ?? null;
-  const items = propItems ?? context.activeFile?.items ?? [];
-  const activeSort = propActiveSort ?? context.statusSort;
-  const onSortChange =
-    propOnSortChange ??
-    ((status) => context.setStatusSort((prev) => (prev === status ? null : status)));
-
   return (
     <header className="bg-surface text-primary border-b border-outline-variant flex justify-between items-center h-12 px-container-padding w-full z-50 fixed top-0 left-0 select-none">
       <div className="flex items-center gap-4">

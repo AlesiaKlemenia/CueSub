@@ -1,4 +1,3 @@
-import { useSubtitles } from "@features/subtitles/context";
 import { SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 import { DragEvent, FC, useRef, useState } from "react";
@@ -22,28 +21,18 @@ export interface SidebarProps {
 }
 
 export const Sidebar: FC<SidebarProps> = ({
-  files: propFiles,
-  activeFileId: propActiveFileId,
-  onSwitchFile: propOnSwitchFile,
-  onUploadFiles: propOnUploadFiles,
-  onDeleteFile: propOnDeleteFile,
+  files = [],
+  activeFileId = null,
+  onSwitchFile = () => {},
+  onUploadFiles = () => {},
+  onDeleteFile = () => {},
   onOpenSettings,
   onOpenSupport,
-  encoding: propEncoding,
-  onEncodingChange: propOnEncodingChange,
+  encoding = "utf-8",
+  onEncodingChange = () => {},
   width,
   t,
 }) => {
-  const context = useSubtitles();
-
-  const files = propFiles ?? context.files;
-  const activeFileId = propActiveFileId ?? context.activeFileId;
-  const onSwitchFile = propOnSwitchFile ?? context.handleSwitchFile;
-  const onUploadFiles = propOnUploadFiles ?? context.handleUploadFiles;
-  const onDeleteFile = propOnDeleteFile ?? context.handleDeleteFile;
-  const encoding = propEncoding ?? context.encoding;
-  const onEncodingChange = propOnEncodingChange ?? context.setEncoding;
-
   const [isDragging, setIsDragging] = useState(false);
   const dragCounter = useRef(0);
 

@@ -114,4 +114,5 @@ export const en: TranslationSchema = {
   reasonSovetRomanticaStyle: "SovetRomantica (Non-Default style)",
   reasonKeywords: "Style/Actor/Effect contains keywords",
   reasonTags: "Contains tags",
+  signText: "Sign",
 };

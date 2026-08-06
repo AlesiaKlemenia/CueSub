@@ -1,5 +1,5 @@
 import { SubtitleItem, ValidationRulesConfig } from "@types";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { calculateStatus, getValidationReasons } from "@utils/validation";
 import { AlertTriangle, CheckCircle, EyeOff, XCircle } from "lucide-react";
 import { FC, memo } from "react";
@@ -9,7 +9,7 @@ interface TableActionsCellProps {
   validationConfig: ValidationRulesConfig;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
-  t: typeof translations.ru;
+  t: TranslationSchema;
 }
 
 export const TableActionsCell: FC<TableActionsCellProps> = memo(
@@ -63,7 +63,7 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
           >
             <XCircle size={15} />
           </button>
-          <span className="text-[11px] font-bold text-error uppercase">Sign</span>
+          <span className="text-[11px] font-bold text-error uppercase">{t.signText}</span>
         </div>
       );
     }

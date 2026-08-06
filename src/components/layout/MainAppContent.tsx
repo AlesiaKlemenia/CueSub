@@ -15,9 +15,9 @@ import { FC } from "react";
 
 import { AppModals } from "./AppModals";
 
-export const MainAppContent: FC = () => {
-  const sidebarWidth = 280;
+const SIDEBAR_WIDTH = 280;
 
+export const MainAppContent: FC = () => {
   const subtitles = useSubtitles();
 
   const {
@@ -127,7 +127,7 @@ export const MainAppContent: FC = () => {
               onOpenSupport={() => setSupportOpen(true)}
               encoding={encoding}
               onEncodingChange={setEncoding}
-              width={sidebarWidth}
+              width={SIDEBAR_WIDTH}
               t={t}
             />
           )}
@@ -135,7 +135,7 @@ export const MainAppContent: FC = () => {
           <ErrorBoundary
             fallback={(error, reset) => (
               <main
-                style={{ marginLeft: sidebarVisible ? `${sidebarWidth}px` : "0px" }}
+                style={{ marginLeft: sidebarVisible ? `${SIDEBAR_WIDTH}px` : "0px" }}
                 className="flex-1 flex flex-col justify-center items-center p-8 bg-surface text-on-surface h-full space-y-4"
               >
                 <div className="max-w-md text-center space-y-3">
@@ -170,7 +170,7 @@ export const MainAppContent: FC = () => {
             )}
           >
             <main
-              style={{ marginLeft: sidebarVisible ? `${sidebarWidth}px` : "0px" }}
+              style={{ marginLeft: sidebarVisible ? `${SIDEBAR_WIDTH}px` : "0px" }}
               className="flex-1 flex flex-col overflow-hidden h-full"
             >
               <SubtitleEditor
