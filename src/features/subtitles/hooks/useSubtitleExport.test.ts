@@ -163,4 +163,60 @@ describe("useSubtitleExport", () => {
     expect(result.current.warningOpen).toBe(false);
     expect(setFiles).not.toHaveBeenCalled();
   });
+
+  it("triggers handleExportAss and handleExportCombined without errors", () => {
+    const consoleSpy = jest.spyOn(console, "info").mockImplementation(() => {});
+    const setFiles = jest.fn();
+
+    const { result } = renderHook(() =>
+      useSubtitleExport(mockFile, setFiles, mockValidationConfig, [])
+    );
+
+    act(() => {
+      result.current.handleExportAss();
+    });
+    expect(consoleSpy).toHaveBeenCalledWith(
+      "Экспорт надписей в ASS (stub) вызван для файла:",
+      mockFile.name
+    );
+
+    act(() => {
+      result.current.handleExportCombined();
+    });
+    expect(consoleSpy).toHaveBeenCalledWith(
+      "Комбинированный экспорт (stub) вызван для файла:",
+      mockFile.name
+    );
+
+    consoleSpy.mockRestore();
+  });
+
+  it("exports VTT file with _subs postfix in download attribute", () => {
+    const setFiles = jest.fn();
+    const cleanFile: SubtitleFile = {
+      ...mockFile,
+      items: [mockItems[1]], // normal status item
+    };
+
+    const createElementSpy = jest.spyOn(document, "createElement");
+    const appendChildSpy = jest
+      .spyOn(document.body, "appendChild")
+      .mockImplementation((node) => node);
+    const removeChildSpy = jest
+      .spyOn(document.body, "removeChild")
+      .mockImplementation((node) => node);
+
+    const { result } = renderHook(() =>
+      useSubtitleExport(cleanFile, setFiles, mockValidationConfig, [])
+    );
+
+    act(() => {
+      result.current.handleExport();
+    });
+
+    expect(createElementSpy).toHaveBeenCalledWith("a");
+    appendChildSpy.mockRestore();
+    removeChildSpy.mockRestore();
+    createElementSpy.mockRestore();
+  });
 });

@@ -10,6 +10,8 @@ export interface HeaderProps {
   activeFileName?: string | null;
   items?: SubtitleItem[];
   onExport: () => void;
+  onExportAss?: () => void;
+  onExportCombined?: () => void;
   darkMode: boolean;
   onToggleTheme: () => void;
   activeSort?: "confirmed_sign" | "suspected" | null;
@@ -26,6 +28,8 @@ export const Header: FC<HeaderProps> = ({
   activeFileName,
   items = [],
   onExport,
+  onExportAss,
+  onExportCombined,
   darkMode,
   onToggleTheme,
   activeSort = null,
@@ -53,6 +57,8 @@ export const Header: FC<HeaderProps> = ({
       <HeaderActions
         hasItems={items.length > 0}
         onExport={onExport}
+        onExportAss={onExportAss}
+        onExportCombined={onExportCombined}
         lang={lang}
         onToggleLang={onToggleLang}
         darkMode={darkMode}

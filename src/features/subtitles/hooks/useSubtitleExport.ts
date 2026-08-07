@@ -2,11 +2,15 @@ import { SubtitleFile, ValidationRulesConfig } from "@types";
 import { calculateStatus, stripTags } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback, useState } from "react";
 
+import { generateExportFileName } from "../utils/exportUtils";
+
 export interface UseSubtitleExportReturn {
   warningOpen: boolean;
   setWarningOpen: Dispatch<SetStateAction<boolean>>;
   handleClearAllTags: () => void;
   handleExport: (options?: { convertSuspectedToConfirmed?: boolean }) => void;
+  handleExportAss: () => void;
+  handleExportCombined: () => void;
   handleConfirmExport: () => void;
   handleCancelExport: () => void;
 }
@@ -80,8 +84,8 @@ export function useSubtitleExport(
         const link = document.createElement("a");
         link.href = url;
 
-        const baseName = fileToExport.name.substring(0, fileToExport.name.lastIndexOf("."));
-        link.setAttribute("download", `${baseName}_exported.vtt`);
+        const downloadFileName = generateExportFileName(fileToExport.name, "_subs", "vtt");
+        link.setAttribute("download", downloadFileName);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -109,6 +113,16 @@ export function useSubtitleExport(
     [activeFile, executeExport]
   );
 
+  const handleExportAss = useCallback(() => {
+    if (!activeFile) return;
+    console.info("Экспорт надписей в ASS (stub) вызван для файла:", activeFile.name);
+  }, [activeFile]);
+
+  const handleExportCombined = useCallback(() => {
+    if (!activeFile) return;
+    console.info("Комбинированный экспорт (stub) вызван для файла:", activeFile.name);
+  }, [activeFile]);
+
   const handleConfirmExport = useCallback(() => {
     if (!activeFile) return;
     executeExport(activeFile, true);
@@ -124,6 +138,8 @@ export function useSubtitleExport(
     setWarningOpen,
     handleClearAllTags,
     handleExport,
+    handleExportAss,
+    handleExportCombined,
     handleConfirmExport,
     handleCancelExport,
   };

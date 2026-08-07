@@ -65,8 +65,15 @@ export const MainAppContent: FC = () => {
     handleToggleTheme,
   } = layout;
 
-  const { warningOpen, handleClearAllTags, handleExport, handleConfirmExport, handleCancelExport } =
-    useSubtitleExport(activeFile, setFiles, validationConfig, selectedItemIds);
+  const {
+    warningOpen,
+    handleClearAllTags,
+    handleExport,
+    handleExportAss,
+    handleExportCombined,
+    handleConfirmExport,
+    handleCancelExport,
+  } = useSubtitleExport(activeFile, setFiles, validationConfig, selectedItemIds);
 
   const { handleSubmitFeedback } = useFeedbackSubmit(activeFile, files, validationConfig);
 
@@ -94,6 +101,8 @@ export const MainAppContent: FC = () => {
         activeFileName={activeFile ? activeFile.name : null}
         items={activeFile ? activeFile.items : []}
         onExport={handleExport}
+        onExportAss={handleExportAss}
+        onExportCombined={handleExportCombined}
         darkMode={darkMode}
         onToggleTheme={handleToggleTheme}
         activeSort={statusSort}
