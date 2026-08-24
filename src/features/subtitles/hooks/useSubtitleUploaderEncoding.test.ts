@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 
 import { useSubtitleUploader } from "./useSubtitleUploader";
 
@@ -39,9 +39,10 @@ describe("useSubtitleUploader encoding auto-detection", () => {
 
     result.current.handleUploadFiles([mockFile] as unknown as FileList);
 
-    await new Promise((r) => setTimeout(r, 50));
+    await waitFor(() => {
+      expect(setFiles).toHaveBeenCalledTimes(1);
+    });
 
-    expect(setFiles).toHaveBeenCalledTimes(1);
     const addedFiles = setFiles.mock.calls[0][0]([]);
     expect(addedFiles[0].encoding).toBe("windows-1251");
     expect(addedFiles[0].rawBuffer).toBeDefined();
