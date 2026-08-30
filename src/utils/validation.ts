@@ -77,12 +77,17 @@ export function calculateStatus(
       return "confirmed_sign";
     }
 
-    // 3. Additional rule: uppercase check (Amber / suspected)
+    // 3. Comment rule (Red / confirmed_sign): lines with [Comment] effect are always signs
+    if (item.effect && item.effect.trim().startsWith("[Comment]")) {
+      return "confirmed_sign";
+    }
+
+    // 4. Additional rule: uppercase check (Amber / suspected)
     if (config.uppercaseOnly && isUppercase(item.content)) {
       return "suspected";
     }
 
-    // 4. Additional rules (Amber / suspected)
+    // 5. Additional rules (Amber / suspected)
     if (config.containsTags && hasTags(item.content)) {
       return "suspected";
     }
@@ -136,12 +141,17 @@ export function getValidationReasons(
       reasons.push(t?.reasonKeywords ?? "Стиль/Актёр/Эффект содержит ключевые слова");
     }
 
-    // 3. Uppercase check
+    // 3. Comment rule
+    if (item.effect && item.effect.trim().startsWith("[Comment]")) {
+      reasons.push(t?.reasonComment ?? "Строка является комментарием (Comment)");
+    }
+
+    // 4. Uppercase check
     if (config.uppercaseOnly && isUppercase(item.content)) {
       reasons.push(t?.reasonUppercase ?? "Только заглавные буквы");
     }
 
-    // 4. Contains tags check
+    // 5. Contains tags check
     if (config.containsTags && hasTags(item.content)) {
       reasons.push(t?.reasonTags ?? "Содержит теги");
     }

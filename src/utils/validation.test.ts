@@ -1,5 +1,12 @@
 import { SubtitleItem } from "../types";
-import { calculateStatus, hasSignKeyword, hasTags, isUppercase, stripTags } from "./validation";
+import {
+  calculateStatus,
+  getValidationReasons,
+  hasSignKeyword,
+  hasTags,
+  isUppercase,
+  stripTags,
+} from "./validation";
 
 describe("Validation Utility Functions", () => {
   test("hasSignKeyword detects sign keywords case-insensitively", () => {
@@ -239,5 +246,67 @@ describe("Status Calculation Engine", () => {
     // If SovetRomantica is disabled, those items should be normal
     expect(calculateStatus(item2, { ...configWithSR, sovetRomantica: false })).toBe("normal");
     expect(calculateStatus(item3, { ...configWithSR, sovetRomantica: false })).toBe("normal");
+  });
+
+  test("should classify as confirmed_sign if Effect starts with [Comment]", () => {
+    const itemComment: Omit<SubtitleItem, "status"> = {
+      id: "c1",
+      index: 1,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "Default",
+      actor: "Narrator",
+      effect: "[Comment]",
+      content: "Notes for translator",
+    };
+    expect(calculateStatus(itemComment, defaultConfig)).toBe("confirmed_sign");
+
+    const itemCommentWithSuffix: Omit<SubtitleItem, "status"> = {
+      id: "c2",
+      index: 2,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "Default",
+      actor: "Narrator",
+      effect: "[Comment] Banner",
+      content: "Sign note",
+    };
+    expect(calculateStatus(itemCommentWithSuffix, defaultConfig)).toBe("confirmed_sign");
+
+    const itemEmptyEffect: Omit<SubtitleItem, "status"> = {
+      id: "c3",
+      index: 3,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "Default",
+      actor: "Narrator",
+      effect: "",
+      content: "Regular dialogue",
+    };
+    expect(calculateStatus(itemEmptyEffect, defaultConfig)).toBe("normal");
+  });
+
+  test("getValidationReasons returns correct reasons including reasonComment", () => {
+    const item: Omit<SubtitleItem, "status"> = {
+      id: "r1",
+      index: 1,
+      startTime: "00:00:00.000",
+      endTime: "00:00:02.000",
+      style: "Default",
+      actor: "Narrator",
+      effect: "[Comment] Note",
+      content: "HELLO WORLD",
+    };
+
+    const reasons = getValidationReasons(item, defaultConfig);
+    expect(reasons).toContain("Строка является комментарием (Comment)");
+    expect(reasons).toContain("Только заглавные буквы");
+
+    const reasonsEn = getValidationReasons(item, defaultConfig, {
+      reasonComment: "Line is a comment (Comment)",
+      reasonUppercase: "UPPERCASE only",
+    });
+    expect(reasonsEn).toContain("Line is a comment (Comment)");
+    expect(reasonsEn).toContain("UPPERCASE only");
   });
 });

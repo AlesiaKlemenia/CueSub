@@ -117,6 +117,7 @@ export const ru = {
   reasonSovetRomanticaTags: "SovetRomantica (2+ тегов в Default стиле)",
   reasonSovetRomanticaStyle: "SovetRomantica (Не-Default стиль)",
   reasonKeywords: "Стиль/Актёр/Эффект содержит ключевые слова",
+  reasonComment: "Строка является комментарием (Comment)",
   reasonTags: "Содержит теги",
   signText: "Надпись",
 };
