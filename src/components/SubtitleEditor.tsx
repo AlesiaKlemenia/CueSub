@@ -42,9 +42,16 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
 
   // Debounce timer ref
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Ref to accumulate pending changes to prevent stale closures during rapid multi-field updates
+  const pendingChangesRef = useRef<Partial<SubtitleItem>>({});
 
   // Sync local state when the selected item changes from outside
   useEffect(() => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    pendingChangesRef.current = {};
+
     setLocalStartTime(item?.startTime ?? "");
     setLocalEndTime(item?.endTime ?? "");
     setLocalStyle(item?.style ?? "");
@@ -55,24 +62,13 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
     setEndTimeError(false);
   }, [item?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- reset on item change only
 
-  const debouncedSave = useCallback(
-    (updatedItem: SubtitleItem) => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-      debounceRef.current = setTimeout(() => {
-        onSave(updatedItem);
-      }, EDITOR_DEBOUNCE_MS);
-    },
-    [onSave]
-  );
-
   // Cleanup debounce on unmount
   useEffect(() => {
     return () => {
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
       }
+      pendingChangesRef.current = {};
     };
   }, []);
 
@@ -102,13 +98,22 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
           break;
       }
 
-      // Debounce the save to parent
-      debouncedSave({
-        ...item,
-        [field]: value,
-      });
+      pendingChangesRef.current = { ...pendingChangesRef.current, [field]: value };
+
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+
+      // Debounce the save to parent with accumulated changes
+      debounceRef.current = setTimeout(() => {
+        onSave({
+          ...item,
+          ...pendingChangesRef.current,
+        });
+        pendingChangesRef.current = {};
+      }, EDITOR_DEBOUNCE_MS);
     },
-    [item, debouncedSave]
+    [item, onSave]
   );
 
   const handleTimecodeBlur = useCallback(
