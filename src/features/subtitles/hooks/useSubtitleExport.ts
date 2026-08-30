@@ -118,8 +118,11 @@ export function useSubtitleExport(
 
   const handleExportCombined = useCallback(() => {
     if (!activeFile) return;
-    console.info("Комбинированный экспорт (stub) вызван для файла:", activeFile.name);
-  }, [activeFile]);
+    executeExport(activeFile, false);
+    setTimeout(() => {
+      handleExportAss();
+    }, 150);
+  }, [activeFile, executeExport, handleExportAss]);
 
   const handleConfirmExport = useCallback(() => {
     if (!activeFile) return;

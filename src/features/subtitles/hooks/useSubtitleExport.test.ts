@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
 
+import * as downloadBlobModule from "../utils/downloadBlob";
 import { useSubtitleExport } from "./useSubtitleExport";
 
 describe("useSubtitleExport", () => {
@@ -166,13 +167,9 @@ describe("useSubtitleExport", () => {
 
   it("exports ASS file with _signs postfix for confirmed_sign and suspected items", () => {
     const setFiles = jest.fn();
-    const createElementSpy = jest.spyOn(document, "createElement");
-    const appendChildSpy = jest
-      .spyOn(document.body, "appendChild")
-      .mockImplementation((node) => node);
-    const removeChildSpy = jest
-      .spyOn(document.body, "removeChild")
-      .mockImplementation((node) => node);
+    const downloadBlobSpy = jest
+      .spyOn(downloadBlobModule, "downloadBlob")
+      .mockImplementation(() => {});
 
     const { result } = renderHook(() =>
       useSubtitleExport(mockFile, setFiles, mockValidationConfig, [])
@@ -182,11 +179,8 @@ describe("useSubtitleExport", () => {
       result.current.handleExportAss();
     });
 
-    expect(createElementSpy).toHaveBeenCalledWith("a");
-
-    appendChildSpy.mockRestore();
-    removeChildSpy.mockRestore();
-    createElementSpy.mockRestore();
+    expect(downloadBlobSpy).toHaveBeenCalledWith(expect.any(Blob), "test_signs.ass");
+    downloadBlobSpy.mockRestore();
   });
 
   it("exports VTT file with _subs postfix in download attribute", () => {
@@ -195,14 +189,9 @@ describe("useSubtitleExport", () => {
       ...mockFile,
       items: [mockItems[1]], // normal status item
     };
-
-    const createElementSpy = jest.spyOn(document, "createElement");
-    const appendChildSpy = jest
-      .spyOn(document.body, "appendChild")
-      .mockImplementation((node) => node);
-    const removeChildSpy = jest
-      .spyOn(document.body, "removeChild")
-      .mockImplementation((node) => node);
+    const downloadBlobSpy = jest
+      .spyOn(downloadBlobModule, "downloadBlob")
+      .mockImplementation(() => {});
 
     const { result } = renderHook(() =>
       useSubtitleExport(cleanFile, setFiles, mockValidationConfig, [])
@@ -212,9 +201,38 @@ describe("useSubtitleExport", () => {
       result.current.handleExport();
     });
 
-    expect(createElementSpy).toHaveBeenCalledWith("a");
-    appendChildSpy.mockRestore();
-    removeChildSpy.mockRestore();
-    createElementSpy.mockRestore();
+    expect(downloadBlobSpy).toHaveBeenCalledWith(expect.any(Blob), "test_subs.vtt");
+    downloadBlobSpy.mockRestore();
+  });
+
+  it("exports combined VTT and ASS files sequentially on handleExportCombined", () => {
+    jest.useFakeTimers();
+    const setFiles = jest.fn();
+    const downloadBlobSpy = jest
+      .spyOn(downloadBlobModule, "downloadBlob")
+      .mockImplementation(() => {});
+
+    const { result } = renderHook(() =>
+      useSubtitleExport(mockFile, setFiles, mockValidationConfig, [])
+    );
+
+    act(() => {
+      result.current.handleExportCombined();
+    });
+
+    // VTT export is triggered synchronously
+    expect(downloadBlobSpy).toHaveBeenCalledTimes(1);
+    expect(downloadBlobSpy).toHaveBeenNthCalledWith(1, expect.any(Blob), "test_subs.vtt");
+
+    // ASS export is triggered after timer
+    act(() => {
+      jest.advanceTimersByTime(150);
+    });
+
+    expect(downloadBlobSpy).toHaveBeenCalledTimes(2);
+    expect(downloadBlobSpy).toHaveBeenNthCalledWith(2, expect.any(Blob), "test_signs.ass");
+
+    downloadBlobSpy.mockRestore();
+    jest.useRealTimers();
   });
 });
