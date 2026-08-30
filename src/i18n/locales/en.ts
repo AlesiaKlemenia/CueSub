@@ -30,6 +30,7 @@ export const en: TranslationSchema = {
   settings: "Settings",
   support: "Support",
   removeFile: "Remove file",
+  confirmDeleteFile: "Are you sure you want to delete this file?",
 
   // Landing Page
   dragDropTitle: "Drag & Drop Subtitles",

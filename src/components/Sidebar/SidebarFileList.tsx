@@ -98,7 +98,9 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      onDeleteFile(file.id);
+                      if (window.confirm(t.confirmDeleteFile)) {
+                        onDeleteFile(file.id);
+                      }
                     }}
                     className="opacity-0 group-hover:opacity-100 p-1 text-on-surface-variant hover:text-error transition-all rounded hover:bg-surface-container-lowest"
                     title={t.removeFile}

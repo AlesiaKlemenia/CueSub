@@ -28,6 +28,7 @@ export const ru = {
   settings: "Настройки",
   support: "Поддержка",
   removeFile: "Удалить файл",
+  confirmDeleteFile: "Вы действительно хотите удалить этот файл?",
 
   // Landing Page
   dragDropTitle: "Перетащите субтитры сюда",
