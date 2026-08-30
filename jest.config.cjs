@@ -4,6 +4,8 @@ module.exports = {
   setupFilesAfterEnv: ["<rootDir>/src/setupTests.ts"],
   moduleNameMapper: {
     "^@components/(.*)$": "<rootDir>/src/components/$1",
+    "^@constants$": "<rootDir>/src/constants/index.ts",
+    "^@constants/(.*)$": "<rootDir>/src/constants/$1",
     "^@features/(.*)$": "<rootDir>/src/features/$1",
     "^@hooks/(.*)$": "<rootDir>/src/hooks/$1",
     "^@i18n/(.*)$": "<rootDir>/src/i18n/$1",

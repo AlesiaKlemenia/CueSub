@@ -4,6 +4,7 @@ import { Footer } from "@components/layout/Footer";
 import { LandingView } from "@components/layout/LandingView";
 import { Sidebar } from "@components/Sidebar";
 import { SubtitleEditor } from "@components/SubtitleEditor";
+import { SIDEBAR_WIDTH } from "@constants";
 import { SubtitleTableContainer } from "@features/subtitles/components/SubtitleTableContainer";
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
 import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
@@ -14,8 +15,6 @@ import { UploadCloud } from "lucide-react";
 import { FC } from "react";
 
 import { AppModals } from "./AppModals";
-
-const SIDEBAR_WIDTH = 280;
 
 export const MainAppContent: FC = () => {
   const subtitles = useSubtitles();

@@ -1,3 +1,4 @@
+import { ESTIMATED_ROW_HEIGHT, OVERSCAN_COUNT, SEARCH_DEBOUNCE_MS } from "@constants";
 import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import {
   Cell,
@@ -46,13 +47,6 @@ interface SubtitleTableProps {
   validationConfig: ValidationRulesConfig;
   t: (typeof translations)["ru"];
 }
-
-/** Estimated row height in pixels for the virtualizer */
-const ESTIMATED_ROW_HEIGHT = 40;
-/** Overscan — extra rows rendered above/below the viewport */
-const OVERSCAN_COUNT = 10;
-/** Debounce delay for global search filter in ms */
-const SEARCH_DEBOUNCE_MS = 200;
 
 interface MemoizedTableRowProps {
   itemId: string;

@@ -1,3 +1,4 @@
+import { DEFAULT_VALIDATION_CONFIG } from "@constants";
 import { ValidationRulesConfig } from "@types";
 import { Dispatch, SetStateAction, useState } from "react";
 
@@ -7,11 +8,7 @@ export interface UseValidationRulesReturn {
 }
 
 export function useValidationRules(): UseValidationRulesReturn {
-  const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>({
-    uppercaseOnly: true,
-    containsTags: true,
-    sovetRomantica: false,
-  });
+  const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>(DEFAULT_VALIDATION_CONFIG);
 
   return {
     validationConfig,

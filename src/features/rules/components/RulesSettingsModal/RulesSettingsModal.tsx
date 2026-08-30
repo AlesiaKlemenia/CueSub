@@ -1,4 +1,5 @@
 import { Modal } from "@components/ui/Modal";
+import { DEFAULT_VALIDATION_CONFIG } from "@constants";
 import { ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 import { RotateCcw, Settings } from "lucide-react";
@@ -43,11 +44,7 @@ export const RulesSettingsModal: FC<RulesSettingsModalProps> = ({
   };
 
   const handleReset = (): void => {
-    onChangeConfig({
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    });
+    onChangeConfig(DEFAULT_VALIDATION_CONFIG);
   };
 
   return (

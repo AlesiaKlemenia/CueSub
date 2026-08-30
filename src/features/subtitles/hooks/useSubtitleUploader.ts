@@ -1,11 +1,9 @@
+import { MAX_FILE_SIZE, SUPPORTED_EXTENSIONS } from "@constants";
 import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } from "@types";
 import { generateId } from "@utils/idGenerator";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback } from "react";
-
-/** Maximum file size in bytes (10 MB) */
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 export interface UseSubtitleUploaderParams {
   encoding: SupportedEncoding;
@@ -97,7 +95,7 @@ export function useSubtitleUploader({
       const validFiles: File[] = [];
       for (const file of filesArray) {
         const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
-        if (![".srt", ".vtt", ".ass"].includes(extension)) {
+        if (!SUPPORTED_EXTENSIONS.includes(extension as (typeof SUPPORTED_EXTENSIONS)[number])) {
           setFileErrorMsg(
             `The ${extension} format is not supported. Please use .srt, .vtt, or .ass files.`
           );

@@ -1,3 +1,4 @@
+import { EDITOR_DEBOUNCE_MS } from "@constants";
 import { SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
@@ -17,8 +18,6 @@ interface SubtitleEditorProps {
 function isValidTimecode(value: string): boolean {
   return /^\d{2}:\d{2}:\d{2}\.\d{3}$/.test(value);
 }
-
-const DEBOUNCE_MS = 300;
 
 export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   item,
@@ -63,7 +62,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
       }
       debounceRef.current = setTimeout(() => {
         onSave(updatedItem);
-      }, DEBOUNCE_MS);
+      }, EDITOR_DEBOUNCE_MS);
     },
     [onSave]
   );
