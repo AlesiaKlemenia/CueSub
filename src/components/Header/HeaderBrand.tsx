@@ -5,7 +5,6 @@ import { FC } from "react";
 interface HeaderBrandProps {
   activeFileName?: string | null;
   isSidebarVisible: boolean;
-  onLogoClick: () => void;
   onToggleSidebar: () => void;
   t: (typeof translations)["ru"];
 }
@@ -13,19 +12,14 @@ interface HeaderBrandProps {
 export const HeaderBrand: FC<HeaderBrandProps> = ({
   activeFileName,
   isSidebarVisible,
-  onLogoClick,
   onToggleSidebar,
   t,
 }) => {
   return (
     <>
-      <button
-        onClick={onLogoClick}
-        className="font-headline-lg text-headline-lg font-bold tracking-tighter text-primary hover:opacity-85 transition-opacity focus:outline-none"
-        title={t.goToUpload}
-      >
+      <span className="font-headline-lg text-headline-lg font-bold tracking-tighter text-primary select-none">
         CueSub
-      </button>
+      </span>
       <div className="h-4 w-px bg-outline-variant"></div>
       {activeFileName && (
         <>

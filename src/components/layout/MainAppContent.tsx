@@ -106,9 +106,6 @@ export const MainAppContent: FC = () => {
         onToggleTheme={handleToggleTheme}
         activeSort={statusSort}
         onSortChange={(status) => setStatusSort((prev) => (prev === status ? null : status))}
-        onLogoClick={() => {
-          handleDeleteFile(activeFileId || "");
-        }}
         isSidebarVisible={sidebarVisible}
         onToggleSidebar={() => setSidebarVisible((prev) => !prev)}
         lang={lang}

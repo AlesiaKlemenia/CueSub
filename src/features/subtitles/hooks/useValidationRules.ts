@@ -8,7 +8,8 @@ export interface UseValidationRulesReturn {
 }
 
 export function useValidationRules(): UseValidationRulesReturn {
-  const [validationConfig, setValidationConfig] = useState<ValidationRulesConfig>(DEFAULT_VALIDATION_CONFIG);
+  const [validationConfig, setValidationConfig] =
+    useState<ValidationRulesConfig>(DEFAULT_VALIDATION_CONFIG);
 
   return {
     validationConfig,

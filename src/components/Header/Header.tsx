@@ -16,7 +16,6 @@ export interface HeaderProps {
   onToggleTheme: () => void;
   activeSort?: "confirmed_sign" | "suspected" | null;
   onSortChange?: (status: "confirmed_sign" | "suspected") => void;
-  onLogoClick: () => void;
   isSidebarVisible: boolean;
   onToggleSidebar: () => void;
   lang: Language;
@@ -34,7 +33,6 @@ export const Header: FC<HeaderProps> = ({
   onToggleTheme,
   activeSort = null,
   onSortChange = () => {},
-  onLogoClick,
   isSidebarVisible,
   onToggleSidebar,
   lang,
@@ -47,7 +45,6 @@ export const Header: FC<HeaderProps> = ({
         <HeaderBrand
           activeFileName={activeFileName}
           isSidebarVisible={isSidebarVisible}
-          onLogoClick={onLogoClick}
           onToggleSidebar={onToggleSidebar}
           t={t}
         />

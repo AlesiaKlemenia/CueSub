@@ -5,8 +5,6 @@ dist
 .antigravityrules
 .env
 package-lock.json
-test_subtitles.srt
-test_subtitles.ass
 spec.md
 skills-lock.json
 /src/assets/
