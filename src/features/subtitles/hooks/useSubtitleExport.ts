@@ -2,6 +2,8 @@ import { SubtitleFile, ValidationRulesConfig } from "@types";
 import { calculateStatus, stripTags } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback, useState } from "react";
 
+import { serializeToASS } from "../utils/assSerializer";
+import { downloadBlob } from "../utils/downloadBlob";
 import { generateExportFileName } from "../utils/exportUtils";
 
 export interface UseSubtitleExportReturn {
@@ -79,19 +81,8 @@ export function useSubtitleExport(
       });
 
       const blob = new Blob([vttText], { type: "text/vtt;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      try {
-        const link = document.createElement("a");
-        link.href = url;
-
-        const downloadFileName = generateExportFileName(fileToExport.name, "_subs", "vtt");
-        link.setAttribute("download", downloadFileName);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+      const downloadFileName = generateExportFileName(fileToExport.name, "_subs", "vtt");
+      downloadBlob(blob, downloadFileName);
     },
     [setFiles]
   );
@@ -115,7 +106,14 @@ export function useSubtitleExport(
 
   const handleExportAss = useCallback(() => {
     if (!activeFile) return;
-    console.info("Экспорт надписей в ASS (stub) вызван для файла:", activeFile.name);
+
+    const signItems = activeFile.items
+      .filter((item) => item.status === "confirmed_sign" || item.status === "suspected")
+      .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+    const assContent = serializeToASS(signItems, activeFile.name);
+    const blob = new Blob(["\uFEFF" + assContent], { type: "text/plain;charset=utf-8;" });
+    downloadBlob(blob, generateExportFileName(activeFile.name, "_signs", "ass"));
   }, [activeFile]);
 
   const handleExportCombined = useCallback(() => {

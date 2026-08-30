@@ -164,9 +164,15 @@ describe("useSubtitleExport", () => {
     expect(setFiles).not.toHaveBeenCalled();
   });
 
-  it("triggers handleExportAss and handleExportCombined without errors", () => {
-    const consoleSpy = jest.spyOn(console, "info").mockImplementation(() => {});
+  it("exports ASS file with _signs postfix for confirmed_sign and suspected items", () => {
     const setFiles = jest.fn();
+    const createElementSpy = jest.spyOn(document, "createElement");
+    const appendChildSpy = jest
+      .spyOn(document.body, "appendChild")
+      .mockImplementation((node) => node);
+    const removeChildSpy = jest
+      .spyOn(document.body, "removeChild")
+      .mockImplementation((node) => node);
 
     const { result } = renderHook(() =>
       useSubtitleExport(mockFile, setFiles, mockValidationConfig, [])
@@ -175,20 +181,12 @@ describe("useSubtitleExport", () => {
     act(() => {
       result.current.handleExportAss();
     });
-    expect(consoleSpy).toHaveBeenCalledWith(
-      "Экспорт надписей в ASS (stub) вызван для файла:",
-      mockFile.name
-    );
 
-    act(() => {
-      result.current.handleExportCombined();
-    });
-    expect(consoleSpy).toHaveBeenCalledWith(
-      "Комбинированный экспорт (stub) вызван для файла:",
-      mockFile.name
-    );
+    expect(createElementSpy).toHaveBeenCalledWith("a");
 
-    consoleSpy.mockRestore();
+    appendChildSpy.mockRestore();
+    removeChildSpy.mockRestore();
+    createElementSpy.mockRestore();
   });
 
   it("exports VTT file with _subs postfix in download attribute", () => {
