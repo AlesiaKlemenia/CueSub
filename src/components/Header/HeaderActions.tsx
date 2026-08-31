@@ -59,13 +59,51 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
     }
   };
 
+  const handleExportKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (!isExportOpen) {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setIsExportOpen(true);
+      }
+      return;
+    }
+
+    const menuItems = dropdownRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
+    if (!menuItems || menuItems.length === 0) return;
+
+    const itemsArray = Array.from(menuItems);
+    const currentIndex = itemsArray.findIndex((item) => item === document.activeElement);
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      setIsExportOpen(false);
+      const button = dropdownRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]');
+      button?.focus();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const nextIndex = currentIndex === -1 || currentIndex === itemsArray.length - 1 ? 0 : currentIndex + 1;
+      itemsArray[nextIndex].focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const prevIndex = currentIndex <= 0 ? itemsArray.length - 1 : currentIndex - 1;
+      itemsArray[prevIndex].focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      itemsArray[0].focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      itemsArray[itemsArray.length - 1].focus();
+    }
+  };
+
   return (
     <div className="flex items-center gap-2">
       {hasItems && (
-        <div className="relative" ref={dropdownRef}>
+        <div className="relative" ref={dropdownRef} onKeyDown={handleExportKeyDown}>
           <button
             onClick={() => setIsExportOpen((prev) => !prev)}
             aria-expanded={isExportOpen}
+            aria-haspopup="menu"
             className="flex items-center gap-1.5 px-3 py-1 bg-primary text-on-primary font-bold rounded hover:opacity-95 transition-all text-body-sm shadow-sm"
           >
             <span>{t.exportMainButton ?? "Export / Экспортировать"}</span>
@@ -76,26 +114,33 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
           </button>
 
           {isExportOpen && (
-            <div className="absolute right-0 mt-1 w-64 bg-surface border border-outline-variant/60 rounded shadow-lg z-50 py-1 flex flex-col text-on-surface">
+            <div
+              role="menu"
+              aria-orientation="vertical"
+              className="absolute right-0 mt-1 w-64 bg-surface border border-outline-variant/60 rounded shadow-lg z-50 py-1 flex flex-col text-on-surface"
+            >
               <button
+                role="menuitem"
                 onClick={handleVttClick}
-                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high transition-colors text-left"
+                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left"
               >
                 <FileCode size={14} className="text-primary" />
                 <span>{t.exportVttSubtitles ?? "Экспортировать субтитры в VTT"}</span>
               </button>
 
               <button
+                role="menuitem"
                 onClick={handleAssClick}
-                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high transition-colors text-left"
+                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left"
               >
                 <FileSpreadsheet size={14} className="text-primary" />
                 <span>{t.exportAssSigns ?? "Экспортировать надписи в ASS"}</span>
               </button>
 
               <button
+                role="menuitem"
                 onClick={handleCombinedClick}
-                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high transition-colors text-left border-t border-outline-variant/30 mt-1 pt-2"
+                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left border-t border-outline-variant/30 mt-1 pt-2"
               >
                 <Layers size={14} className="text-primary" />
                 <span>{t.exportCombined ?? "Комбинированный экспорт"}</span>
