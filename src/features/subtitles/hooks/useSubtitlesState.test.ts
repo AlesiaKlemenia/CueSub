@@ -1,21 +1,10 @@
-import { SubtitleItem, ValidationRulesConfig } from "@types";
-import { calculateStatus } from "@utils/validation";
+import { act, renderHook } from "@testing-library/react";
+import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
 
-const revalidateItems = (items: SubtitleItem[], config: ValidationRulesConfig): SubtitleItem[] => {
-  return items.map((item) => {
-    const ruleStatus = calculateStatus(item, config);
-    if (item.status === "confirmed_sign" && ruleStatus !== "confirmed_sign") {
-      return item;
-    }
-    if (item.status === "normal" && ruleStatus === "suspected") {
-      return item;
-    }
-    return { ...item, status: ruleStatus };
-  });
-};
+import { revalidateItems, useSubtitlesState } from "./useSubtitlesState";
 
-describe("revalidateItems status clearing", () => {
-  test("should clear suspected status when validation rule is disabled", () => {
+describe("revalidateItems", () => {
+  test("should clear suspected status when validation rule is disabled and no manual override", () => {
     const items: SubtitleItem[] = [
       {
         id: "1",
@@ -30,14 +19,110 @@ describe("revalidateItems status clearing", () => {
       },
     ];
 
-    // Rule disabled (uppercaseOnly: false)
     const config: ValidationRulesConfig = {
       uppercaseOnly: false,
       containsTags: false,
       sovetRomantica: false,
     };
 
-    const revalidated = revalidateItems(items, config);
+    const overrides = new Map<string, SubtitleStatus>();
+    const revalidated = revalidateItems(items, config, overrides);
     expect(revalidated[0].status).toBe("normal");
+  });
+
+  test("should preserve manual override status regardless of rules engine calculation", () => {
+    const items: SubtitleItem[] = [
+      {
+        id: "1",
+        index: 1,
+        startTime: "00:00:01.000",
+        endTime: "00:00:03.000",
+        style: "Default",
+        actor: "",
+        effect: "",
+        content: "normal text",
+        status: "normal",
+      },
+    ];
+
+    const config: ValidationRulesConfig = {
+      uppercaseOnly: true,
+      containsTags: true,
+      sovetRomantica: false,
+    };
+
+    const overrides = new Map<string, SubtitleStatus>([["1", "confirmed_sign"]]);
+    const revalidated = revalidateItems(items, config, overrides);
+    expect(revalidated[0].status).toBe("confirmed_sign");
+  });
+});
+
+describe("useSubtitlesState manualOverridesRef lifecycle", () => {
+  const createMockFile = (id: string, name: string): SubtitleFile => ({
+    id,
+    name,
+    encoding: "utf-8",
+    items: [
+      {
+        id: `item-${id}-1`,
+        index: 1,
+        startTime: "00:00:01.000",
+        endTime: "00:00:03.000",
+        style: "Default",
+        actor: "",
+        effect: "",
+        content: "sample line",
+        status: "normal",
+      },
+    ],
+  });
+
+  it("should clear manual overrides when a file is deleted", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+
+    const file1 = createMockFile("file-1", "file1.srt");
+    const file2 = createMockFile("file-2", "file2.srt");
+
+    act(() => {
+      result.current.setFiles([file1, file2]);
+      result.current.handleSwitchFile("file-1");
+    });
+
+    // Mark item with manual override
+    act(() => {
+      result.current.handleConfirmRow("item-file-1-1");
+    });
+
+    // Delete file
+    act(() => {
+      result.current.handleDeleteFile("file-1");
+    });
+
+    expect(result.current.files).toHaveLength(1);
+    expect(result.current.files[0].id).toBe("file-2");
+  });
+
+  it("should clear manual overrides when switching files", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+
+    const file1 = createMockFile("file-1", "file1.srt");
+    const file2 = createMockFile("file-2", "file2.srt");
+
+    act(() => {
+      result.current.setFiles([file1, file2]);
+      result.current.handleSwitchFile("file-1");
+    });
+
+    // Set an override
+    act(() => {
+      result.current.handleToggleStatus("item-file-1-1");
+    });
+
+    // Switch file
+    act(() => {
+      result.current.handleSwitchFile("file-2");
+    });
+
+    expect(result.current.activeFileId).toBe("file-2");
   });
 });

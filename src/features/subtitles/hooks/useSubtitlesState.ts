@@ -13,7 +13,7 @@ import { useValidationRules } from "./useValidationRules";
  * A "manual override" is when the user has explicitly set a status that differs from
  * what the rules engine would calculate. We track these via an overrides map.
  */
-const revalidateItems = (
+export const revalidateItems = (
   items: SubtitleItem[],
   config: ValidationRulesConfig,
   manualOverrides: Map<string, SubtitleStatus>
@@ -109,6 +109,22 @@ export const useSubtitlesState = (): SubtitleContextType => {
     }
   }, [validationConfig, setFiles]);
 
+  const onDeleteFile = useCallback(
+    (id: string) => {
+      handleDeleteFile(id);
+      manualOverridesRef.current.clear();
+    },
+    [handleDeleteFile]
+  );
+
+  const onSwitchFile = useCallback(
+    (id: string) => {
+      handleSwitchFile(id);
+      manualOverridesRef.current.clear();
+    },
+    [handleSwitchFile]
+  );
+
   /** Records a manual override and delegates to the underlying handler */
   const onToggleStatus = useCallback(
     (id: string, isShift?: boolean) => {
@@ -192,8 +208,8 @@ export const useSubtitlesState = (): SubtitleContextType => {
     setIsMouseSelecting,
     setIsUploading,
     handleUploadFiles,
-    handleDeleteFile,
-    handleSwitchFile,
+    handleDeleteFile: onDeleteFile,
+    handleSwitchFile: onSwitchFile,
     handleRowMouseDown,
     handleRowMouseEnter,
     handleToggleStatus: onToggleStatus,
