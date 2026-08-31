@@ -1,10 +1,10 @@
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { HelpCircle, Settings } from "lucide-react";
 import { FC } from "react";
 
 interface SidebarFooterProps {
   onOpenSettings: () => void;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 export const SidebarFooter: FC<SidebarFooterProps> = ({ onOpenSettings, t }) => {

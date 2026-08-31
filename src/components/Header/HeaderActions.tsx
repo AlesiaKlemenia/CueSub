@@ -1,4 +1,4 @@
-import { Language, translations } from "@utils/i18n";
+import { Language, TranslationSchema } from "@utils/i18n";
 import { ChevronDown, FileCode, FileSpreadsheet, Globe, Layers, Moon, Sun } from "lucide-react";
 import { FC, useEffect, useRef, useState } from "react";
 
@@ -11,7 +11,7 @@ export interface HeaderActionsProps {
   onToggleLang: () => void;
   darkMode: boolean;
   onToggleTheme: () => void;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 export const HeaderActions: FC<HeaderActionsProps> = ({

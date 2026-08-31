@@ -1,6 +1,6 @@
 import { ConfirmModal } from "@components/ConfirmModal";
 import { SubtitleFile } from "@types";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
 import { ChangeEvent, FC, useMemo, useRef, useState } from "react";
 
@@ -13,7 +13,7 @@ interface SidebarFileListProps {
   onDeleteFile: (id: string) => void;
   onClearAllFiles: () => void;
   onEncodingChange: (enc: "utf-8" | "windows-1251") => void;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 export const SidebarFileList: FC<SidebarFileListProps> = ({

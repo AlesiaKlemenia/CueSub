@@ -12,7 +12,7 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { SubtitleItem, ValidationRulesConfig } from "@types";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import {
   Dispatch,
@@ -45,7 +45,7 @@ interface SubtitleTableProps {
   onIgnoreRow: (id: string) => void;
   isAssFile: boolean;
   validationConfig: ValidationRulesConfig;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 interface MemoizedTableRowProps {

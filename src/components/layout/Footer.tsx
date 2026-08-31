@@ -1,11 +1,11 @@
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { FC } from "react";
 
 import { KbdShortcutBar } from "@/components/ui/KbdShortcutBar";
 
 interface FooterProps {
   filesLength: number;
-  t: typeof translations.ru;
+  t: TranslationSchema;
 }
 
 export const Footer: FC<FooterProps> = ({ filesLength, t }) => {

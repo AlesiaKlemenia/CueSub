@@ -1,9 +1,9 @@
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { FC } from "react";
 
 interface SidebarHeaderProps {
   filesCount: number;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 export const SidebarHeader: FC<SidebarHeaderProps> = ({ filesCount, t }) => {

@@ -1,5 +1,5 @@
 import { SubtitleItem } from "@types";
-import { Language, translations } from "@utils/i18n";
+import { Language, TranslationSchema } from "@utils/i18n";
 import { FC } from "react";
 
 import { HeaderActions } from "./HeaderActions";
@@ -20,7 +20,7 @@ export interface HeaderProps {
   onToggleSidebar: () => void;
   lang: Language;
   onToggleLang: () => void;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 export const Header: FC<HeaderProps> = ({

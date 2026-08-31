@@ -1,6 +1,6 @@
 import { EDITOR_DEBOUNCE_MS } from "@constants";
 import { SubtitleItem } from "@types";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
 import { FC, useCallback, useEffect, useRef, useState } from "react";
 
@@ -13,7 +13,7 @@ interface SubtitleEditorProps {
   availableEffects: string[];
   isAssFile: boolean;
   hasActiveFile: boolean;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 /** Validates timecode format HH:MM:SS.mmm — returns true if valid */

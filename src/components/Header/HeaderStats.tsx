@@ -1,12 +1,12 @@
 import { SubtitleItem } from "@types";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { FC, useMemo } from "react";
 
 interface HeaderStatsProps {
   items: SubtitleItem[];
   activeSort: "confirmed_sign" | "suspected" | null;
   onSortChange: (status: "confirmed_sign" | "suspected") => void;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 export const HeaderStats: FC<HeaderStatsProps> = ({ items, activeSort, onSortChange, t }) => {

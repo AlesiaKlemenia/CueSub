@@ -1,7 +1,7 @@
 import { Modal } from "@components/ui/Modal";
 import { DEFAULT_VALIDATION_CONFIG } from "@constants";
 import { ValidationRulesConfig } from "@types";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { RotateCcw, Settings } from "lucide-react";
 import { FC } from "react";
 
@@ -12,7 +12,7 @@ export interface RulesSettingsModalProps {
   onClose: () => void;
   config: ValidationRulesConfig;
   onChangeConfig: (newConfig: ValidationRulesConfig) => void;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 export const RulesSettingsModal: FC<RulesSettingsModalProps> = ({

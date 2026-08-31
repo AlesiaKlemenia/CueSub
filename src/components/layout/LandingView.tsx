@@ -1,12 +1,12 @@
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { Loader2, UploadCloud } from "lucide-react";
 import { FC, useRef } from "react";
 
 import { KbdShortcutBar } from "@/components/ui/KbdShortcutBar";
 
 interface LandingViewProps {
-  t: typeof translations.ru;
+  t: TranslationSchema;
 }
 
 export const LandingView: FC<LandingViewProps> = ({ t }) => {

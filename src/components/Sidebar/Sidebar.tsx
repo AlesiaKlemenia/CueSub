@@ -1,6 +1,6 @@
 import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
 import { SubtitleFile, SupportedEncoding } from "@types";
-import { translations } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { FC, useEffect } from "react";
 
 import { SidebarFileList } from "./SidebarFileList";
@@ -19,7 +19,7 @@ export interface SidebarProps {
   encoding: SupportedEncoding;
   onEncodingChange: (enc: SupportedEncoding) => void;
   width: number;
-  t: (typeof translations)["ru"];
+  t: TranslationSchema;
 }
 
 export const Sidebar: FC<SidebarProps> = ({
