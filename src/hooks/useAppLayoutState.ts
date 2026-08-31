@@ -6,11 +6,9 @@ export interface UseAppLayoutStateReturn {
   darkMode: boolean;
   sidebarVisible: boolean;
   settingsOpen: boolean;
-  supportOpen: boolean;
   t: TranslationSchema;
   setSidebarVisible: Dispatch<SetStateAction<boolean>>;
   setSettingsOpen: Dispatch<SetStateAction<boolean>>;
-  setSupportOpen: Dispatch<SetStateAction<boolean>>;
   handleToggleLang: () => void;
   handleToggleTheme: () => void;
 }
@@ -28,7 +26,6 @@ export function useAppLayoutState(): UseAppLayoutStateReturn {
   });
   const [sidebarVisible, setSidebarVisible] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
 
   const t = translations[lang];
 
@@ -70,11 +67,9 @@ export function useAppLayoutState(): UseAppLayoutStateReturn {
     darkMode,
     sidebarVisible,
     settingsOpen,
-    supportOpen,
     t,
     setSidebarVisible,
     setSettingsOpen,
-    setSupportOpen,
     handleToggleLang,
     handleToggleTheme,
   };

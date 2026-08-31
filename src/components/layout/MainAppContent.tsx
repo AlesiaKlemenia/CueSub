@@ -9,7 +9,6 @@ import { SubtitleTableContainer } from "@features/subtitles/components/SubtitleT
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
 import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
 import { useAppLayoutState } from "@hooks/useAppLayoutState";
-import { useFeedbackSubmit } from "@hooks/useFeedbackSubmit";
 import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
 import { UploadCloud } from "lucide-react";
 import { FC } from "react";
@@ -55,11 +54,9 @@ export const MainAppContent: FC = () => {
     darkMode,
     sidebarVisible,
     settingsOpen,
-    supportOpen,
     t,
     setSidebarVisible,
     setSettingsOpen,
-    setSupportOpen,
     handleToggleLang,
     handleToggleTheme,
   } = layout;
@@ -73,8 +70,6 @@ export const MainAppContent: FC = () => {
     handleConfirmExport,
     handleCancelExport,
   } = useSubtitleExport(activeFile, setFiles, validationConfig, selectedItemIds);
-
-  const { handleSubmitFeedback } = useFeedbackSubmit(activeFile, files, validationConfig);
 
   const { isDraggingGlobal, handleDragEnter, handleDragOver, handleDragLeave, handleDrop } =
     useGlobalDragDrop(handleUploadFiles);
@@ -125,7 +120,6 @@ export const MainAppContent: FC = () => {
               onUploadFiles={handleUploadFiles}
               onDeleteFile={handleDeleteFile}
               onOpenSettings={() => setSettingsOpen(true)}
-              onOpenSupport={() => setSupportOpen(true)}
               encoding={encoding}
               onEncodingChange={setEncoding}
               width={SIDEBAR_WIDTH}
@@ -159,12 +153,14 @@ export const MainAppContent: FC = () => {
                     >
                       {t.closeFile}
                     </button>
-                    <button
-                      onClick={() => setSupportOpen(true)}
-                      className="px-4 py-2 bg-primary text-on-primary text-sm font-medium rounded hover:opacity-90 transition-all active:scale-[0.98]"
+                    <a
+                      href="https://t.me/alesiaklemenia"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 bg-primary text-on-primary text-sm font-medium rounded hover:opacity-90 transition-all active:scale-[0.98] inline-flex items-center"
                     >
                       {t.writeSupport}
-                    </button>
+                    </a>
                   </div>
                 </div>
               </main>
@@ -212,13 +208,10 @@ export const MainAppContent: FC = () => {
       <Footer filesLength={files.length} t={t} />
 
       <AppModals
-        supportOpen={supportOpen}
         warningOpen={warningOpen}
         settingsOpen={settingsOpen}
         validationConfig={validationConfig}
         t={t}
-        onCloseSupport={() => setSupportOpen(false)}
-        onSubmitFeedback={handleSubmitFeedback}
         onCloseWarning={handleCancelExport}
         onConfirmWarning={handleConfirmExport}
         onCloseSettings={() => setSettingsOpen(false)}

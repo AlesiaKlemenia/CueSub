@@ -13,7 +13,6 @@ export interface SidebarProps {
   onUploadFiles: (fileList: FileList) => void;
   onDeleteFile: (id: string) => void;
   onOpenSettings: () => void;
-  onOpenSupport: () => void;
   encoding: SupportedEncoding;
   onEncodingChange: (enc: SupportedEncoding) => void;
   width: number;
@@ -27,7 +26,6 @@ export const Sidebar: FC<SidebarProps> = ({
   onUploadFiles,
   onDeleteFile,
   onOpenSettings,
-  onOpenSupport,
   encoding,
   onEncodingChange,
   width,
@@ -89,7 +87,7 @@ export const Sidebar: FC<SidebarProps> = ({
         t={t}
       />
 
-      <SidebarFooter onOpenSettings={onOpenSettings} onOpenSupport={onOpenSupport} t={t} />
+      <SidebarFooter onOpenSettings={onOpenSettings} t={t} />
     </aside>
   );
 };

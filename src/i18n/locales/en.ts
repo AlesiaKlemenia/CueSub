@@ -72,21 +72,6 @@ export const en: TranslationSchema = {
   reset: "Reset Default",
   close: "Close",
 
-  contactTitle: "Feedback & Support",
-  contactDesc: "Describe an issue or suggestion. A report will be sent to the developers.",
-  issueType: "Issue Type",
-  typeBug: "Bug / Error",
-  typeFeature: "Feature Suggestion",
-  typeQuestion: "Question",
-  description: "Description",
-  descPlaceholder: "Describe in detail what happened...",
-  attachDump: "Attach project diagnostics dump",
-  cancel: "Cancel",
-  send: "Send Report",
-  sending: "Sending...",
-  sentSuccess: "Message sent successfully!",
-  sendError: "Failed to send message. Please try again.",
-
   warningTitle: "Unresolved Lines Detected!",
   warningDesc:
     "The file contains lines marked as 'Suspected'. Upon export, they will be saved as signs. Are you sure you want to proceed?",
