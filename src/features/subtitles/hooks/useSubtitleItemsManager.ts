@@ -21,6 +21,11 @@ export interface UseSubtitleItemsManagerReturn {
   ) => void;
 }
 
+/** Type-safe field copy helper avoiding `as any` casts */
+function copyField<T extends object, K extends keyof T>(target: T, source: T, key: K): void {
+  target[key] = source[key];
+}
+
 export function useSubtitleItemsManager({
   activeFileId,
   setFiles,
@@ -148,8 +153,7 @@ export function useSubtitleItemsManager({
               if (selectedItemIds.includes(item.id)) {
                 const updated = { ...item };
                 for (const field of changedFields) {
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  (updated as any)[field] = updatedItem[field];
+                  copyField(updated, updatedItem, field);
                 }
                 const freshStatus = calculateStatus(updated, validationConfig);
                 return { ...updated, status: freshStatus };
