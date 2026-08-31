@@ -1,6 +1,7 @@
+import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
 import { SubtitleFile, SupportedEncoding } from "@types";
 import { translations } from "@utils/i18n";
-import { DragEvent, FC, useEffect, useRef, useState } from "react";
+import { FC, useEffect } from "react";
 
 import { SidebarFileList } from "./SidebarFileList";
 import { SidebarFooter } from "./SidebarFooter";
@@ -35,8 +36,13 @@ export const Sidebar: FC<SidebarProps> = ({
   width,
   t,
 }) => {
-  const [isDragging, setIsDragging] = useState(false);
-  const dragCounter = useRef(0);
+  const {
+    isDraggingGlobal: isDragging,
+    handleDragEnter,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+  } = useGlobalDragDrop(onUploadFiles);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
@@ -47,35 +53,6 @@ export const Sidebar: FC<SidebarProps> = ({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
-
-  const handleDragEnter = (e: DragEvent): void => {
-    e.preventDefault();
-    dragCounter.current++;
-    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
-      setIsDragging(true);
-    }
-  };
-
-  const handleDragOver = (e: DragEvent): void => {
-    e.preventDefault();
-  };
-
-  const handleDragLeave = (e: DragEvent): void => {
-    e.preventDefault();
-    dragCounter.current--;
-    if (dragCounter.current === 0) {
-      setIsDragging(false);
-    }
-  };
-
-  const handleDrop = (e: DragEvent): void => {
-    e.preventDefault();
-    dragCounter.current = 0;
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      onUploadFiles(e.dataTransfer.files);
-    }
-  };
 
   return (
     <>
