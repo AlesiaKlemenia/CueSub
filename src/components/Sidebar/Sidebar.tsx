@@ -1,6 +1,6 @@
 import { SubtitleFile, SupportedEncoding } from "@types";
 import { translations } from "@utils/i18n";
-import { DragEvent, FC, useRef, useState } from "react";
+import { DragEvent, FC, useEffect, useRef, useState } from "react";
 
 import { SidebarFileList } from "./SidebarFileList";
 import { SidebarFooter } from "./SidebarFooter";
@@ -14,6 +14,7 @@ export interface SidebarProps {
   onDeleteFile: (id: string) => void;
   onClearAllFiles: () => void;
   onOpenSettings: () => void;
+  onClose?: () => void;
   encoding: SupportedEncoding;
   onEncodingChange: (enc: SupportedEncoding) => void;
   width: number;
@@ -28,6 +29,7 @@ export const Sidebar: FC<SidebarProps> = ({
   onDeleteFile,
   onClearAllFiles,
   onOpenSettings,
+  onClose,
   encoding,
   onEncodingChange,
   width,
@@ -35,6 +37,16 @@ export const Sidebar: FC<SidebarProps> = ({
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const dragCounter = useRef(0);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === "Escape" && onClose) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   const handleDragEnter = (e: DragEvent): void => {
     e.preventDefault();
@@ -66,31 +78,41 @@ export const Sidebar: FC<SidebarProps> = ({
   };
 
   return (
-    <aside
-      style={{ width: `${width}px` }}
-      onDragEnter={handleDragEnter}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-      className={`fixed left-0 top-12 bottom-8 bg-surface-container-low border-r border-outline-variant flex flex-col z-40 select-none transition-all duration-200 ${
-        isDragging ? "ring-2 ring-primary ring-inset bg-primary/5" : ""
-      }`}
-    >
-      <SidebarHeader filesCount={files.length} t={t} />
-
-      <SidebarFileList
-        files={files}
-        activeFileId={activeFileId}
-        encoding={encoding}
-        onSwitchFile={onSwitchFile}
-        onUploadFiles={onUploadFiles}
-        onDeleteFile={onDeleteFile}
-        onClearAllFiles={onClearAllFiles}
-        onEncodingChange={onEncodingChange}
-        t={t}
+    <>
+      {/* Mobile Backdrop overlay (<768px) */}
+      <div
+        data-testid="sidebar-backdrop"
+        onClick={onClose}
+        className="fixed inset-0 top-12 bottom-8 bg-black/50 z-40 md:hidden animate-fade-in"
+        aria-hidden="true"
       />
 
-      <SidebarFooter onOpenSettings={onOpenSettings} t={t} />
-    </aside>
+      <aside
+        style={{ width: `${width}px` }}
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`fixed left-0 top-12 bottom-8 bg-surface-container-low border-r border-outline-variant flex flex-col z-50 md:z-30 select-none shadow-xl md:shadow-none transition-all duration-200 animate-slide-in-left ${
+          isDragging ? "ring-2 ring-primary ring-inset bg-primary/5" : ""
+        }`}
+      >
+        <SidebarHeader filesCount={files.length} t={t} />
+
+        <SidebarFileList
+          files={files}
+          activeFileId={activeFileId}
+          encoding={encoding}
+          onSwitchFile={onSwitchFile}
+          onUploadFiles={onUploadFiles}
+          onDeleteFile={onDeleteFile}
+          onClearAllFiles={onClearAllFiles}
+          onEncodingChange={onEncodingChange}
+          t={t}
+        />
+
+        <SidebarFooter onOpenSettings={onOpenSettings} t={t} />
+      </aside>
+    </>
   );
 };

@@ -122,6 +122,7 @@ export const MainAppContent: FC = () => {
               onDeleteFile={handleDeleteFile}
               onClearAllFiles={handleClearAllFiles}
               onOpenSettings={() => setSettingsOpen(true)}
+              onClose={() => setSidebarVisible(false)}
               encoding={encoding}
               onEncodingChange={setEncoding}
               width={SIDEBAR_WIDTH}
@@ -132,8 +133,12 @@ export const MainAppContent: FC = () => {
           <ErrorBoundary
             fallback={(error, reset) => (
               <main
-                style={{ marginLeft: sidebarVisible ? `${SIDEBAR_WIDTH}px` : "0px" }}
-                className="flex-1 flex flex-col justify-center items-center p-8 bg-surface text-on-surface h-full space-y-4"
+                style={
+                  {
+                    "--sidebar-offset": sidebarVisible ? `${SIDEBAR_WIDTH}px` : "0px",
+                  } as React.CSSProperties
+                }
+                className="flex-1 flex flex-col justify-center items-center p-8 bg-surface text-on-surface h-full space-y-4 ml-0 md:ml-[var(--sidebar-offset)] transition-[margin] duration-200"
               >
                 <div className="max-w-md text-center space-y-3">
                   <h3 className="text-lg font-semibold text-rose-500">{t.workspaceErrorTitle}</h3>
@@ -169,8 +174,12 @@ export const MainAppContent: FC = () => {
             )}
           >
             <main
-              style={{ marginLeft: sidebarVisible ? `${SIDEBAR_WIDTH}px` : "0px" }}
-              className="flex-1 flex flex-col overflow-hidden h-full"
+              style={
+                {
+                  "--sidebar-offset": sidebarVisible ? `${SIDEBAR_WIDTH}px` : "0px",
+                } as React.CSSProperties
+              }
+              className="flex-1 flex flex-col overflow-hidden h-full ml-0 md:ml-[var(--sidebar-offset)] transition-[margin] duration-200"
             >
               <SubtitleEditor
                 item={activeItem}
