@@ -83,7 +83,7 @@ export const MainAppContent: FC = () => {
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="h-screen flex flex-col overflow-hidden bg-background text-on-background font-body-md select-none relative"
+      className="h-screen flex flex-col overflow-hidden bg-background text-on-background font-body-md relative"
     >
       {isDraggingGlobal && (
         <div className="absolute inset-0 z-50 bg-background/80 backdrop-blur-sm border-4 border-dashed border-primary flex flex-col items-center justify-center gap-4 text-primary pointer-events-none transition-all">
