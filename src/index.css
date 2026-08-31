@@ -116,9 +116,10 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
+div.drag-active,
 .drag-active {
-  border-color: var(--color-primary) !important;
-  background-color: var(--color-surface-container) !important;
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-container);
   transform: scale(1.01);
 }
 
