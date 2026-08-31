@@ -282,13 +282,13 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
           <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
             {t.content}
           </label>
-          <textarea
-            rows={2}
+          <input
+            type="text"
             value={localContent}
             disabled={!item}
             onChange={(e) => handleChange("content", e.target.value)}
             placeholder={item ? t.content : ""}
-            className="w-full bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed resize-none"
+            className="w-full bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed"
           />
         </div>
 
