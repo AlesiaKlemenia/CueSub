@@ -27,6 +27,7 @@ export const HeaderBrand: FC<HeaderBrandProps> = ({
             onClick={onToggleSidebar}
             className="p-1 hover:bg-surface-container-high rounded text-on-surface-variant transition-colors focus:outline-none"
             title={isSidebarVisible ? t.hideSidebar : t.showSidebar}
+            aria-label={isSidebarVisible ? t.hideSidebar : t.showSidebar}
           >
             {isSidebarVisible ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
           </button>

@@ -113,6 +113,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
                     }}
                     className="opacity-0 group-hover:opacity-100 p-1 text-on-surface-variant hover:text-error transition-all rounded hover:bg-surface-container-lowest"
                     title={t.removeFile}
+                    aria-label={t.removeFile}
                   >
                     <Trash2 size={13} />
                   </button>

@@ -109,6 +109,7 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
         onClick={onToggleLang}
         className="flex items-center gap-1.5 px-2 py-1 text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors rounded text-body-sm font-bold border border-outline-variant/40"
         title={t.langSwitch}
+        aria-label={t.langSwitch}
       >
         <Globe size={14} />
         <span>{lang.toUpperCase()}</span>
@@ -118,6 +119,7 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
         onClick={onToggleTheme}
         className="p-2 hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors rounded"
         title={darkMode ? t.switchToLight : t.switchToDark}
+        aria-label={darkMode ? t.switchToLight : t.switchToDark}
       >
         {darkMode ? <Sun size={16} /> : <Moon size={16} />}
       </button>

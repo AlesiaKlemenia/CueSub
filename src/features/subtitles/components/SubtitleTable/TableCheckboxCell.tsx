@@ -20,6 +20,7 @@ export const TableCheckboxCell: FC<TableCheckboxCellProps> = memo(({ item, onTog
         e.stopPropagation();
         onToggleStatus(item.id, e.shiftKey);
       }}
+      aria-label="Toggle sign status"
       className="rounded-sm bg-surface-container-lowest border-outline-variant text-primary focus:ring-0 cursor-pointer h-4 w-4"
     />
   );

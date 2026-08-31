@@ -31,6 +31,7 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
             }}
             className="p-1 hover:bg-surface-container-highest text-error hover:text-error/80 transition-colors rounded"
             title={t.confirmSignTooltip}
+            aria-label={t.confirmSignTooltip}
           >
             <CheckCircle size={15} />
           </button>
@@ -44,6 +45,7 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
             }}
             className="p-1 hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors rounded"
             title={t.ignoreWarningTooltip}
+            aria-label={t.ignoreWarningTooltip}
           >
             <EyeOff size={15} />
           </button>
@@ -70,6 +72,7 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
             }}
             className="p-1 hover:bg-surface-container-highest text-error hover:text-error/80 transition-colors rounded"
             title={t.unmarkSignTooltip}
+            aria-label={t.unmarkSignTooltip}
           >
             <XCircle size={15} />
           </button>
