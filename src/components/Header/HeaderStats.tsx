@@ -11,14 +11,19 @@ interface HeaderStatsProps {
 
 export const HeaderStats: FC<HeaderStatsProps> = ({ items, activeSort, onSortChange, t }) => {
   const total = items.length;
-  const confirmed = useMemo(
-    () => items.filter((item) => item.status === "confirmed_sign").length,
-    [items]
-  );
-  const suspected = useMemo(
-    () => items.filter((item) => item.status === "suspected").length,
-    [items]
-  );
+  const { confirmed, suspected } = useMemo(() => {
+    let conf = 0;
+    let susp = 0;
+    for (let i = 0; i < items.length; i++) {
+      const status = items[i].status;
+      if (status === "confirmed_sign") {
+        conf++;
+      } else if (status === "suspected") {
+        susp++;
+      }
+    }
+    return { confirmed: conf, suspected: susp };
+  }, [items]);
 
   if (total === 0) return null;
 
