@@ -4,6 +4,8 @@ import { useMemo } from "react";
 export interface UseSubtitleDerivedStateReturn {
   activeItem: SubtitleItem | null;
   availableStyles: string[];
+  availableActors: string[];
+  availableEffects: string[];
   isAssFile: boolean;
 }
 
@@ -18,8 +20,20 @@ export function useSubtitleDerivedState(
 
   const availableStyles = useMemo(() => {
     if (!activeFile) return [];
-    const styles = activeFile.items.map((i) => i.style).filter(Boolean);
+    const styles = activeFile.items.map((i) => i.style).filter(Boolean) as string[];
     return Array.from(new Set(styles));
+  }, [activeFile]);
+
+  const availableActors = useMemo(() => {
+    if (!activeFile) return [];
+    const actors = activeFile.items.map((i) => i.actor).filter(Boolean) as string[];
+    return Array.from(new Set(actors));
+  }, [activeFile]);
+
+  const availableEffects = useMemo(() => {
+    if (!activeFile) return [];
+    const effects = activeFile.items.map((i) => i.effect).filter(Boolean) as string[];
+    return Array.from(new Set(effects));
   }, [activeFile]);
 
   const isAssFile = useMemo(
@@ -30,6 +44,8 @@ export function useSubtitleDerivedState(
   return {
     activeItem,
     availableStyles,
+    availableActors,
+    availableEffects,
     isAssFile,
   };
 }

@@ -83,10 +83,8 @@ export const useSubtitlesState = (): SubtitleContextType => {
 
   selectionResetRef.current = resetSelection;
 
-  const { activeItem, availableStyles, isAssFile } = useSubtitleDerivedState(
-    activeFile,
-    selectedItemId
-  );
+  const { activeItem, availableStyles, availableActors, availableEffects, isAssFile } =
+    useSubtitleDerivedState(activeFile, selectedItemId);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -201,6 +199,8 @@ export const useSubtitlesState = (): SubtitleContextType => {
     validationConfig,
     statusSort,
     availableStyles,
+    availableActors,
+    availableEffects,
     isAssFile,
     fileErrorMsg,
     isMouseSelecting,

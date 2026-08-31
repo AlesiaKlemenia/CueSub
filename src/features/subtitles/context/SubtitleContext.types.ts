@@ -13,6 +13,8 @@ export interface SubtitleContextType {
   validationConfig: ValidationRulesConfig;
   statusSort: "confirmed_sign" | "suspected" | null;
   availableStyles: string[];
+  availableActors: string[];
+  availableEffects: string[];
   isAssFile: boolean;
   fileErrorMsg: string;
   isMouseSelecting: boolean;

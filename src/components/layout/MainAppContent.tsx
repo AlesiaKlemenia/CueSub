@@ -31,6 +31,8 @@ export const MainAppContent: FC = () => {
     validationConfig,
     statusSort,
     availableStyles,
+    availableActors,
+    availableEffects,
     isAssFile,
     setEncoding,
     setValidationConfig,
@@ -186,6 +188,8 @@ export const MainAppContent: FC = () => {
                 onSave={handleSaveEditor}
                 onClearTags={handleClearAllTags}
                 availableStyles={availableStyles}
+                availableActors={availableActors}
+                availableEffects={availableEffects}
                 isAssFile={isAssFile}
                 hasActiveFile={!!activeFileId}
                 t={t}

@@ -43,6 +43,8 @@ describe("SubtitleEditor", () => {
         onSave={handleSave}
         onClearTags={handleClearTags}
         availableStyles={["Default", "Sign"]}
+        availableActors={["Actor 1", "Actor 2"]}
+        availableEffects={["Fade", "Banner"]}
         isAssFile={true}
         hasActiveFile={true}
         t={translations.ru}
@@ -79,6 +81,8 @@ describe("SubtitleEditor", () => {
         onSave={handleSave}
         onClearTags={handleClearTags}
         availableStyles={["Default", "Sign"]}
+        availableActors={["Actor 1", "Actor 2"]}
+        availableEffects={["Fade", "Banner"]}
         isAssFile={true}
         hasActiveFile={true}
         t={translations.ru}
@@ -106,6 +110,8 @@ describe("SubtitleEditor", () => {
         onSave={handleSave}
         onClearTags={handleClearTags}
         availableStyles={["Default", "Sign"]}
+        availableActors={["Actor 1", "Actor 2"]}
+        availableEffects={["Fade", "Banner"]}
         isAssFile={true}
         hasActiveFile={true}
         t={translations.ru}
@@ -118,5 +124,69 @@ describe("SubtitleEditor", () => {
 
     expect(handleSave).not.toHaveBeenCalled();
     expect(screen.getByDisplayValue("Item 2 Content")).toBeInTheDocument();
+  });
+
+  it("renders Actor and Effect selects for ASS file and triggers change on select", () => {
+    const handleSave = jest.fn();
+    const handleClearTags = jest.fn();
+
+    render(
+      <SubtitleEditor
+        item={mockItem}
+        onSave={handleSave}
+        onClearTags={handleClearTags}
+        availableStyles={["Default", "Sign"]}
+        availableActors={["Actor 1", "Actor 2"]}
+        availableEffects={["Fade", "Banner"]}
+        isAssFile={true}
+        hasActiveFile={true}
+        t={translations.ru}
+      />
+    );
+
+    const selects = screen.getAllByRole("combobox");
+    // [0] Style, [1] Actor, [2] Effect
+    expect(selects).toHaveLength(3);
+
+    const actorSelect = selects[1];
+    fireEvent.change(actorSelect, { target: { value: "Actor 2" } });
+
+    const effectSelect = selects[2];
+    fireEvent.change(effectSelect, { target: { value: "Banner" } });
+
+    act(() => {
+      jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
+    });
+
+    expect(handleSave).toHaveBeenCalledWith({
+      ...mockItem,
+      actor: "Actor 2",
+      effect: "Banner",
+    });
+  });
+
+  it("renders disabled inputs for Style, Actor, Effect when isAssFile is false", () => {
+    const handleSave = jest.fn();
+    const handleClearTags = jest.fn();
+
+    render(
+      <SubtitleEditor
+        item={mockItem}
+        onSave={handleSave}
+        onClearTags={handleClearTags}
+        availableStyles={[]}
+        availableActors={[]}
+        availableEffects={[]}
+        isAssFile={false}
+        hasActiveFile={true}
+        t={translations.ru}
+      />
+    );
+
+    const disabledInputs = screen.getAllByPlaceholderText("N/A");
+    expect(disabledInputs).toHaveLength(3);
+    for (const input of disabledInputs) {
+      expect(input).toBeDisabled();
+    }
   });
 });

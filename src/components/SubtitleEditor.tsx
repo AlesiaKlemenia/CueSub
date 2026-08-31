@@ -9,6 +9,8 @@ interface SubtitleEditorProps {
   onSave: (updatedItem: SubtitleItem) => void;
   onClearTags: () => void;
   availableStyles: string[];
+  availableActors: string[];
+  availableEffects: string[];
   isAssFile: boolean;
   hasActiveFile: boolean;
   t: (typeof translations)["ru"];
@@ -24,6 +26,8 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   onSave,
   onClearTags,
   availableStyles,
+  availableActors,
+  availableEffects,
   isAssFile,
   hasActiveFile,
   t,
@@ -213,35 +217,63 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
             <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
               {t.actor}
             </label>
-            <input
-              type="text"
-              value={localActor}
-              disabled={!item || !isAssFile}
-              onChange={(e) => handleChange("actor", e.target.value)}
-              placeholder={isAssFile ? t.actor : "N/A"}
-              className={`w-full border font-body-sm text-body-sm px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none ${
-                item && isAssFile
-                  ? "bg-surface-container-lowest border-outline-variant text-on-surface"
-                  : "bg-surface-container border-outline-variant text-on-surface-variant/40 cursor-not-allowed"
-              }`}
-            />
+            {isAssFile ? (
+              <select
+                value={localActor}
+                disabled={!item}
+                onChange={(e) => handleChange("actor", e.target.value)}
+                className="w-full bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none cursor-pointer disabled:bg-surface-container disabled:cursor-not-allowed"
+              >
+                <option value="">{t.none}</option>
+                {availableActors.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+                {localActor && !availableActors.includes(localActor) && (
+                  <option value={localActor}>{localActor}</option>
+                )}
+              </select>
+            ) : (
+              <input
+                type="text"
+                value={localActor}
+                disabled
+                placeholder="N/A"
+                className="w-full bg-surface-container border border-outline-variant font-body-sm text-body-sm text-on-surface-variant/40 px-3 py-1.5 rounded select-none cursor-not-allowed"
+              />
+            )}
           </div>
           <div className="w-32 md:w-40 flex-shrink-0">
             <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
               {t.effect}
             </label>
-            <input
-              type="text"
-              value={localEffect}
-              disabled={!item || !isAssFile}
-              onChange={(e) => handleChange("effect", e.target.value)}
-              placeholder={isAssFile ? t.effect : "N/A"}
-              className={`w-full border font-body-sm text-body-sm px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none ${
-                item && isAssFile
-                  ? "bg-surface-container-lowest border-outline-variant text-on-surface"
-                  : "bg-surface-container border-outline-variant text-on-surface-variant/40 cursor-not-allowed"
-              }`}
-            />
+            {isAssFile ? (
+              <select
+                value={localEffect}
+                disabled={!item}
+                onChange={(e) => handleChange("effect", e.target.value)}
+                className="w-full bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none cursor-pointer disabled:bg-surface-container disabled:cursor-not-allowed"
+              >
+                <option value="">{t.none}</option>
+                {availableEffects.map((ef) => (
+                  <option key={ef} value={ef}>
+                    {ef}
+                  </option>
+                ))}
+                {localEffect && !availableEffects.includes(localEffect) && (
+                  <option value={localEffect}>{localEffect}</option>
+                )}
+              </select>
+            ) : (
+              <input
+                type="text"
+                value={localEffect}
+                disabled
+                placeholder="N/A"
+                className="w-full bg-surface-container border border-outline-variant font-body-sm text-body-sm text-on-surface-variant/40 px-3 py-1.5 rounded select-none cursor-not-allowed"
+              />
+            )}
           </div>
         </div>
 
