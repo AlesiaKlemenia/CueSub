@@ -1,7 +1,7 @@
 import { SubtitleFile, SubtitleItem, SupportedEncoding } from "@types";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
-import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
+import { Dispatch, SetStateAction, useCallback, useMemo, useRef, useState } from "react";
 
 export interface UseFileStoreReturn {
   files: SubtitleFile[];
@@ -39,7 +39,10 @@ export function useFileStore(
   const activeFileIdRef = useRef<string | null>(null);
   activeFileIdRef.current = activeFileId;
 
-  const activeFile = files.find((f) => f.id === activeFileId) || null;
+  const activeFile = useMemo(
+    () => files.find((f) => f.id === activeFileId) || null,
+    [files, activeFileId]
+  );
 
   const handleDeleteFile = useCallback(
     (id: string): void => {
