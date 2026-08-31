@@ -3,6 +3,8 @@ import { translations } from "@utils/i18n";
 import { Loader2, UploadCloud } from "lucide-react";
 import { FC, useRef } from "react";
 
+import { KbdShortcutBar } from "@/components/ui/KbdShortcutBar";
+
 interface LandingViewProps {
   t: typeof translations.ru;
 }
@@ -85,32 +87,14 @@ export const LandingView: FC<LandingViewProps> = ({ t }) => {
         </div>
 
         <div className="w-full mt-8 text-on-surface-variant border-t border-outline-variant/30 pt-4 font-mono-sm text-[11px]">
-          <div className="flex gap-6">
-            <span className="flex items-center gap-2">
-              <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
-                ⇅ Keys
-              </kbd>
-              <span className="text-on-surface-variant">Navigate</span>
-            </span>
-            <span className="flex items-center gap-2">
-              <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
-                Space
-              </kbd>
-              <span className="text-on-surface-variant">Toggle Status</span>
-            </span>
-            <span className="flex items-center gap-2">
-              <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
-                Ctrl+Alt+T
-              </kbd>
-              <span className="text-on-surface-variant">Clear Tags</span>
-            </span>
-            <span className="flex items-center gap-2">
-              <kbd className="bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded shadow-sm font-mono-sm text-[11px]">
-                Ctrl+E
-              </kbd>
-              <span className="text-on-surface-variant">Export</span>
-            </span>
-          </div>
+          <KbdShortcutBar
+            shortcuts={[
+              { shortcut: "⇅ Keys", label: t.navigate },
+              { shortcut: "Space", label: t.toggleStatus },
+              { shortcut: "Ctrl+Alt+T", label: t.clearTags },
+              { shortcut: "Ctrl+E", label: t.fastExport },
+            ]}
+          />
         </div>
       </div>
     </main>
