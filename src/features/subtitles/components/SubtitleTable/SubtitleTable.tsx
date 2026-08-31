@@ -13,7 +13,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
-import { Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import {
   Dispatch,
   FC,
@@ -350,10 +350,15 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
                             onClick={header.column.getToggleSortingHandler()}
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
-                            {{
-                              asc: " 🔼",
-                              desc: " 🔽",
-                            }[header.column.getIsSorted() as string] ?? null}
+                            {header.column.getIsSorted() === "asc" && (
+                              <ChevronUp size={12} className="text-primary inline-block shrink-0" />
+                            )}
+                            {header.column.getIsSorted() === "desc" && (
+                              <ChevronDown
+                                size={12}
+                                className="text-primary inline-block shrink-0"
+                              />
+                            )}
                           </div>
                           {header.column.getCanResize() && (
                             <div
