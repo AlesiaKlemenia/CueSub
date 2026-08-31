@@ -31,6 +31,7 @@ export interface SubtitleContextType {
   handleUploadFiles: (fileList: FileList) => void;
   handleDeleteFile: (id: string) => void;
   handleSwitchFile: (id: string) => void;
+  handleClearAllFiles: () => void;
   handleRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
   handleRowMouseEnter: (item: SubtitleItem) => void;
   handleToggleStatus: (id: string, isShift?: boolean) => void;

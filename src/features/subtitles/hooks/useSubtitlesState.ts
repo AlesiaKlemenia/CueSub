@@ -61,6 +61,7 @@ export const useSubtitlesState = (): SubtitleContextType => {
     handleUploadFiles,
     handleDeleteFile,
     handleSwitchFile,
+    handleClearAllFiles,
     handleToggleStatus,
     handleConfirmRow,
     handleIgnoreRow,
@@ -124,6 +125,11 @@ export const useSubtitlesState = (): SubtitleContextType => {
     },
     [handleSwitchFile]
   );
+
+  const onClearAllFiles = useCallback(() => {
+    handleClearAllFiles();
+    manualOverridesRef.current.clear();
+  }, [handleClearAllFiles]);
 
   /** Records a manual override and delegates to the underlying handler */
   const onToggleStatus = useCallback(
@@ -210,6 +216,7 @@ export const useSubtitlesState = (): SubtitleContextType => {
     handleUploadFiles,
     handleDeleteFile: onDeleteFile,
     handleSwitchFile: onSwitchFile,
+    handleClearAllFiles: onClearAllFiles,
     handleRowMouseDown,
     handleRowMouseEnter,
     handleToggleStatus: onToggleStatus,

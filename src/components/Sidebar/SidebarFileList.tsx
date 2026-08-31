@@ -1,7 +1,8 @@
+import { ConfirmModal } from "@components/ConfirmModal";
 import { SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
-import { ChangeEvent, FC, useMemo, useRef } from "react";
+import { ChangeEvent, FC, useMemo, useRef, useState } from "react";
 
 interface SidebarFileListProps {
   files: SubtitleFile[];
@@ -10,6 +11,7 @@ interface SidebarFileListProps {
   onSwitchFile: (id: string) => void;
   onUploadFiles: (fileList: FileList) => void;
   onDeleteFile: (id: string) => void;
+  onClearAllFiles: () => void;
   onEncodingChange: (enc: "utf-8" | "windows-1251") => void;
   t: (typeof translations)["ru"];
 }
@@ -21,10 +23,13 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
   onSwitchFile,
   onUploadFiles,
   onDeleteFile,
+  onClearAllFiles,
   onEncodingChange,
   t,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [deleteFileTargetId, setDeleteFileTargetId] = useState<string | null>(null);
+  const [isClearAllConfirmOpen, setIsClearAllConfirmOpen] = useState(false);
 
   const sortedFiles = useMemo(
     () =>
@@ -104,9 +109,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (window.confirm(t.confirmDeleteFile)) {
-                        onDeleteFile(file.id);
-                      }
+                      setDeleteFileTargetId(file.id);
                     }}
                     className="opacity-0 group-hover:opacity-100 p-1 text-on-surface-variant hover:text-error transition-all rounded hover:bg-surface-container-lowest"
                     title={t.removeFile}
@@ -119,6 +122,44 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
           </div>
         )}
       </nav>
+
+      {files.length > 0 && (
+        <div className="px-3 py-2 border-t border-outline-variant">
+          <button
+            onClick={() => setIsClearAllConfirmOpen(true)}
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-on-primary font-bold rounded hover:opacity-90 transition-all text-body-sm font-label-caps text-label-caps"
+          >
+            <Trash2 size={14} />
+            <span>{t.clearAllFiles}</span>
+          </button>
+        </div>
+      )}
+
+      <ConfirmModal
+        isOpen={Boolean(deleteFileTargetId)}
+        onClose={() => setDeleteFileTargetId(null)}
+        onConfirm={() => {
+          if (deleteFileTargetId) {
+            onDeleteFile(deleteFileTargetId);
+          }
+        }}
+        title={t.confirmDeleteTitle ?? t.removeFile}
+        message={t.confirmDeleteFile}
+        confirmText={t.delete ?? "Удалить"}
+        cancelText={t.cancel ?? "Отмена"}
+        isDestructive={true}
+      />
+
+      <ConfirmModal
+        isOpen={isClearAllConfirmOpen}
+        onClose={() => setIsClearAllConfirmOpen(false)}
+        onConfirm={() => onClearAllFiles()}
+        title={t.clearAllFiles}
+        message={t.confirmClearAll}
+        confirmText={t.clearAllFiles}
+        cancelText={t.cancel ?? "Отмена"}
+        isDestructive={true}
+      />
     </>
   );
 };

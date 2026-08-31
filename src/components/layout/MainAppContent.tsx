@@ -38,6 +38,7 @@ export const MainAppContent: FC = () => {
     handleUploadFiles,
     handleDeleteFile,
     handleSwitchFile,
+    handleClearAllFiles,
     handleRowMouseDown,
     handleRowMouseEnter,
     handleToggleStatus,
@@ -119,6 +120,7 @@ export const MainAppContent: FC = () => {
               onSwitchFile={handleSwitchFile}
               onUploadFiles={handleUploadFiles}
               onDeleteFile={handleDeleteFile}
+              onClearAllFiles={handleClearAllFiles}
               onOpenSettings={() => setSettingsOpen(true)}
               encoding={encoding}
               onEncodingChange={setEncoding}

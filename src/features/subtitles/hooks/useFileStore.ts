@@ -20,6 +20,7 @@ export interface UseFileStoreReturn {
   isReencoding: boolean;
   handleDeleteFile: (id: string) => void;
   handleSwitchFile: (id: string) => void;
+  handleClearAllFiles: () => void;
 }
 
 export function useFileStore(
@@ -68,6 +69,12 @@ export function useFileStore(
     },
     [onResetSelection]
   );
+
+  const handleClearAllFiles = useCallback((): void => {
+    setFiles([]);
+    setActiveFileId(null);
+    onResetSelection();
+  }, [onResetSelection]);
 
   const setEncoding = useCallback(
     (newEncoding: SupportedEncoding) => {
@@ -154,5 +161,6 @@ export function useFileStore(
     isReencoding,
     handleDeleteFile,
     handleSwitchFile,
+    handleClearAllFiles,
   };
 }

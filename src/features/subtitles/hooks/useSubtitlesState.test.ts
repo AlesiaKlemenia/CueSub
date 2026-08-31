@@ -125,4 +125,27 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
 
     expect(result.current.activeFileId).toBe("file-2");
   });
+
+  it("should clear all files and reset activeFileId on handleClearAllFiles", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+
+    const file1 = createMockFile("file-1", "file1.srt");
+    const file2 = createMockFile("file-2", "file2.srt");
+
+    act(() => {
+      result.current.setFiles([file1, file2]);
+      result.current.handleSwitchFile("file-1");
+    });
+
+    act(() => {
+      result.current.handleToggleStatus("item-file-1-1");
+    });
+
+    act(() => {
+      result.current.handleClearAllFiles();
+    });
+
+    expect(result.current.files).toHaveLength(0);
+    expect(result.current.activeFileId).toBeNull();
+  });
 });

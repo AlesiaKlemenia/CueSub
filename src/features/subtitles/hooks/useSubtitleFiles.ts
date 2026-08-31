@@ -22,6 +22,7 @@ export interface UseSubtitleFilesReturn {
   handleUploadFiles: (fileList: FileList) => void;
   handleDeleteFile: (id: string) => void;
   handleSwitchFile: (id: string) => void;
+  handleClearAllFiles: () => void;
   handleToggleStatus: (id: string, selectedItemIds: string[], isShift?: boolean) => void;
   handleConfirmRow: (id: string, selectedItemIds: string[]) => void;
   handleIgnoreRow: (id: string, selectedItemIds: string[]) => void;
@@ -53,6 +54,7 @@ export function useSubtitleFiles(
     isReencoding,
     handleDeleteFile,
     handleSwitchFile,
+    handleClearAllFiles,
   } = useFileStore(onResetSelection, validationConfig);
 
   const { handleUploadFiles } = useSubtitleUploader({
@@ -90,6 +92,7 @@ export function useSubtitleFiles(
     handleUploadFiles,
     handleDeleteFile,
     handleSwitchFile,
+    handleClearAllFiles,
     handleToggleStatus,
     handleConfirmRow,
     handleIgnoreRow,

@@ -12,6 +12,7 @@ export interface SidebarProps {
   onSwitchFile: (id: string) => void;
   onUploadFiles: (fileList: FileList) => void;
   onDeleteFile: (id: string) => void;
+  onClearAllFiles: () => void;
   onOpenSettings: () => void;
   encoding: SupportedEncoding;
   onEncodingChange: (enc: SupportedEncoding) => void;
@@ -25,6 +26,7 @@ export const Sidebar: FC<SidebarProps> = ({
   onSwitchFile,
   onUploadFiles,
   onDeleteFile,
+  onClearAllFiles,
   onOpenSettings,
   encoding,
   onEncodingChange,
@@ -83,6 +85,7 @@ export const Sidebar: FC<SidebarProps> = ({
         onSwitchFile={onSwitchFile}
         onUploadFiles={onUploadFiles}
         onDeleteFile={onDeleteFile}
+        onClearAllFiles={onClearAllFiles}
         onEncodingChange={onEncodingChange}
         t={t}
       />

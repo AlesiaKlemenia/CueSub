@@ -30,7 +30,12 @@ export const en: TranslationSchema = {
   settings: "Settings",
   support: "Support",
   removeFile: "Remove file",
+  confirmDeleteTitle: "Delete File",
   confirmDeleteFile: "Are you sure you want to delete this file?",
+  clearAllFiles: "Clear all files",
+  confirmClearAll: "Are you sure you want to delete all files in the session?",
+  cancel: "Cancel",
+  delete: "Delete",
 
   // Landing Page
   dragDropTitle: "Drag & Drop Subtitles",
