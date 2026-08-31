@@ -1,7 +1,7 @@
 import { SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
-import { ChangeEvent, FC, useRef } from "react";
+import { ChangeEvent, FC, useMemo, useRef } from "react";
 
 interface SidebarFileListProps {
   files: SubtitleFile[];
@@ -25,6 +25,12 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
   t,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const sortedFiles = useMemo(
+    () =>
+      [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" })),
+    [files]
+  );
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>): void => {
     if (e.target.files && e.target.files.length > 0) {
@@ -68,13 +74,13 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
       </div>
 
       <nav className="flex-1 overflow-y-auto py-2">
-        {files.length === 0 ? (
+        {sortedFiles.length === 0 ? (
           <div className="px-4 py-8 text-center text-on-surface-variant opacity-50 font-body-sm">
             {t.noFilesImported}
           </div>
         ) : (
           <div className="px-2 space-y-1">
-            {files.map((file) => {
+            {sortedFiles.map((file) => {
               const isActive = file.id === activeFileId;
               return (
                 <div

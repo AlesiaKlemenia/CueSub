@@ -84,4 +84,29 @@ describe("SidebarFileList", () => {
 
     confirmSpy.mockRestore();
   });
+
+  it("renders files sorted alphabetically by name", () => {
+    const unsortedFiles: SubtitleFile[] = [
+      { id: "file-z", name: "zeta.srt", encoding: "utf-8", items: [] },
+      { id: "file-a", name: "alpha.srt", encoding: "utf-8", items: [] },
+      { id: "file-m", name: "beta.srt", encoding: "utf-8", items: [] },
+    ];
+
+    render(
+      <SidebarFileList
+        files={unsortedFiles}
+        activeFileId="file-z"
+        encoding="utf-8"
+        onSwitchFile={mockOnSwitchFile}
+        onUploadFiles={mockOnUploadFiles}
+        onDeleteFile={mockOnDeleteFile}
+        onEncodingChange={mockOnEncodingChange}
+        t={translations.ru}
+      />
+    );
+
+    const renderedFileNames = screen.getAllByText(/\.srt$/i).map((el) => el.textContent);
+
+    expect(renderedFileNames).toEqual(["alpha.srt", "beta.srt", "zeta.srt"]);
+  });
 });
