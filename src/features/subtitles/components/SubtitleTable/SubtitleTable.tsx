@@ -117,9 +117,9 @@ const MemoizedTableRow = memo(
             if (isSelected) {
               cellClass += "shadow-[inset_4px_0_0_0_var(--color-primary)] ";
             } else if (itemStatus === "confirmed_sign") {
-              cellClass += "shadow-[inset_4px_0_0_0_#ef4444] ";
+              cellClass += "shadow-[inset_4px_0_0_0_var(--color-sign-indicator)] ";
             } else if (itemStatus === "suspected") {
-              cellClass += "shadow-[inset_4px_0_0_0_#f97316] ";
+              cellClass += "shadow-[inset_4px_0_0_0_var(--color-suspected-indicator)] ";
             }
           }
 

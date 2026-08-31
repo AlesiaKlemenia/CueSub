@@ -35,6 +35,13 @@
   --color-outline: #757780;
   --color-outline-variant: #c5c6d0;
   --color-on-tertiary-fixed-variant: #653e00;
+
+  /* Selection & Status Colors */
+  --color-selected-row: #d5d5dd;
+  --color-row-confirmed: #fee2e2;
+  --color-row-suspected: #ffedd5;
+  --color-sign-indicator: #ef4444;
+  --color-suspected-indicator: #f97316;
 }
 
 .dark {
@@ -70,6 +77,13 @@
   --color-outline: #909097;
   --color-outline-variant: #45464d;
   --color-on-tertiary-fixed-variant: #653e00;
+
+  /* Selection & Status Colors */
+  --color-selected-row: #383942;
+  --color-row-confirmed: #7f1d1d;
+  --color-row-suspected: #7c2d12;
+  --color-sign-indicator: #ef4444;
+  --color-suspected-indicator: #f97316;
 }
 
 @layer base {
@@ -137,33 +151,33 @@
   font-size: 11px;
 }
 
-/* Selected Row Styles */
+/* Selected Row Styles using design tokens */
 .selected-row td {
-  background-color: #d5d5dd;
+  background-color: var(--color-selected-row);
   color: var(--color-on-surface);
 }
 
 .dark .selected-row td {
-  background-color: #383942;
+  background-color: var(--color-selected-row);
   color: #ffffff;
 }
 
 .selected-row-confirmed td {
-  background-color: #fee2e2;
+  background-color: var(--color-row-confirmed);
   color: #991b1b;
 }
 
 .dark .selected-row-confirmed td {
-  background-color: #7f1d1d;
+  background-color: var(--color-row-confirmed);
   color: #fca5a5;
 }
 
 .selected-row-suspected td {
-  background-color: #ffedd5;
+  background-color: var(--color-row-suspected);
   color: #9a3412;
 }
 
 .dark .selected-row-suspected td {
-  background-color: #7c2d12;
+  background-color: var(--color-row-suspected);
   color: #fdba74;
 }

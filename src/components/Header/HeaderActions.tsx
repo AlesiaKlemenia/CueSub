@@ -77,11 +77,14 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
     if (e.key === "Escape") {
       e.preventDefault();
       setIsExportOpen(false);
-      const button = dropdownRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]');
+      const button = dropdownRef.current?.querySelector<HTMLButtonElement>(
+        'button[aria-haspopup="menu"]'
+      );
       button?.focus();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      const nextIndex = currentIndex === -1 || currentIndex === itemsArray.length - 1 ? 0 : currentIndex + 1;
+      const nextIndex =
+        currentIndex === -1 || currentIndex === itemsArray.length - 1 ? 0 : currentIndex + 1;
       itemsArray[nextIndex].focus();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
