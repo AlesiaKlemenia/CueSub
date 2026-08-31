@@ -288,6 +288,8 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
     overscan: OVERSCAN_COUNT,
   });
 
+  const selectedIdsSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+
   const virtualRows = rowVirtualizer.getVirtualItems();
   const totalSize = rowVirtualizer.getTotalSize();
 
@@ -386,7 +388,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
                     measureRef={rowVirtualizer.measureElement}
                     itemId={row.original.id}
                     itemStatus={row.original.status}
-                    isSelected={selectedIds.includes(row.original.id)}
+                    isSelected={selectedIdsSet.has(row.original.id)}
                     cells={row.getVisibleCells()}
                     style={{
                       position: "absolute",
