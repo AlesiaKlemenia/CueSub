@@ -3,7 +3,7 @@ import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } 
 import { generateId } from "@utils/idGenerator";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
-import { Dispatch, SetStateAction, useCallback } from "react";
+import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
 
 export interface UseSubtitleUploaderParams {
   encoding: SupportedEncoding;
@@ -87,8 +87,24 @@ export function useSubtitleUploader({
   setIsUploading,
   onResetSelection,
 }: UseSubtitleUploaderParams): UseSubtitleUploaderReturn {
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) {
+        abortRef.current.abort();
+      }
+    };
+  }, []);
+
   const handleUploadFiles = useCallback(
     (fileList: FileList) => {
+      if (abortRef.current) {
+        abortRef.current.abort();
+      }
+      const controller = new AbortController();
+      abortRef.current = controller;
+
       setFileErrorMsg("");
       const filesArray = Array.from(fileList);
 
@@ -120,6 +136,8 @@ export function useSubtitleUploader({
 
       Promise.all(validFiles.map((file) => readFileAsText(file, encoding)))
         .then((results) => {
+          if (controller.signal.aborted) return;
+
           const newFiles: SubtitleFile[] = [];
 
           for (const { fileName, extension, content, detectedEncoding, rawBuffer } of results) {
@@ -162,10 +180,12 @@ export function useSubtitleUploader({
           }
         })
         .catch((err) => {
+          if (controller.signal.aborted) return;
           console.error("Error reading file contents:", err);
           setFileErrorMsg("Error reading uploaded files.");
         })
         .finally(() => {
+          if (controller.signal.aborted) return;
           setIsUploading(false);
         });
     },
