@@ -1,5 +1,6 @@
 import { RulesSettingsModal } from "@components/RulesSettingsModal";
 import { WarningModal } from "@components/WarningModal";
+import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
 import { ValidationRulesConfig } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { Dispatch, FC, SetStateAction } from "react";
@@ -7,12 +8,12 @@ import { Dispatch, FC, SetStateAction } from "react";
 export interface AppModalsProps {
   warningOpen: boolean;
   settingsOpen: boolean;
-  validationConfig: ValidationRulesConfig;
+  validationConfig?: ValidationRulesConfig;
   t: TranslationSchema;
   onCloseWarning: () => void;
   onConfirmWarning?: () => void;
   onCloseSettings: () => void;
-  onChangeConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
+  onChangeConfig?: Dispatch<SetStateAction<ValidationRulesConfig>>;
 }
 
 export const AppModals: FC<AppModalsProps> = ({
@@ -25,6 +26,11 @@ export const AppModals: FC<AppModalsProps> = ({
   onCloseSettings,
   onChangeConfig,
 }) => {
+  const { validationConfig: contextConfig, setValidationConfig: contextSetConfig } = useSubtitles();
+
+  const currentConfig = validationConfig ?? contextConfig;
+  const currentChangeConfig = onChangeConfig ?? contextSetConfig;
+
   return (
     <>
       <WarningModal
@@ -38,8 +44,8 @@ export const AppModals: FC<AppModalsProps> = ({
       <RulesSettingsModal
         isOpen={settingsOpen}
         onClose={onCloseSettings}
-        config={validationConfig}
-        onChangeConfig={onChangeConfig}
+        config={currentConfig}
+        onChangeConfig={currentChangeConfig}
         t={t}
       />
     </>
