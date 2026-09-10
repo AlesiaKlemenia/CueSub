@@ -119,9 +119,7 @@ export function useSubtitleExport(
   const handleExportCombined = useCallback(() => {
     if (!activeFile) return;
     executeExport(activeFile, false);
-    setTimeout(() => {
-      handleExportAss();
-    }, 150);
+    handleExportAss();
   }, [activeFile, executeExport, handleExportAss]);
 
   const handleConfirmExport = useCallback(() => {

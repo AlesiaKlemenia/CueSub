@@ -206,7 +206,6 @@ describe("useSubtitleExport", () => {
   });
 
   it("exports combined VTT and ASS files sequentially on handleExportCombined", () => {
-    jest.useFakeTimers();
     const setFiles = jest.fn();
     const downloadBlobSpy = jest
       .spyOn(downloadBlobModule, "downloadBlob")
@@ -220,19 +219,11 @@ describe("useSubtitleExport", () => {
       result.current.handleExportCombined();
     });
 
-    // VTT export is triggered synchronously
-    expect(downloadBlobSpy).toHaveBeenCalledTimes(1);
-    expect(downloadBlobSpy).toHaveBeenNthCalledWith(1, expect.any(Blob), "test_subs.vtt");
-
-    // ASS export is triggered after timer
-    act(() => {
-      jest.advanceTimersByTime(150);
-    });
-
+    // Both VTT and ASS exports are triggered synchronously and sequentially
     expect(downloadBlobSpy).toHaveBeenCalledTimes(2);
+    expect(downloadBlobSpy).toHaveBeenNthCalledWith(1, expect.any(Blob), "test_subs.vtt");
     expect(downloadBlobSpy).toHaveBeenNthCalledWith(2, expect.any(Blob), "test_signs.ass");
 
     downloadBlobSpy.mockRestore();
-    jest.useRealTimers();
   });
 });
