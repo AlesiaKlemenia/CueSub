@@ -24,6 +24,11 @@ export function useSubtitleHotkeys({
 }: UseSubtitleHotkeysParams): void {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
+      // Ignore global hotkeys when any modal dialog is currently open
+      if (document.querySelector('[role="dialog"]')) {
+        return;
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.code === "KeyE") {
         e.preventDefault();
         handleExport();
