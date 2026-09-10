@@ -54,6 +54,7 @@ export const RulesSettingsModal: FC<RulesSettingsModalProps> = ({
       title={t.rulesSettingsTitle}
       icon={<Settings size={18} />}
       maxWidthClassName="max-w-md"
+      t={t}
       footer={
         <div className="flex justify-between items-center">
           <button

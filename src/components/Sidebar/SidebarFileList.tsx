@@ -148,6 +148,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
         message={t.confirmDeleteFile}
         confirmText={t.delete}
         cancelText={t.cancel}
+        closeLabel={t.close}
         isDestructive={true}
       />
 
@@ -159,6 +160,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
         message={t.confirmClearAll}
         confirmText={t.clearAllFiles}
         cancelText={t.cancel}
+        closeLabel={t.close}
         isDestructive={true}
       />
     </>

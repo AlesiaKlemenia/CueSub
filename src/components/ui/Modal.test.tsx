@@ -81,4 +81,27 @@ describe("Modal", () => {
     fireEvent.keyDown(window, { key: "Tab", shiftKey: false });
     expect(document.activeElement).toBe(closeBtn);
   });
+
+  it("uses closeLabel or t.close as aria-label for the close button", () => {
+    const { rerender } = render(
+      <Modal isOpen={true} onClose={jest.fn()} title="Test" closeLabel="Закрыть окно">
+        <div>Content</div>
+      </Modal>
+    );
+
+    expect(screen.getByRole("button", { name: "Закрыть окно" })).toBeInTheDocument();
+
+    rerender(
+      <Modal
+        isOpen={true}
+        onClose={jest.fn()}
+        title="Test"
+        t={{ close: "Закрыть" } as unknown as import("@utils/i18n").TranslationSchema}
+      >
+        <div>Content</div>
+      </Modal>
+    );
+
+    expect(screen.getByRole("button", { name: "Закрыть" })).toBeInTheDocument();
+  });
 });

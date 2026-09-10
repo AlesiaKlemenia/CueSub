@@ -17,6 +17,7 @@ export const WarningModal: FC<WarningModalProps> = ({ isOpen, onClose, onConfirm
       onClose={onClose}
       maxWidthClassName="max-w-md"
       title={t?.warningTitle ?? "Warning"}
+      t={t}
       footer={
         <div className="flex justify-end gap-3">
           <button

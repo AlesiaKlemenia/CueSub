@@ -9,6 +9,7 @@ export interface ConfirmModalProps {
   message: ReactNode;
   confirmText?: string;
   cancelText?: string;
+  closeLabel?: string;
   isDestructive?: boolean;
 }
 
@@ -20,6 +21,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
   message,
   confirmText = "OK",
   cancelText = "Cancel",
+  closeLabel,
   isDestructive = false,
 }) => {
   return (
@@ -27,6 +29,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={title}
+      closeLabel={closeLabel}
       maxWidthClassName="max-w-md"
       footer={
         <div className="flex justify-end gap-3">

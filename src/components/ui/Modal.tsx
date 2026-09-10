@@ -1,3 +1,4 @@
+import { TranslationSchema } from "@utils/i18n";
 import { X } from "lucide-react";
 import { FC, ReactNode, useEffect, useId, useRef } from "react";
 
@@ -9,6 +10,8 @@ export interface ModalProps {
   maxWidthClassName?: string;
   children: ReactNode;
   footer?: ReactNode;
+  closeLabel?: string;
+  t?: TranslationSchema;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -22,6 +25,8 @@ export const Modal: FC<ModalProps> = ({
   maxWidthClassName = "max-w-md",
   children,
   footer,
+  closeLabel,
+  t,
 }) => {
   const generatedTitleId = useId();
   const titleId = title ? generatedTitleId : undefined;
@@ -137,7 +142,7 @@ export const Modal: FC<ModalProps> = ({
             <button
               ref={closeButtonRef}
               onClick={onClose}
-              aria-label="Close"
+              aria-label={closeLabel ?? t?.close ?? "Close"}
               className="text-on-surface-variant hover:text-on-surface transition-colors p-1 hover:bg-surface-container-high rounded"
             >
               <X size={18} />
