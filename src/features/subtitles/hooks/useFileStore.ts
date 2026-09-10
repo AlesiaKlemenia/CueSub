@@ -1,4 +1,4 @@
-import { SubtitleFile, SubtitleItem, SupportedEncoding } from "@types";
+import { StatusSort, SubtitleFile, SubtitleItem, SupportedEncoding } from "@types";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback, useMemo, useRef, useState } from "react";
@@ -11,8 +11,8 @@ export interface UseFileStoreReturn {
   activeFile: SubtitleFile | null;
   encoding: SupportedEncoding;
   setEncoding: (enc: SupportedEncoding) => void;
-  statusSort: "confirmed_sign" | "suspected" | null;
-  setStatusSort: Dispatch<SetStateAction<"confirmed_sign" | "suspected" | null>>;
+  statusSort: StatusSort;
+  setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   fileErrorMsg: string;
   setFileErrorMsg: (msg: string) => void;
   isUploading: boolean;
@@ -85,7 +85,7 @@ export function useFileStore(
   const [files, setFiles] = useState<SubtitleFile[]>([]);
   const [activeFileId, setActiveFileId] = useState<string | null>(null);
   const [encoding, setEncodingState] = useState<SupportedEncoding>("utf-8");
-  const [statusSort, setStatusSort] = useState<"confirmed_sign" | "suspected" | null>(null);
+  const [statusSort, setStatusSort] = useState<StatusSort>(null);
   const [fileErrorMsg, setFileErrorMsg] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [isReencoding, setIsReencoding] = useState(false);

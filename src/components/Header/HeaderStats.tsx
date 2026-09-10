@@ -1,10 +1,10 @@
-import { SubtitleItem } from "@types";
+import { StatusSort, SubtitleItem } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { FC, useMemo } from "react";
 
 interface HeaderStatsProps {
   items: SubtitleItem[];
-  activeSort: "confirmed_sign" | "suspected" | null;
+  activeSort: StatusSort;
   onSortChange: (status: "confirmed_sign" | "suspected") => void;
   t: TranslationSchema;
 }

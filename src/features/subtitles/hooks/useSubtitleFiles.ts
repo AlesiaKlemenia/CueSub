@@ -1,4 +1,10 @@
-import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } from "@types";
+import {
+  StatusSort,
+  SubtitleFile,
+  SubtitleItem,
+  SupportedEncoding,
+  ValidationRulesConfig,
+} from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { Dispatch, SetStateAction } from "react";
 
@@ -12,12 +18,12 @@ export interface UseSubtitleFilesReturn {
   activeFileId: string | null;
   activeFile: SubtitleFile | null;
   encoding: SupportedEncoding;
-  statusSort: "confirmed_sign" | "suspected" | null;
+  statusSort: StatusSort;
   fileErrorMsg: string;
   isUploading: boolean;
   isReencoding: boolean;
   setEncoding: (enc: SupportedEncoding) => void;
-  setStatusSort: Dispatch<SetStateAction<"confirmed_sign" | "suspected" | null>>;
+  setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
   setIsUploading: (val: boolean) => void;
   handleUploadFiles: (fileList: FileList) => void;

@@ -1,5 +1,11 @@
 import { MAX_FILE_SIZE, SUPPORTED_EXTENSIONS } from "@constants";
-import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } from "@types";
+import {
+  StatusSort,
+  SubtitleFile,
+  SubtitleItem,
+  SupportedEncoding,
+  ValidationRulesConfig,
+} from "@types";
 import { detectSystemLanguage, translations, TranslationSchema } from "@utils/i18n";
 import { generateId } from "@utils/idGenerator";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
@@ -11,7 +17,7 @@ export interface UseSubtitleUploaderParams {
   validationConfig: ValidationRulesConfig;
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   setActiveFileId: (id: string) => void;
-  setStatusSort: (sort: "confirmed_sign" | "suspected" | null) => void;
+  setStatusSort: (sort: StatusSort) => void;
   setFileErrorMsg: (msg: string) => void;
   setIsUploading: (val: boolean) => void;
   onResetSelection: () => void;

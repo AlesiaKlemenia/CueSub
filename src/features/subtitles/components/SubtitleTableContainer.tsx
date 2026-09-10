@@ -1,4 +1,4 @@
-import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
+import { StatusSort, SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { Dispatch, FC, MouseEvent, SetStateAction, useMemo } from "react";
 
@@ -6,7 +6,7 @@ import { SubtitleTable } from "./SubtitleTable/SubtitleTable";
 
 export interface SubtitleTableContainerProps {
   activeFile: SubtitleFile | null;
-  statusSort: "confirmed_sign" | "suspected" | null;
+  statusSort: StatusSort;
   onClearStatusSort?: () => void;
   selectedItemId: string | null;
   selectedItemIds: string[];

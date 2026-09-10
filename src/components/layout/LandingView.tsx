@@ -1,4 +1,5 @@
 import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
+import { SupportedEncoding } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { Loader2, UploadCloud } from "lucide-react";
 import { FC, useRef } from "react";
@@ -60,7 +61,7 @@ export const LandingView: FC<LandingViewProps> = ({ t }) => {
                     value={encoding}
                     onChange={(e) => {
                       e.stopPropagation();
-                      setEncoding(e.target.value as "utf-8" | "windows-1251");
+                      setEncoding(e.target.value as SupportedEncoding);
                     }}
                     className="bg-surface-container border border-outline-variant text-on-surface text-[11px] font-mono-sm px-1.5 py-0.5 rounded cursor-pointer"
                     onClick={(e) => e.stopPropagation()}

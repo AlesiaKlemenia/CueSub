@@ -1,4 +1,10 @@
-import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } from "@types";
+import {
+  StatusSort,
+  SubtitleFile,
+  SubtitleItem,
+  SupportedEncoding,
+  ValidationRulesConfig,
+} from "@types";
 import { Dispatch, MouseEvent, SetStateAction } from "react";
 
 export interface SubtitleContextType {
@@ -11,7 +17,7 @@ export interface SubtitleContextType {
   activeItem: SubtitleItem | null;
   encoding: SupportedEncoding;
   validationConfig: ValidationRulesConfig;
-  statusSort: "confirmed_sign" | "suspected" | null;
+  statusSort: StatusSort;
   availableStyles: string[];
   availableActors: string[];
   availableEffects: string[];
@@ -25,7 +31,7 @@ export interface SubtitleContextType {
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   setEncoding: (encoding: SupportedEncoding) => void;
   setValidationConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
-  setStatusSort: Dispatch<SetStateAction<"confirmed_sign" | "suspected" | null>>;
+  setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
   setIsMouseSelecting: (val: boolean) => void;
   setIsUploading: (val: boolean) => void;

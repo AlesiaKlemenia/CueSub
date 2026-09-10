@@ -1,4 +1,4 @@
-import { SubtitleItem } from "@types";
+import { StatusSort, SubtitleItem } from "@types";
 import { Language, TranslationSchema } from "@utils/i18n";
 import { FC } from "react";
 
@@ -14,7 +14,7 @@ export interface HeaderProps {
   onExportCombined?: () => void;
   darkMode: boolean;
   onToggleTheme: () => void;
-  activeSort?: "confirmed_sign" | "suspected" | null;
+  activeSort?: StatusSort;
   onSortChange?: (status: "confirmed_sign" | "suspected") => void;
   isSidebarVisible: boolean;
   onToggleSidebar: () => void;

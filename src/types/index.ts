@@ -1,5 +1,7 @@
 export type SubtitleStatus = "normal" | "suspected" | "confirmed_sign";
 
+export type StatusSort = "confirmed_sign" | "suspected" | null;
+
 export type SupportedEncoding = "utf-8" | "windows-1251";
 
 export interface SubtitleItem {

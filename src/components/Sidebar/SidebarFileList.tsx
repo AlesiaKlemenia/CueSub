@@ -1,5 +1,5 @@
 import { ConfirmModal } from "@components/ConfirmModal";
-import { SubtitleFile } from "@types";
+import { SubtitleFile, SupportedEncoding } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
 import { ChangeEvent, FC, useMemo, useRef, useState } from "react";
@@ -7,12 +7,12 @@ import { ChangeEvent, FC, useMemo, useRef, useState } from "react";
 interface SidebarFileListProps {
   files: SubtitleFile[];
   activeFileId: string | null;
-  encoding: "utf-8" | "windows-1251";
+  encoding: SupportedEncoding;
   onSwitchFile: (id: string) => void;
   onUploadFiles: (fileList: FileList) => void;
   onDeleteFile: (id: string) => void;
   onClearAllFiles: () => void;
-  onEncodingChange: (enc: "utf-8" | "windows-1251") => void;
+  onEncodingChange: (enc: SupportedEncoding) => void;
   t: TranslationSchema;
 }
 
@@ -69,7 +69,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
           <span className="text-on-surface-variant text-[11px] font-label-caps">{t.encoding}</span>
           <select
             value={encoding}
-            onChange={(e) => onEncodingChange(e.target.value as "utf-8" | "windows-1251")}
+            onChange={(e) => onEncodingChange(e.target.value as SupportedEncoding)}
             className="bg-surface-container-lowest border border-outline-variant text-on-surface text-[12px] font-mono-sm px-1.5 py-0.5 rounded focus:ring-0 focus:outline-none cursor-pointer"
           >
             <option value="utf-8">UTF-8</option>
