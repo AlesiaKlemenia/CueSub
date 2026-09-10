@@ -2,6 +2,7 @@ import { StatusSort, SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@
 import { TranslationSchema } from "@utils/i18n";
 import { Dispatch, FC, MouseEvent, SetStateAction, useMemo } from "react";
 
+import { ColumnVisibility } from "./SubtitleTable/subtitleColumns";
 import { SubtitleTable } from "./SubtitleTable/SubtitleTable";
 
 export interface SubtitleTableContainerProps {
@@ -46,6 +47,26 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
   onIgnoreRow,
 }) => {
   const activeItems = activeFile?.items;
+
+  // Compute column visibility flags once per file (keyed by activeFile.id)
+  // to prevent expensive O(n * k) recomputations on every subtitle row edit
+  const columnVisibility = useMemo<ColumnVisibility>(() => {
+    const rawItems = activeFile?.items ?? [];
+    const hasValue = (key: keyof SubtitleItem): boolean =>
+      rawItems.some(
+        (item) => item[key] !== undefined && item[key] !== null && String(item[key]).trim() !== ""
+      );
+
+    return {
+      hasStartTime: hasValue("startTime"),
+      hasEndTime: hasValue("endTime"),
+      hasStyle: hasValue("style"),
+      hasActor: hasValue("actor"),
+      hasEffect: hasValue("effect"),
+      hasContent: hasValue("content"),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeFile?.id]);
 
   const sortedItems = useMemo(() => {
     if (!activeItems) return [];
@@ -95,6 +116,7 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
         onToggleStatus={onToggleStatus}
         onConfirmRow={onConfirmRow}
         onIgnoreRow={onIgnoreRow}
+        columnVisibility={columnVisibility}
         isAssFile={isAssFile}
         validationConfig={validationConfig}
         t={t}

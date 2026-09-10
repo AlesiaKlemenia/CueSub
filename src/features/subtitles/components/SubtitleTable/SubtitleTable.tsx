@@ -27,7 +27,7 @@ import {
   useState,
 } from "react";
 
-import { buildSubtitleColumns } from "./subtitleColumns";
+import { buildSubtitleColumns, ColumnVisibility } from "./subtitleColumns";
 
 interface SubtitleTableProps {
   items: SubtitleItem[];
@@ -43,6 +43,7 @@ interface SubtitleTableProps {
   onToggleStatus: (id: string, isShift?: boolean) => void;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
+  columnVisibility?: ColumnVisibility;
   isAssFile: boolean;
   validationConfig: ValidationRulesConfig;
   t: TranslationSchema;
@@ -163,6 +164,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
   onToggleStatus,
   onConfirmRow,
   onIgnoreRow,
+  columnVisibility: columnVisibilityProp,
   isAssFile,
   validationConfig,
   t,
@@ -199,8 +201,12 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
     }
   }, [activeId]);
 
-  // Compute column visibility flags separately from columns definition
-  const columnVisibility = useMemo(() => {
+  // Use the stable columnVisibility computed at the container level (keyed by file ID)
+  // or fallback to computing it if not provided (e.g. in isolated tests)
+  const resolvedColumnVisibility = useMemo<ColumnVisibility>(() => {
+    if (columnVisibilityProp) {
+      return columnVisibilityProp;
+    }
     const hasValue = (key: keyof SubtitleItem): boolean =>
       items.some(
         (item) => item[key] !== undefined && item[key] !== null && String(item[key]).trim() !== ""
@@ -213,12 +219,12 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
       hasEffect: hasValue("effect"),
       hasContent: hasValue("content"),
     };
-  }, [items]);
+  }, [columnVisibilityProp, items]);
 
   const columns = useMemo(
     () =>
       buildSubtitleColumns({
-        columnVisibility,
+        columnVisibility: resolvedColumnVisibility,
         isAssFile,
         validationConfig,
         t,
@@ -226,7 +232,15 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
         onConfirmRow,
         onIgnoreRow,
       }),
-    [columnVisibility, isAssFile, validationConfig, t, onToggleStatus, onConfirmRow, onIgnoreRow]
+    [
+      resolvedColumnVisibility,
+      isAssFile,
+      validationConfig,
+      t,
+      onToggleStatus,
+      onConfirmRow,
+      onIgnoreRow,
+    ]
   );
 
   const table = useReactTable({
