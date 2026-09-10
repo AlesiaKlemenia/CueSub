@@ -109,7 +109,7 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
             aria-haspopup="menu"
             className="flex items-center gap-1.5 px-3 py-1 bg-primary text-on-primary font-bold rounded hover:opacity-95 transition-all text-body-sm shadow-sm"
           >
-            <span>{t.exportMainButton ?? "Export / Экспортировать"}</span>
+            <span>{t.exportMainButton}</span>
             <ChevronDown
               size={14}
               className={`transition-transform ${isExportOpen ? "rotate-180" : ""}`}
@@ -128,7 +128,7 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
                 className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left"
               >
                 <FileCode size={14} className="text-primary" />
-                <span>{t.exportVttSubtitles ?? "Экспортировать субтитры в VTT"}</span>
+                <span>{t.exportVttSubtitles}</span>
               </button>
 
               <button
@@ -137,7 +137,7 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
                 className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left"
               >
                 <FileSpreadsheet size={14} className="text-primary" />
-                <span>{t.exportAssSigns ?? "Экспортировать надписи в ASS"}</span>
+                <span>{t.exportAssSigns}</span>
               </button>
 
               <button
@@ -146,7 +146,7 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
                 className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left border-t border-outline-variant/30 mt-1 pt-2"
               >
                 <Layers size={14} className="text-primary" />
-                <span>{t.exportCombined ?? "Комбинированный экспорт"}</span>
+                <span>{t.exportCombined}</span>
               </button>
             </div>
           )}

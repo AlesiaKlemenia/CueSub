@@ -146,8 +146,8 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
         }}
         title={t.confirmDeleteTitle ?? t.removeFile}
         message={t.confirmDeleteFile}
-        confirmText={t.delete ?? "Удалить"}
-        cancelText={t.cancel ?? "Отмена"}
+        confirmText={t.delete}
+        cancelText={t.cancel}
         isDestructive={true}
       />
 
@@ -158,7 +158,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
         title={t.clearAllFiles}
         message={t.confirmClearAll}
         confirmText={t.clearAllFiles}
-        cancelText={t.cancel ?? "Отмена"}
+        cancelText={t.cancel}
         isDestructive={true}
       />
     </>

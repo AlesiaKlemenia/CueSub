@@ -1,4 +1,5 @@
 import { SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
+import { detectSystemLanguage, translations, TranslationSchema } from "@utils/i18n";
 import { calculateStatus } from "@utils/validation";
 import { useCallback, useEffect, useRef } from "react";
 
@@ -29,7 +30,8 @@ export const revalidateItems = (
   });
 };
 
-export const useSubtitlesState = (): SubtitleContextType => {
+export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextType => {
+  const t = customT ?? translations[detectSystemLanguage()];
   const { validationConfig, setValidationConfig } = useValidationRules();
 
   const prevConfigRef = useRef<ValidationRulesConfig>(validationConfig);
@@ -66,7 +68,7 @@ export const useSubtitlesState = (): SubtitleContextType => {
     handleConfirmRow,
     handleIgnoreRow,
     handleSaveEditor,
-  } = useSubtitleFiles(validationConfig, () => selectionResetRef.current());
+  } = useSubtitleFiles(validationConfig, () => selectionResetRef.current(), t);
 
   const {
     selectedItemId,

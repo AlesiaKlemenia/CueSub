@@ -141,4 +141,83 @@ describe("useSubtitleUploader batch processing", () => {
 
     expect(setFiles).not.toHaveBeenCalled();
   });
+
+  it("should output localized error message when an unsupported extension is uploaded", () => {
+    const setFiles = jest.fn();
+    const setActiveFileId = jest.fn();
+    const setStatusSort = jest.fn();
+    const setFileErrorMsg = jest.fn();
+    const setIsUploading = jest.fn();
+    const onResetSelection = jest.fn();
+
+    const validationConfig: ValidationRulesConfig = {
+      uppercaseOnly: true,
+      containsTags: true,
+      sovetRomantica: false,
+    };
+
+    const customRu = {
+      ...jest.requireActual("@utils/i18n").translations.ru,
+      errorUnsupportedFormat: "ФОРМАТ {ext} НЕ ПОДДЕРЖИВАЕТСЯ",
+      errorFileEmpty: "ФАЙЛ {name} ПУСТ",
+    };
+
+    const { result } = renderHook(() =>
+      useSubtitleUploader({
+        encoding: "utf-8",
+        validationConfig,
+        setFiles,
+        setActiveFileId,
+        setStatusSort,
+        setFileErrorMsg,
+        setIsUploading,
+        onResetSelection,
+        t: customRu,
+      })
+    );
+
+    const unsupportedFile = new File(["some text"], "subs.txt", { type: "text/plain" });
+    result.current.handleUploadFiles([unsupportedFile] as unknown as FileList);
+
+    expect(setFileErrorMsg).toHaveBeenCalledWith("ФОРМАТ .txt НЕ ПОДДЕРЖИВАЕТСЯ");
+  });
+
+  it("should output localized error message when an empty file is uploaded", () => {
+    const setFiles = jest.fn();
+    const setActiveFileId = jest.fn();
+    const setStatusSort = jest.fn();
+    const setFileErrorMsg = jest.fn();
+    const setIsUploading = jest.fn();
+    const onResetSelection = jest.fn();
+
+    const validationConfig: ValidationRulesConfig = {
+      uppercaseOnly: true,
+      containsTags: true,
+      sovetRomantica: false,
+    };
+
+    const customRu = {
+      ...jest.requireActual("@utils/i18n").translations.ru,
+      errorFileEmpty: "ФАЙЛ {name} ПУСТ",
+    };
+
+    const { result } = renderHook(() =>
+      useSubtitleUploader({
+        encoding: "utf-8",
+        validationConfig,
+        setFiles,
+        setActiveFileId,
+        setStatusSort,
+        setFileErrorMsg,
+        setIsUploading,
+        onResetSelection,
+        t: customRu,
+      })
+    );
+
+    const emptyFile = new File([], "empty.srt", { type: "text/plain" });
+    result.current.handleUploadFiles([emptyFile] as unknown as FileList);
+
+    expect(setFileErrorMsg).toHaveBeenCalledWith("ФАЙЛ empty.srt ПУСТ");
+  });
 });

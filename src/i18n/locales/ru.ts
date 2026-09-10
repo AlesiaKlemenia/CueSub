@@ -6,7 +6,7 @@ export const ru = {
   signs: "Надписи",
   suspected: "Подозрительные",
   exportVtt: "Экспорт .VTT",
-  exportMainButton: "Export / Экспортировать",
+  exportMainButton: "Экспортировать",
   exportVttSubtitles: "Экспортировать субтитры в VTT",
   exportAssSigns: "Экспортировать надписи в ASS",
   exportCombined: "Комбинированный экспорт",
@@ -56,6 +56,14 @@ export const ru = {
   // SubtitleTable
   searchPlaceholder: "Поиск по всем полям...",
   noMatchingEvents: "Нет субтитров, соответствующих поиску.",
+  filter: "Фильтр",
+
+  // File Upload Errors
+  errorUnsupportedFormat: "Формат {ext} не поддерживается. Используйте файлы .srt, .vtt или .ass.",
+  errorFileTooLarge: 'Файл "{name}" превышает лимит размера в {size} МБ.',
+  errorFileEmpty: 'Файл "{name}" пуст.',
+  errorNoSubtitleEvents:
+    'Файл "{name}" обработан, но не содержит субтитров. Возможно, он пуст или имеет неподдерживаемую вариацию формата.',
 
   // Modals
   rulesSettingsTitle: "Правила автоматической валидации",

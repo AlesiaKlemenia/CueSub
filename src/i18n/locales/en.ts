@@ -8,7 +8,7 @@ export const en: TranslationSchema = {
   signs: "Signs",
   suspected: "Suspected",
   exportVtt: "Export .VTT",
-  exportMainButton: "Export / Экспортировать",
+  exportMainButton: "Export",
   exportVttSubtitles: "Export Subtitles to VTT",
   exportAssSigns: "Export Signs to ASS",
   exportCombined: "Combined Export",
@@ -58,6 +58,15 @@ export const en: TranslationSchema = {
   // SubtitleTable
   searchPlaceholder: "Search all fields...",
   noMatchingEvents: "No subtitle events match search filter.",
+  filter: "Filter",
+
+  // File Upload Errors
+  errorUnsupportedFormat:
+    "The {ext} format is not supported. Please use .srt, .vtt, or .ass files.",
+  errorFileTooLarge: 'File "{name}" exceeds the {size} MB size limit.',
+  errorFileEmpty: 'File "{name}" is empty.',
+  errorNoSubtitleEvents:
+    'File "{name}" was parsed but contains no subtitle events. It may be empty or in an unsupported format variant.',
 
   // Modals
   rulesSettingsTitle: "Automatic Validation Rules",

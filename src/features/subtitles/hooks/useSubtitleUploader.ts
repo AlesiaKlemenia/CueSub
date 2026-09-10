@@ -1,5 +1,6 @@
 import { MAX_FILE_SIZE, SUPPORTED_EXTENSIONS } from "@constants";
 import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } from "@types";
+import { detectSystemLanguage, translations, TranslationSchema } from "@utils/i18n";
 import { generateId } from "@utils/idGenerator";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
@@ -14,6 +15,7 @@ export interface UseSubtitleUploaderParams {
   setFileErrorMsg: (msg: string) => void;
   setIsUploading: (val: boolean) => void;
   onResetSelection: () => void;
+  t?: TranslationSchema;
 }
 
 export interface UseSubtitleUploaderReturn {
@@ -86,7 +88,9 @@ export function useSubtitleUploader({
   setFileErrorMsg,
   setIsUploading,
   onResetSelection,
+  t: customT,
 }: UseSubtitleUploaderParams): UseSubtitleUploaderReturn {
+  const t = customT ?? translations[detectSystemLanguage()];
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -112,19 +116,18 @@ export function useSubtitleUploader({
       for (const file of filesArray) {
         const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
         if (!SUPPORTED_EXTENSIONS.includes(extension as (typeof SUPPORTED_EXTENSIONS)[number])) {
-          setFileErrorMsg(
-            `The ${extension} format is not supported. Please use .srt, .vtt, or .ass files.`
-          );
+          setFileErrorMsg(t.errorUnsupportedFormat.replace("{ext}", extension));
           return;
         }
         if (file.size > MAX_FILE_SIZE) {
+          const sizeMb = String(MAX_FILE_SIZE / (1024 * 1024));
           setFileErrorMsg(
-            `File "${file.name}" exceeds the ${MAX_FILE_SIZE / (1024 * 1024)} MB size limit.`
+            t.errorFileTooLarge.replace("{name}", file.name).replace("{size}", sizeMb)
           );
           return;
         }
         if (file.size === 0) {
-          setFileErrorMsg(`File "${file.name}" is empty.`);
+          setFileErrorMsg(t.errorFileEmpty.replace("{name}", file.name));
           return;
         }
         validFiles.push(file);
@@ -152,9 +155,7 @@ export function useSubtitleUploader({
             }
 
             if (parsedItems.length === 0) {
-              setFileErrorMsg(
-                `File "${fileName}" was parsed but contains no subtitle events. It may be empty or in an unsupported format variant.`
-              );
+              setFileErrorMsg(t.errorNoSubtitleEvents.replace("{name}", fileName));
               continue;
             }
 
@@ -182,7 +183,7 @@ export function useSubtitleUploader({
         .catch((err) => {
           if (controller.signal.aborted) return;
           console.error("Error reading file contents:", err);
-          setFileErrorMsg("Error reading uploaded files.");
+          setFileErrorMsg(t.workspaceErrorDesc);
         })
         .finally(() => {
           if (controller.signal.aborted) return;
@@ -198,6 +199,7 @@ export function useSubtitleUploader({
       setFileErrorMsg,
       setIsUploading,
       onResetSelection,
+      t,
     ]
   );
 

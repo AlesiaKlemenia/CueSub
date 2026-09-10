@@ -70,17 +70,13 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
     <div className="flex-1 flex flex-col min-h-0">
       {statusSort && (
         <div className="px-4 py-2 bg-primary/10 border-b border-primary/20 flex items-center justify-between text-body-sm text-primary font-medium">
-          <span>
-            {t.sortBySigns
-              ? `Фильтр: ${filterLabel} (${sortedItems.length})`
-              : `Filter: ${filterLabel} (${sortedItems.length})`}
-          </span>
+          <span>{`${t.filter}: ${filterLabel} (${sortedItems.length})`}</span>
           {onClearStatusSort && (
             <button
               onClick={onClearStatusSort}
               className="text-xs text-primary underline hover:opacity-80 transition-opacity font-bold"
             >
-              {t.reset ?? "Reset"}
+              {t.reset}
             </button>
           )}
         </div>

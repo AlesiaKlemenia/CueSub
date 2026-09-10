@@ -1,4 +1,5 @@
 import { SubtitleFile, SubtitleItem, SupportedEncoding, ValidationRulesConfig } from "@types";
+import { TranslationSchema } from "@utils/i18n";
 import { Dispatch, SetStateAction } from "react";
 
 import { useFileStore } from "./useFileStore";
@@ -35,7 +36,8 @@ export interface UseSubtitleFilesReturn {
 
 export function useSubtitleFiles(
   validationConfig: ValidationRulesConfig,
-  onResetSelection: () => void
+  onResetSelection: () => void,
+  t?: TranslationSchema
 ): UseSubtitleFilesReturn {
   const {
     files,
@@ -66,6 +68,7 @@ export function useSubtitleFiles(
     setFileErrorMsg,
     setIsUploading,
     onResetSelection,
+    t,
   });
 
   const { handleToggleStatus, handleConfirmRow, handleIgnoreRow, handleSaveEditor } =
