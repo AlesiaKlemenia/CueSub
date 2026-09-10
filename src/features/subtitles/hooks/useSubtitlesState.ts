@@ -110,6 +110,14 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     }
   }, [validationConfig, setFiles]);
 
+  const onUploadFiles = useCallback(
+    (fileList: FileList) => {
+      handleUploadFiles(fileList);
+      manualOverridesRef.current.clear();
+    },
+    [handleUploadFiles]
+  );
+
   const onDeleteFile = useCallback(
     (id: string) => {
       handleDeleteFile(id);
@@ -215,7 +223,7 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     setFileErrorMsg,
     setIsMouseSelecting,
     setIsUploading,
-    handleUploadFiles,
+    handleUploadFiles: onUploadFiles,
     handleDeleteFile: onDeleteFile,
     handleSwitchFile: onSwitchFile,
     handleClearAllFiles: onClearAllFiles,

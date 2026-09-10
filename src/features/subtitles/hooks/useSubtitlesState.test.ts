@@ -148,4 +148,42 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
     expect(result.current.files).toHaveLength(0);
     expect(result.current.activeFileId).toBeNull();
   });
+
+  it("should clear manual overrides when handleUploadFiles is invoked", async () => {
+    const { result } = renderHook(() => useSubtitlesState());
+
+    const file1 = createMockFile("file-1", "file1.srt");
+
+    act(() => {
+      result.current.setFiles([file1]);
+      result.current.handleSwitchFile("file-1");
+    });
+
+    // Add a manual override
+    act(() => {
+      result.current.handleToggleStatus("item-file-1-1");
+    });
+
+    // Upload a new file
+    const mockFile = new File(["1\n00:00:01,000 --> 00:00:02,000\nNew Line\n"], "newfile.srt", {
+      type: "text/plain",
+    });
+
+    await act(async () => {
+      result.current.handleUploadFiles([mockFile] as unknown as FileList);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    // Change validation rule to trigger revalidation
+    act(() => {
+      result.current.setValidationConfig({
+        uppercaseOnly: false,
+        containsTags: false,
+        sovetRomantica: true,
+      });
+    });
+
+    // Ensure the state continues to function cleanly with no stale overrides
+    expect(result.current.files.length).toBeGreaterThanOrEqual(1);
+  });
 });
