@@ -6,7 +6,7 @@ import {
   ValidationRulesConfig,
 } from "@types";
 import { TranslationSchema } from "@utils/i18n";
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 
 import { useFileStore } from "./useFileStore";
 import { useSubtitleItemsManager } from "./useSubtitleItemsManager";
@@ -20,11 +20,15 @@ export interface UseSubtitleFilesReturn {
   encoding: SupportedEncoding;
   statusSort: StatusSort;
   fileErrorMsg: string;
+  fileWarningModal: { isOpen: boolean; title: string; message: string } | null;
   isUploading: boolean;
   isReencoding: boolean;
   setEncoding: (enc: SupportedEncoding) => void;
   setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
+  setFileWarningModal: Dispatch<
+    SetStateAction<{ isOpen: boolean; title: string; message: string } | null>
+  >;
   setIsUploading: (val: boolean) => void;
   handleUploadFiles: (fileList: FileList) => void;
   handleDeleteFile: (id: string) => void;
@@ -45,6 +49,12 @@ export function useSubtitleFiles(
   onResetSelection: () => void,
   t?: TranslationSchema
 ): UseSubtitleFilesReturn {
+  const [fileWarningModal, setFileWarningModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+  } | null>(null);
+
   const {
     files,
     setFiles,
@@ -72,6 +82,7 @@ export function useSubtitleFiles(
     setActiveFileId,
     setStatusSort,
     setFileErrorMsg,
+    setFileWarningModal,
     setIsUploading,
     onResetSelection,
     t,
@@ -92,11 +103,13 @@ export function useSubtitleFiles(
     encoding,
     statusSort,
     fileErrorMsg,
+    fileWarningModal,
     isUploading,
     isReencoding,
     setEncoding,
     setStatusSort,
     setFileErrorMsg,
+    setFileWarningModal,
     setIsUploading,
     handleUploadFiles,
     handleDeleteFile,

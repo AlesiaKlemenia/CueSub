@@ -8,7 +8,7 @@ import {
 } from "@types";
 import { detectSystemLanguage, translations, TranslationSchema } from "@utils/i18n";
 import { generateId } from "@utils/idGenerator";
-import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
+import { parseASSWithWarnings, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
 
@@ -19,6 +19,9 @@ export interface UseSubtitleUploaderParams {
   setActiveFileId: (id: string) => void;
   setStatusSort: (sort: StatusSort) => void;
   setFileErrorMsg: (msg: string) => void;
+  setFileWarningModal?: Dispatch<
+    SetStateAction<{ isOpen: boolean; title: string; message: string } | null>
+  >;
   setIsUploading: (val: boolean) => void;
   onResetSelection: () => void;
   t?: TranslationSchema;
@@ -92,6 +95,7 @@ export function useSubtitleUploader({
   setActiveFileId,
   setStatusSort,
   setFileErrorMsg,
+  setFileWarningModal,
   setIsUploading,
   onResetSelection,
   t: customT,
@@ -149,6 +153,8 @@ export function useSubtitleUploader({
 
           const newFiles: SubtitleFile[] = [];
 
+          let nonStandardAssFileName: string | null = null;
+
           for (const { fileName, extension, content, detectedEncoding, rawBuffer } of results) {
             let parsedItems: SubtitleItem[] = [];
 
@@ -157,7 +163,11 @@ export function useSubtitleUploader({
             } else if (extension === ".vtt") {
               parsedItems = parseVTT(content);
             } else if (extension === ".ass") {
-              parsedItems = parseASS(content);
+              const parseResult = parseASSWithWarnings(content, fileName);
+              parsedItems = parseResult.items;
+              if (parseResult.warnings.includes("missing_format")) {
+                nonStandardAssFileName = fileName;
+              }
             }
 
             if (parsedItems.length === 0) {
@@ -184,6 +194,14 @@ export function useSubtitleUploader({
             setActiveFileId(newFiles[0].id);
             onResetSelection();
             setStatusSort(null);
+
+            if (nonStandardAssFileName && setFileWarningModal) {
+              setFileWarningModal({
+                isOpen: true,
+                title: t.warningNonStandardAssTitle,
+                message: t.warningNonStandardAssDesc.replace("{name}", nonStandardAssFileName),
+              });
+            }
           }
         })
         .catch((err) => {
@@ -203,6 +221,7 @@ export function useSubtitleUploader({
       setActiveFileId,
       setStatusSort,
       setFileErrorMsg,
+      setFileWarningModal,
       setIsUploading,
       onResetSelection,
       t,

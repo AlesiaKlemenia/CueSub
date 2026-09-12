@@ -23,6 +23,7 @@ export interface SubtitleContextType {
   availableEffects: string[];
   isAssFile: boolean;
   fileErrorMsg: string;
+  fileWarningModal: { isOpen: boolean; title: string; message: string } | null;
   isMouseSelecting: boolean;
   isUploading: boolean;
   isReencoding: boolean;
@@ -33,6 +34,9 @@ export interface SubtitleContextType {
   setValidationConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
   setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
+  setFileWarningModal: Dispatch<
+    SetStateAction<{ isOpen: boolean; title: string; message: string } | null>
+  >;
   setIsMouseSelecting: (val: boolean) => void;
   setIsUploading: (val: boolean) => void;
 

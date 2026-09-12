@@ -89,6 +89,10 @@ export const en: TranslationSchema = {
   warningTitle: "Unresolved Lines Detected!",
   warningDesc:
     "The file contains lines marked as 'Suspected'. Upon export, they will be saved as signs. Are you sure you want to proceed?",
+  warningNonStandardAssTitle: "Non-standard ASS File Structure",
+  warningNonStandardAssDesc:
+    'File "{name}" has a non-standard structure: missing "Format:" line in the [Events] section. CueSub applied standard v4+ column mapping, but field layout or styles might differ.',
+  gotIt: "Got it",
   cancelExport: "Return to editing",
   confirmExport: "Export",
 

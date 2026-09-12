@@ -221,14 +221,26 @@ export function parseVTT(content: string): SubtitleItem[] {
   return items;
 }
 
+export type AssParseWarning = "missing_events" | "missing_format";
+
+export interface ParseASSResult {
+  items: SubtitleItem[];
+  warnings: AssParseWarning[];
+}
+
 /**
- * Parses an ASS (.ass) file content
+ * Parses an ASS (.ass) file content and reports any structural warnings
  */
-export function parseASS(content: string): SubtitleItem[] {
+export function parseASSWithWarnings(content: string, fileName?: string): ParseASSResult {
   const items: SubtitleItem[] = [];
+  const warnings: AssParseWarning[] = [];
+  const safeFileName = fileName ? String(fileName).replace(/[\r\n\t]/g, " ") : "unknown.ass";
+
   try {
     const lines = content.split(/\r?\n/);
     let inEventsSection = false;
+    let eventsSectionFound = false;
+    let formatFound = false;
     let formatColumns: string[] = [];
     let indexCounter = 1;
 
@@ -240,6 +252,9 @@ export function parseASS(content: string): SubtitleItem[] {
       if (line.startsWith("[") && line.endsWith("]")) {
         const sectionName = line.slice(1, -1).toLowerCase();
         inEventsSection = sectionName === "events";
+        if (inEventsSection) {
+          eventsSectionFound = true;
+        }
         continue;
       }
 
@@ -249,11 +264,19 @@ export function parseASS(content: string): SubtitleItem[] {
       if (line.startsWith("Format:")) {
         const formatString = line.slice("Format:".length).trim();
         formatColumns = formatString.split(",").map((c) => c.trim().toLowerCase());
+        formatFound = true;
         continue;
       }
 
       // Parse Dialogue and Comment lines
       if (line.startsWith("Dialogue:") || line.startsWith("Comment:")) {
+        if (!formatFound && !warnings.includes("missing_format")) {
+          warnings.push("missing_format");
+          console.warn(
+            `[ASS Parser] File "${safeFileName}" is missing the 'Format:' line in [Events]. Falling back to default v4+ column mapping.`
+          );
+        }
+
         const isComment = line.startsWith("Comment:");
         const prefixLength = isComment ? "Comment:".length : "Dialogue:".length;
         const dialogueData = line.slice(prefixLength).trim();
@@ -320,9 +343,22 @@ export function parseASS(content: string): SubtitleItem[] {
         indexCounter++;
       }
     }
+
+    if (!eventsSectionFound) {
+      warnings.push("missing_events");
+      console.warn(`[ASS Parser] File "${safeFileName}" is missing the [Events] section.`);
+    }
   } catch (error) {
     console.error("Critical error parsing ASS file:", error);
     throw error;
   }
-  return items;
+
+  return { items, warnings };
+}
+
+/**
+ * Parses an ASS (.ass) file content
+ */
+export function parseASS(content: string, fileName?: string): SubtitleItem[] {
+  return parseASSWithWarnings(content, fileName).items;
 }

@@ -220,4 +220,54 @@ describe("useSubtitleUploader batch processing", () => {
 
     expect(setFileErrorMsg).toHaveBeenCalledWith("ФАЙЛ empty.srt ПУСТ");
   });
+
+  it("should trigger setFileWarningModal when uploading non-standard .ass file missing Format: line", async () => {
+    const setFiles = jest.fn();
+    const setActiveFileId = jest.fn();
+    const setStatusSort = jest.fn();
+    const setFileErrorMsg = jest.fn();
+    const setFileWarningModal = jest.fn();
+    const setIsUploading = jest.fn();
+    const onResetSelection = jest.fn();
+
+    const validationConfig: ValidationRulesConfig = {
+      uppercaseOnly: true,
+      containsTags: true,
+      sovetRomantica: false,
+    };
+
+    const { result } = renderHook(() =>
+      useSubtitleUploader({
+        encoding: "utf-8",
+        validationConfig,
+        setFiles,
+        setActiveFileId,
+        setStatusSort,
+        setFileErrorMsg,
+        setFileWarningModal,
+        setIsUploading,
+        onResetSelection,
+      })
+    );
+
+    const nonStandardAssContent = `[Events]
+Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello from non-standard ASS
+`;
+    const nonStandardFile = new File([nonStandardAssContent], "test_non_standard.ass", {
+      type: "text/plain",
+    });
+
+    result.current.handleUploadFiles([nonStandardFile] as unknown as FileList);
+
+    await new Promise((r) => setTimeout(r, 50));
+
+    expect(setFiles).toHaveBeenCalledTimes(1);
+    expect(setFileWarningModal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isOpen: true,
+        title: expect.any(String),
+        message: expect.stringContaining("test_non_standard.ass"),
+      })
+    );
+  });
 });

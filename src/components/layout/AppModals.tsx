@@ -26,7 +26,12 @@ export const AppModals: FC<AppModalsProps> = ({
   onCloseSettings,
   onChangeConfig,
 }) => {
-  const { validationConfig: contextConfig, setValidationConfig: contextSetConfig } = useSubtitles();
+  const {
+    validationConfig: contextConfig,
+    setValidationConfig: contextSetConfig,
+    fileWarningModal,
+    setFileWarningModal,
+  } = useSubtitles();
 
   const currentConfig = validationConfig ?? contextConfig;
   const currentChangeConfig = onChangeConfig ?? contextSetConfig;
@@ -38,6 +43,15 @@ export const AppModals: FC<AppModalsProps> = ({
         onClose={onCloseWarning}
         onConfirm={onConfirmWarning}
         message={t.warningDesc}
+        t={t}
+      />
+
+      <WarningModal
+        isOpen={Boolean(fileWarningModal?.isOpen)}
+        onClose={() => setFileWarningModal(null)}
+        title={fileWarningModal?.title ?? t.warningNonStandardAssTitle}
+        message={fileWarningModal?.message ?? ""}
+        closeLabel={t.gotIt ?? "Got it"}
         t={t}
       />
 

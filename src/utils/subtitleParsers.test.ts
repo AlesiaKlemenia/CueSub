@@ -1,4 +1,10 @@
-import { normalizeTime, parseASS, parseSRT, parseVTT } from "./subtitleParsers";
+import {
+  normalizeTime,
+  parseASS,
+  parseASSWithWarnings,
+  parseSRT,
+  parseVTT,
+} from "./subtitleParsers";
 
 describe("Subtitle Time Normalization", () => {
   test("should normalize SRT time format (comma separator)", () => {
@@ -119,5 +125,50 @@ Comment: 0,0:01:24.00,0:01:25.00,Default,Editor,0000,0000,0000,,This line is a c
     expect(result[1].index).toBe(2);
     expect(result[1].content).toBe("This line is a comment");
     expect(result[1].effect).toBe("[Comment]");
+  });
+
+  test("should warn and use default v4+ column mapping when Format: line is missing in [Events]", () => {
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    const assWithoutFormat = `[Events]
+Dialogue: 0,0:01:10.00,0:01:15.00,Default,Actor1,0000,0000,0000,Effect1,Text without format
+`;
+    const result = parseASSWithWarnings(assWithoutFormat, "non_standard.ass");
+
+    expect(result.warnings).toContain("missing_format");
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].startTime).toBe("00:01:10.000");
+    expect(result.items[0].endTime).toBe("00:01:15.000");
+    expect(result.items[0].style).toBe("Default");
+    expect(result.items[0].actor).toBe("Actor1");
+    expect(result.items[0].effect).toBe("Effect1");
+    expect(result.items[0].content).toBe("Text without format");
+
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "[ASS Parser] File \"non_standard.ass\" is missing the 'Format:' line in [Events]"
+      )
+    );
+
+    warnSpy.mockRestore();
+  });
+
+  test("should warn when [Events] section is completely missing", () => {
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    const assWithoutEvents = `[Script Info]
+Title: No events ASS
+`;
+    const result = parseASSWithWarnings(assWithoutEvents, "empty_events.ass");
+
+    expect(result.warnings).toContain("missing_events");
+    expect(result.items).toHaveLength(0);
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining(
+        '[ASS Parser] File "empty_events.ass" is missing the [Events] section.'
+      )
+    );
+
+    warnSpy.mockRestore();
   });
 });

@@ -55,7 +55,7 @@ export function reencodeActiveFile(
       } else if (extension === ".vtt") {
         parsedItems = parseVTT(content);
       } else if (extension === ".ass") {
-        parsedItems = parseASS(content);
+        parsedItems = parseASS(content, file.name);
       }
 
       // Re-validate items with current config
