@@ -1,0 +1,27 @@
+# Render Blueprint: CueSub — статический сайт (Vite + React).
+# Документация: https://render.com/docs/blueprint-spec
+#
+# Как задеплоить: Render Dashboard → New → Blueprint → выбрать репозиторий
+# AlesiaKlemenia/CueSub → Apply. Render создаст статический сайт и будет
+# автоматически пересобирать его при каждом пуше в ветку develop.
+services:
+  - type: web
+    name: cuesub
+    runtime: static
+    branch: develop
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    headers:
+      # Файлы в /assets/ содержат хеш в имени — их можно кэшировать навсегда.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+    routes:
+      # SPA-fallback: любой неизвестный путь отдаёт index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
