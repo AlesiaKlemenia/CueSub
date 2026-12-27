@@ -71,6 +71,8 @@ describe("SubtitleEditor", () => {
     });
   });
 
+  // Characterization (этап 0): фиксирует текущий баг — правка, не успевшая пройти debounce,
+  // теряется при переключении на другую строку. Этап 2 перепишет тест: flush старой строки.
   it("resets pending changes when item id changes before debounce triggers", () => {
     const handleSave = jest.fn();
     const handleClearTags = jest.fn();

@@ -127,4 +127,69 @@ describe("useSubtitleItemsManager", () => {
     expect(files[0].items[0].actor).toBe("Narrator");
     expect(files[0].items[0].status).toBe("confirmed_sign");
   });
+
+  // Characterization (этап 0): фиксирует текущий баг — Shift-диапазон тоггла считается
+  // по порядку file.items, а не по видимым после поиска/сортировки строкам, и задевает
+  // скрытые фильтром строки. Этап 5 перепишет тест под диапазон по visibleItems.
+  it("characterization: Shift-toggle range is computed in file order and touches hidden rows", () => {
+    const items = [
+      createMockItem("A", "Alpha"),
+      createMockItem("B", "Beta"),
+      createMockItem("C", "Gamma"),
+    ];
+    let files: SubtitleFile[] = [createMockFile(items)];
+    const setFiles = jest.fn((updater) => {
+      files = typeof updater === "function" ? updater(files) : updater;
+    });
+
+    const { result } = renderHook(() =>
+      useSubtitleItemsManager({
+        activeFileId: "file-1",
+        setFiles,
+        validationConfig: DEFAULT_VALIDATION_CONFIG,
+      })
+    );
+
+    // Видимый список после поиска/фильтра: [C, A], скрытая строка B в него не входит.
+    act(() => {
+      result.current.handleToggleStatus("C", ["C"]);
+    });
+    act(() => {
+      result.current.handleToggleStatus("A", ["C"], true);
+    });
+
+    expect(files[0].items.map((item) => item.id)).toEqual(["A", "B", "C"]);
+    expect(files[0].items.map((item) => item.status)).toEqual([
+      "confirmed_sign",
+      "confirmed_sign",
+      "confirmed_sign",
+    ]);
+  });
+
+  // Characterization (этап 0): фиксирует текущий баг — «снять отметку» (CONFIRM) на
+  // rule-based confirmed_sign не меняет статус. Этап 1 перепишет тест: ignored.
+  it("characterization: unmark of rule-based confirmed_sign keeps confirmed_sign", () => {
+    const ruleBasedSign = {
+      ...createMockItem("1", "Hello", "confirmed_sign"),
+      style: "Signs",
+    };
+    let files: SubtitleFile[] = [createMockFile([ruleBasedSign])];
+    const setFiles = jest.fn((updater) => {
+      files = typeof updater === "function" ? updater(files) : updater;
+    });
+
+    const { result } = renderHook(() =>
+      useSubtitleItemsManager({
+        activeFileId: "file-1",
+        setFiles,
+        validationConfig: DEFAULT_VALIDATION_CONFIG,
+      })
+    );
+
+    act(() => {
+      result.current.handleConfirmRow("1", ["1"]);
+    });
+
+    expect(files[0].items[0].status).toBe("confirmed_sign");
+  });
 });

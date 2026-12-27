@@ -126,6 +126,41 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
     expect(result.current.activeFileId).toBe("file-2");
   });
 
+  // Characterization (этап 0): фиксирует текущий баг — ручная отметка теряется после
+  // переключения на другой файл и обратно, если затем срабатывает ревалидация.
+  // Этап 1 перепишет тест: manualDecision хранится в item и переживает смену файла/правил.
+  it("characterization: manual mark is lost after switching files and changing rules", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+
+    const file1 = createMockFile("file-1", "file1.srt");
+    const file2 = createMockFile("file-2", "file2.srt");
+
+    act(() => {
+      result.current.setFiles([file1, file2]);
+      result.current.handleSwitchFile("file-1");
+    });
+
+    act(() => {
+      result.current.handleToggleStatus("item-file-1-1");
+    });
+    expect(result.current.activeFile?.items[0].status).toBe("confirmed_sign");
+
+    act(() => {
+      result.current.handleSwitchFile("file-2");
+      result.current.handleSwitchFile("file-1");
+    });
+
+    act(() => {
+      result.current.setValidationConfig({
+        uppercaseOnly: false,
+        containsTags: true,
+        sovetRomantica: false,
+      });
+    });
+
+    expect(result.current.activeFile?.items[0].status).toBe("normal");
+  });
+
   it("should clear all files and reset activeFileId on handleClearAllFiles", () => {
     const { result } = renderHook(() => useSubtitlesState());
 

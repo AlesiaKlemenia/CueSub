@@ -124,4 +124,40 @@ describe("Sidebar", () => {
 
     expect(mockOnUploadFiles).toHaveBeenCalled();
   });
+
+  // Characterization (этап 0): фиксирует текущий баг — drop на сайдбар всплывает к родителю
+  // (MainAppContent) и файлы загружаются дважды. Этап 6 перепишет тест под одиночную загрузку.
+  it("characterization: drop on sidebar bubbles to parent and uploads files twice", () => {
+    const parentOnDrop = jest.fn((e: React.DragEvent<HTMLDivElement>) => {
+      mockOnUploadFiles(e.dataTransfer.files);
+    });
+
+    render(
+      <div onDrop={parentOnDrop}>
+        <Sidebar
+          files={mockFiles}
+          activeFileId="file-1"
+          encoding="utf-8"
+          onSwitchFile={mockOnSwitchFile}
+          onUploadFiles={mockOnUploadFiles}
+          onDeleteFile={mockOnDeleteFile}
+          onClearAllFiles={mockOnClearAllFiles}
+          onOpenSettings={mockOnOpenSettings}
+          onClose={mockOnClose}
+          onEncodingChange={mockOnEncodingChange}
+          width={280}
+          t={translations.ru}
+        />
+      </div>
+    );
+
+    const aside = screen.getByRole("complementary");
+    const file = new File(["content"], "drop.srt", { type: "text/plain" });
+    fireEvent.drop(aside, {
+      dataTransfer: { files: [file] },
+    });
+
+    expect(parentOnDrop).toHaveBeenCalledTimes(1);
+    expect(mockOnUploadFiles).toHaveBeenCalledTimes(2);
+  });
 });

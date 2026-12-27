@@ -48,6 +48,17 @@ describe("transitionStatus FSM", () => {
       const item = createItem("confirmed_sign", "hello world");
       expect(transitionStatus(item, "CONFIRM", defaultConfig)).toBe("normal");
     });
+
+    // Characterization (этап 0): фиксирует текущий баг — «снятие отметки» на rule-based
+    // confirmed_sign пересчитывает правило и возвращает тот же confirmed_sign.
+    // Этап 1 перепишет тест: переход в ignored с manualDecision: "ignored".
+    it("characterization: unmark of rule-based confirmed_sign keeps confirmed_sign", () => {
+      const ruleBasedSign: SubtitleItem = {
+        ...createItem("confirmed_sign", "Hello"),
+        style: "Signs",
+      };
+      expect(transitionStatus(ruleBasedSign, "CONFIRM", defaultConfig)).toBe("confirmed_sign");
+    });
   });
 
   describe("IGNORE action", () => {

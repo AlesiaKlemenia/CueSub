@@ -80,7 +80,9 @@ describe("useSubtitleExport", () => {
     expect(files[0].items[1].content).toBe("<b>Tag 2</b>");
   });
 
-  it("clears tags on all items when selectedItemIds is empty", () => {
+  // Characterization (этап 0): фиксирует текущий баг — без выделения чистятся теги всего
+  // файла. Этап 1 перепишет тест: пустой список целей — no-op.
+  it("characterization: clears tags on all items when selectedItemIds is empty", () => {
     let files: SubtitleFile[] = [
       {
         ...mockFile,
