@@ -51,6 +51,7 @@ export const ru = {
   effect: "Эффект",
   content: "Текст субтитра",
   clearTagsBtn: "Очистка тегов (Ctrl+Alt+T)",
+  timecodeFormatError: "Формат: HH:MM:SS.mmm",
   none: "(Нет)",
 
   // SubtitleTable

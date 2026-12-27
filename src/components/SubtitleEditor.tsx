@@ -2,7 +2,7 @@ import { EDITOR_DEBOUNCE_MS } from "@constants";
 import { SubtitleEditorPatch, SubtitleItem } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
-import { FC, useCallback, useEffect, useRef, useState } from "react";
+import { FC, useCallback, useEffect, useId, useRef, useState } from "react";
 
 interface SubtitleEditorProps {
   item: SubtitleItem | null;
@@ -16,9 +16,55 @@ interface SubtitleEditorProps {
   t: TranslationSchema;
 }
 
-/** Validates timecode format HH:MM:SS.mmm — returns true if valid */
+type EditorField = keyof SubtitleEditorPatch;
+type EditorDraft = Record<EditorField, string>;
+
+const EDITOR_FIELDS: readonly EditorField[] = [
+  "startTime",
+  "endTime",
+  "style",
+  "actor",
+  "effect",
+  "content",
+];
+
+const EMPTY_DRAFT: EditorDraft = {
+  startTime: "",
+  endTime: "",
+  style: "",
+  actor: "",
+  effect: "",
+  content: "",
+};
+
+function getDraftFromItem(item: SubtitleItem | null): EditorDraft {
+  if (!item) return { ...EMPTY_DRAFT };
+  return {
+    startTime: item.startTime,
+    endTime: item.endTime,
+    style: item.style,
+    actor: item.actor,
+    effect: item.effect,
+    content: item.content,
+  };
+}
+
+/** Validates timecode format HH:MM:SS.mmm with hours 00-99, minutes/seconds 00-59. */
 function isValidTimecode(value: string): boolean {
-  return /^\d{2}:\d{2}:\d{2}\.\d{3}$/.test(value);
+  const match = /^(\d{2}):(\d{2}):(\d{2})\.(\d{3})$/.exec(value);
+  if (!match) return false;
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const seconds = Number(match[3]);
+
+  return (
+    hours >= 0 && hours <= 99 && minutes >= 0 && minutes <= 59 && seconds >= 0 && seconds <= 59
+  );
+}
+
+function isTimecodeField(field: EditorField): field is "startTime" | "endTime" {
+  return field === "startTime" || field === "endTime";
 }
 
 export const SubtitleEditor: FC<SubtitleEditorProps> = ({
@@ -32,109 +78,154 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   hasSelectedItems,
   t,
 }) => {
-  // Local state for all editable fields — decoupled from parent to enable debounce
-  const [localStartTime, setLocalStartTime] = useState("");
-  const [localEndTime, setLocalEndTime] = useState("");
-  const [localStyle, setLocalStyle] = useState("");
-  const [localActor, setLocalActor] = useState("");
-  const [localEffect, setLocalEffect] = useState("");
-  const [localContent, setLocalContent] = useState("");
+  const [draft, setDraft] = useState<EditorDraft>(() => getDraftFromItem(item));
 
-  // Timecode validation errors
-  const [startTimeError, setStartTimeError] = useState(false);
-  const [endTimeError, setEndTimeError] = useState(false);
+  const idPrefix = useId();
+  const fieldIds: Record<EditorField, string> = {
+    startTime: `${idPrefix}-start-time`,
+    endTime: `${idPrefix}-end-time`,
+    style: `${idPrefix}-style`,
+    actor: `${idPrefix}-actor`,
+    effect: `${idPrefix}-effect`,
+    content: `${idPrefix}-content`,
+  };
+  const startTimeErrorId = `${fieldIds.startTime}-error`;
+  const endTimeErrorId = `${fieldIds.endTime}-error`;
 
-  // Debounce timer ref
+  const latestItemRef = useRef<SubtitleItem | null>(item);
+  latestItemRef.current = item;
+
+  const prevItemRef = useRef<SubtitleItem | null>(item);
+  const sourceItemIdRef = useRef<string | null>(item?.id ?? null);
+  const pendingRef = useRef<SubtitleEditorPatch>({});
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Ref to accumulate pending changes to prevent stale closures during rapid multi-field updates
-  const pendingChangesRef = useRef<SubtitleEditorPatch>({});
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const contentRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Sync local state when the selected item changes from outside
-  useEffect(() => {
-    if (debounceRef.current) {
+  const flushPending = useCallback((): void => {
+    if (debounceRef.current !== null) {
       clearTimeout(debounceRef.current);
+      debounceRef.current = null;
     }
-    pendingChangesRef.current = {};
 
-    setLocalStartTime(item?.startTime ?? "");
-    setLocalEndTime(item?.endTime ?? "");
-    setLocalStyle(item?.style ?? "");
-    setLocalActor(item?.actor ?? "");
-    setLocalEffect(item?.effect ?? "");
-    setLocalContent(item?.content ?? "");
-    setStartTimeError(false);
-    setEndTimeError(false);
-  }, [item?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- reset on item change only
+    const pending = pendingRef.current;
+    if (Object.keys(pending).length === 0) return;
 
-  // Cleanup debounce on unmount
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-      pendingChangesRef.current = {};
-    };
+    pendingRef.current = {};
+    const sourceItemId = sourceItemIdRef.current;
+    if (sourceItemId !== null) {
+      onSaveRef.current(sourceItemId, pending);
+    }
   }, []);
 
+  const scheduleFlush = useCallback((): void => {
+    if (debounceRef.current !== null) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+
+    if (Object.keys(pendingRef.current).length === 0) return;
+
+    debounceRef.current = setTimeout(() => {
+      debounceRef.current = null;
+      flushPending();
+    }, EDITOR_DEBOUNCE_MS);
+  }, [flushPending]);
+
+  // Flush pending edits of the previous item and load the new item on id change,
+  // or sync external field updates for fields that are not being edited.
+  useEffect(() => {
+    const prevId = prevItemRef.current?.id ?? null;
+    const nextId = item?.id ?? null;
+
+    if (prevId !== nextId) {
+      flushPending();
+      pendingRef.current = {};
+      sourceItemIdRef.current = nextId;
+      setDraft(getDraftFromItem(item));
+      prevItemRef.current = item;
+      return;
+    }
+
+    if (item) {
+      const pending = pendingRef.current;
+      setDraft((prevDraft) => {
+        let nextDraft: EditorDraft | null = null;
+
+        for (const field of EDITOR_FIELDS) {
+          if (field in pending) continue;
+
+          const itemValue = item[field];
+          if ((nextDraft ?? prevDraft)[field] !== itemValue) {
+            if (nextDraft === null) {
+              nextDraft = { ...prevDraft };
+            }
+            nextDraft[field] = itemValue;
+          }
+        }
+
+        return nextDraft ?? prevDraft;
+      });
+    }
+
+    prevItemRef.current = item;
+  }, [item, flushPending]);
+
+  // Flush pending edits on unmount and always clear the debounce timer.
+  useEffect(() => {
+    return () => {
+      flushPending();
+    };
+  }, [flushPending]);
+
+  // Auto-grow the content textarea with its content.
+  useEffect(() => {
+    const textarea = contentRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    if (textarea.scrollHeight > 0) {
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+    }
+  }, [draft.content]);
+
   const handleChange = useCallback(
-    (field: keyof SubtitleEditorPatch, value: string): void => {
-      if (!item) return;
+    (field: EditorField, value: string): void => {
+      if (!latestItemRef.current) return;
 
-      // Update local state immediately for responsive UI
-      switch (field) {
-        case "startTime":
-          setLocalStartTime(value);
-          break;
-        case "endTime":
-          setLocalEndTime(value);
-          break;
-        case "style":
-          setLocalStyle(value);
-          break;
-        case "actor":
-          setLocalActor(value);
-          break;
-        case "effect":
-          setLocalEffect(value);
-          break;
-        case "content":
-          setLocalContent(value);
-          break;
-      }
+      setDraft((prevDraft) => ({ ...prevDraft, [field]: value }));
 
-      pendingChangesRef.current = { ...pendingChangesRef.current, [field]: value };
-
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-
-      // Debounce the save to parent with accumulated changes
-      debounceRef.current = setTimeout(() => {
-        onSave(item.id, pendingChangesRef.current);
-        pendingChangesRef.current = {};
-      }, EDITOR_DEBOUNCE_MS);
-    },
-    [item, onSave]
-  );
-
-  const handleTimecodeBlur = useCallback(
-    (field: "startTime" | "endTime") => {
-      const value = field === "startTime" ? localStartTime : localEndTime;
-      const setError = field === "startTime" ? setStartTimeError : setEndTimeError;
-
-      if (value && !isValidTimecode(value)) {
-        setError(true);
+      const invalidTimecode = isTimecodeField(field) && !isValidTimecode(value);
+      if (invalidTimecode) {
+        if (field in pendingRef.current) {
+          const nextPending = { ...pendingRef.current };
+          delete nextPending[field];
+          pendingRef.current = nextPending;
+        }
       } else {
-        setError(false);
+        pendingRef.current = { ...pendingRef.current, [field]: value };
       }
+
+      scheduleFlush();
     },
-    [localStartTime, localEndTime]
+    [scheduleFlush]
   );
+
+  const hasItem = item !== null;
+  const startTimeError = hasItem && !isValidTimecode(draft.startTime);
+  const endTimeError = hasItem && !isValidTimecode(draft.endTime);
 
   const timecodeInputClass = (hasError: boolean): string =>
-    `w-full bg-surface-container-lowest border font-mono-md text-mono-md text-primary px-3 py-1.5 rounded focus:ring-0 focus:outline-none disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed ${
+    `w-full bg-surface-container-lowest border font-mono-md text-mono-md text-primary px-3 py-1.5 rounded focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed ${
       hasError ? "border-error focus:border-error" : "border-outline-variant focus:border-primary"
     }`;
+
+  const selectClass =
+    "w-full bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 cursor-pointer disabled:bg-surface-container disabled:cursor-not-allowed";
+
+  const disabledFieldClass =
+    "w-full bg-surface-container border border-outline-variant font-body-sm text-body-sm text-on-surface-variant/40 px-3 py-1.5 rounded select-none cursor-not-allowed";
 
   return (
     <section className="bg-surface-container-high border-b border-outline-variant p-4 z-30 editor-pane-shadow">
@@ -142,37 +233,63 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
         {/* Timing Fields */}
         <div className="flex gap-3">
           <div className="w-28 md:w-32 flex-shrink-0">
-            <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
+            <label
+              htmlFor={fieldIds.startTime}
+              className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase"
+            >
               {t.startTime}
             </label>
             <input
+              id={fieldIds.startTime}
+              name="startTime"
               type="text"
-              value={localStartTime}
+              autoComplete="off"
+              value={draft.startTime}
               disabled={!item}
               onChange={(e) => handleChange("startTime", e.target.value)}
-              onBlur={() => handleTimecodeBlur("startTime")}
               placeholder="00:00:00.000"
+              aria-invalid={startTimeError}
+              aria-describedby={startTimeError ? startTimeErrorId : undefined}
               className={timecodeInputClass(startTimeError)}
             />
             {startTimeError && (
-              <span className="text-error text-[10px] mt-0.5 block">HH:MM:SS.mmm</span>
+              <span
+                id={startTimeErrorId}
+                role="alert"
+                className="text-error text-[10px] mt-0.5 block"
+              >
+                {t.timecodeFormatError}
+              </span>
             )}
           </div>
           <div className="w-28 md:w-32 flex-shrink-0">
-            <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
+            <label
+              htmlFor={fieldIds.endTime}
+              className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase"
+            >
               {t.endTime}
             </label>
             <input
+              id={fieldIds.endTime}
+              name="endTime"
               type="text"
-              value={localEndTime}
+              autoComplete="off"
+              value={draft.endTime}
               disabled={!item}
               onChange={(e) => handleChange("endTime", e.target.value)}
-              onBlur={() => handleTimecodeBlur("endTime")}
               placeholder="00:00:00.000"
+              aria-invalid={endTimeError}
+              aria-describedby={endTimeError ? endTimeErrorId : undefined}
               className={timecodeInputClass(endTimeError)}
             />
             {endTimeError && (
-              <span className="text-error text-[10px] mt-0.5 block">HH:MM:SS.mmm</span>
+              <span
+                id={endTimeErrorId}
+                role="alert"
+                className="text-error text-[10px] mt-0.5 block"
+              >
+                {t.timecodeFormatError}
+              </span>
             )}
           </div>
         </div>
@@ -180,15 +297,20 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
         {/* ASS-specific Fields */}
         <div className="flex gap-3">
           <div className="w-28 md:w-32 flex-shrink-0">
-            <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
+            <label
+              htmlFor={fieldIds.style}
+              className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase"
+            >
               {t.style}
             </label>
             {isAssFile ? (
               <select
-                value={localStyle}
+                id={fieldIds.style}
+                name="style"
+                value={draft.style}
                 disabled={!item}
                 onChange={(e) => handleChange("style", e.target.value)}
-                className="w-full bg-surface-container-lowest border border-outline-variant font-mono-sm text-mono-sm text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none cursor-pointer disabled:bg-surface-container disabled:cursor-not-allowed"
+                className={selectClass}
               >
                 <option value="">{t.none}</option>
                 {availableStyles.map((s) => (
@@ -196,30 +318,38 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
                     {s}
                   </option>
                 ))}
-                {localStyle && !availableStyles.includes(localStyle) && (
-                  <option value={localStyle}>{localStyle}</option>
+                {draft.style && !availableStyles.includes(draft.style) && (
+                  <option value={draft.style}>{draft.style}</option>
                 )}
               </select>
             ) : (
               <input
+                id={fieldIds.style}
+                name="style"
                 type="text"
-                value={localStyle}
+                autoComplete="off"
+                value={draft.style}
                 disabled
                 placeholder="N/A"
-                className="w-full bg-surface-container border border-outline-variant font-mono-sm text-mono-sm text-on-surface-variant/40 px-3 py-1.5 rounded select-none cursor-not-allowed"
+                className={disabledFieldClass}
               />
             )}
           </div>
           <div className="w-32 md:w-40 flex-shrink-0">
-            <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
+            <label
+              htmlFor={fieldIds.actor}
+              className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase"
+            >
               {t.actor}
             </label>
             {isAssFile ? (
               <select
-                value={localActor}
+                id={fieldIds.actor}
+                name="actor"
+                value={draft.actor}
                 disabled={!item}
                 onChange={(e) => handleChange("actor", e.target.value)}
-                className="w-full bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none cursor-pointer disabled:bg-surface-container disabled:cursor-not-allowed"
+                className={selectClass}
               >
                 <option value="">{t.none}</option>
                 {availableActors.map((a) => (
@@ -227,30 +357,38 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
                     {a}
                   </option>
                 ))}
-                {localActor && !availableActors.includes(localActor) && (
-                  <option value={localActor}>{localActor}</option>
+                {draft.actor && !availableActors.includes(draft.actor) && (
+                  <option value={draft.actor}>{draft.actor}</option>
                 )}
               </select>
             ) : (
               <input
+                id={fieldIds.actor}
+                name="actor"
                 type="text"
-                value={localActor}
+                autoComplete="off"
+                value={draft.actor}
                 disabled
                 placeholder="N/A"
-                className="w-full bg-surface-container border border-outline-variant font-body-sm text-body-sm text-on-surface-variant/40 px-3 py-1.5 rounded select-none cursor-not-allowed"
+                className={disabledFieldClass}
               />
             )}
           </div>
           <div className="w-32 md:w-40 flex-shrink-0">
-            <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
+            <label
+              htmlFor={fieldIds.effect}
+              className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase"
+            >
               {t.effect}
             </label>
             {isAssFile ? (
               <select
-                value={localEffect}
+                id={fieldIds.effect}
+                name="effect"
+                value={draft.effect}
                 disabled={!item}
                 onChange={(e) => handleChange("effect", e.target.value)}
-                className="w-full bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none cursor-pointer disabled:bg-surface-container disabled:cursor-not-allowed"
+                className={selectClass}
               >
                 <option value="">{t.none}</option>
                 {availableEffects.map((ef) => (
@@ -258,17 +396,20 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
                     {ef}
                   </option>
                 ))}
-                {localEffect && !availableEffects.includes(localEffect) && (
-                  <option value={localEffect}>{localEffect}</option>
+                {draft.effect && !availableEffects.includes(draft.effect) && (
+                  <option value={draft.effect}>{draft.effect}</option>
                 )}
               </select>
             ) : (
               <input
+                id={fieldIds.effect}
+                name="effect"
                 type="text"
-                value={localEffect}
+                autoComplete="off"
+                value={draft.effect}
                 disabled
                 placeholder="N/A"
-                className="w-full bg-surface-container border border-outline-variant font-body-sm text-body-sm text-on-surface-variant/40 px-3 py-1.5 rounded select-none cursor-not-allowed"
+                className={disabledFieldClass}
               />
             )}
           </div>
@@ -276,16 +417,23 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
 
         {/* Content Field */}
         <div className="flex-grow">
-          <label className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase">
+          <label
+            htmlFor={fieldIds.content}
+            className="block font-label-caps text-label-caps text-on-surface-variant mb-1 uppercase"
+          >
             {t.content}
           </label>
-          <input
-            type="text"
-            value={localContent}
+          <textarea
+            ref={contentRef}
+            id={fieldIds.content}
+            name="content"
+            rows={1}
+            autoComplete="off"
+            value={draft.content}
             disabled={!item}
             onChange={(e) => handleChange("content", e.target.value)}
             placeholder={item ? t.content : ""}
-            className="w-full bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed"
+            className="w-full min-h-[34px] max-h-40 resize-none overflow-y-auto whitespace-pre-wrap bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface px-3 py-1.5 rounded focus:border-primary focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:bg-surface-container disabled:text-on-surface-variant/40 disabled:cursor-not-allowed"
           />
         </div>
 
