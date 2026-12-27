@@ -15,6 +15,7 @@ const mockItems: SubtitleItem[] = [
     effect: "",
     content: "Sign text",
     status: "confirmed_sign",
+    manualDecision: "none",
   },
   {
     id: "2",
@@ -26,6 +27,7 @@ const mockItems: SubtitleItem[] = [
     effect: "",
     content: "Suspected text",
     status: "suspected",
+    manualDecision: "none",
   },
   {
     id: "3",
@@ -37,6 +39,7 @@ const mockItems: SubtitleItem[] = [
     effect: "",
     content: "Normal text",
     status: "normal",
+    manualDecision: "none",
   },
 ];
 

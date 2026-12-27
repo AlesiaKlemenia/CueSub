@@ -19,6 +19,7 @@ const mockItem: SubtitleItem = {
   effect: "",
   content: "Original Content",
   status: "normal",
+  manualDecision: "none",
 };
 
 describe("SubtitleEditor", () => {
@@ -46,7 +47,7 @@ describe("SubtitleEditor", () => {
         availableActors={["Actor 1", "Actor 2"]}
         availableEffects={["Fade", "Banner"]}
         isAssFile={true}
-        hasActiveFile={true}
+        hasSelectedItems={true}
         t={translations.ru}
       />
     );
@@ -64,8 +65,7 @@ describe("SubtitleEditor", () => {
     });
 
     expect(handleSave).toHaveBeenCalledTimes(1);
-    expect(handleSave).toHaveBeenCalledWith({
-      ...mockItem,
+    expect(handleSave).toHaveBeenCalledWith("sub-1", {
       startTime: "00:02:00.000",
       content: "Updated Content",
     });
@@ -86,7 +86,7 @@ describe("SubtitleEditor", () => {
         availableActors={["Actor 1", "Actor 2"]}
         availableEffects={["Fade", "Banner"]}
         isAssFile={true}
-        hasActiveFile={true}
+        hasSelectedItems={true}
         t={translations.ru}
       />
     );
@@ -104,6 +104,7 @@ describe("SubtitleEditor", () => {
       effect: "",
       content: "Item 2 Content",
       status: "normal",
+      manualDecision: "none",
     };
 
     rerender(
@@ -115,7 +116,7 @@ describe("SubtitleEditor", () => {
         availableActors={["Actor 1", "Actor 2"]}
         availableEffects={["Fade", "Banner"]}
         isAssFile={true}
-        hasActiveFile={true}
+        hasSelectedItems={true}
         t={translations.ru}
       />
     );
@@ -141,7 +142,7 @@ describe("SubtitleEditor", () => {
         availableActors={["Actor 1", "Actor 2"]}
         availableEffects={["Fade", "Banner"]}
         isAssFile={true}
-        hasActiveFile={true}
+        hasSelectedItems={true}
         t={translations.ru}
       />
     );
@@ -160,8 +161,7 @@ describe("SubtitleEditor", () => {
       jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
     });
 
-    expect(handleSave).toHaveBeenCalledWith({
-      ...mockItem,
+    expect(handleSave).toHaveBeenCalledWith("sub-1", {
       actor: "Actor 2",
       effect: "Banner",
     });
@@ -180,7 +180,7 @@ describe("SubtitleEditor", () => {
         availableActors={[]}
         availableEffects={[]}
         isAssFile={false}
-        hasActiveFile={true}
+        hasSelectedItems={true}
         t={translations.ru}
       />
     );
@@ -190,5 +190,45 @@ describe("SubtitleEditor", () => {
     for (const input of disabledInputs) {
       expect(input).toBeDisabled();
     }
+  });
+
+  it("disables Clear Tags when there is no active item and no selection", () => {
+    render(
+      <SubtitleEditor
+        item={null}
+        onSave={jest.fn()}
+        onClearTags={jest.fn()}
+        availableStyles={[]}
+        availableActors={[]}
+        availableEffects={[]}
+        isAssFile={false}
+        hasSelectedItems={false}
+        t={translations.ru}
+      />
+    );
+
+    expect(screen.getByTitle(translations.ru.clearTagsBtn)).toBeDisabled();
+  });
+
+  it("enables Clear Tags when rows are selected even without an active item", () => {
+    const handleClearTags = jest.fn();
+    render(
+      <SubtitleEditor
+        item={null}
+        onSave={jest.fn()}
+        onClearTags={handleClearTags}
+        availableStyles={[]}
+        availableActors={[]}
+        availableEffects={[]}
+        isAssFile={false}
+        hasSelectedItems={true}
+        t={translations.ru}
+      />
+    );
+
+    const button = screen.getByTitle(translations.ru.clearTagsBtn);
+    expect(button).not.toBeDisabled();
+    fireEvent.click(button);
+    expect(handleClearTags).toHaveBeenCalledTimes(1);
   });
 });

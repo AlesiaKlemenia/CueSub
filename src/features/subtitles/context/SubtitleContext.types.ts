@@ -1,5 +1,6 @@
 import {
   StatusSort,
+  SubtitleEditorPatch,
   SubtitleFile,
   SubtitleItem,
   SupportedEncoding,
@@ -49,7 +50,9 @@ export interface SubtitleContextType {
   handleToggleStatus: (id: string, isShift?: boolean) => void;
   handleConfirmRow: (id: string) => void;
   handleIgnoreRow: (id: string) => void;
-  handleSaveEditor: (updatedItem: SubtitleItem) => void;
+  handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
+  /** Clears tags on selected rows, otherwise on the row open in the editor. */
+  handleClearTags: () => void;
   setSelectedItemId: (id: string | null) => void;
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
 }

@@ -10,15 +10,9 @@ export interface AppWorkspaceProps {
   sidebarVisible: boolean;
   t: TranslationSchema;
   handleExport: () => void;
-  handleClearAllTags: () => void;
 }
 
-export const AppWorkspace: FC<AppWorkspaceProps> = ({
-  sidebarVisible,
-  t,
-  handleExport,
-  handleClearAllTags,
-}) => {
+export const AppWorkspace: FC<AppWorkspaceProps> = ({ sidebarVisible, t, handleExport }) => {
   const {
     activeFile,
     activeFileId,
@@ -36,6 +30,7 @@ export const AppWorkspace: FC<AppWorkspaceProps> = ({
     setSelectedItemId,
     setSelectedItemIds,
     handleSaveEditor,
+    handleClearTags,
     handleDeleteFile,
     handleRowMouseDown,
     handleRowMouseEnter,
@@ -103,12 +98,12 @@ export const AppWorkspace: FC<AppWorkspaceProps> = ({
         <SubtitleEditor
           item={activeItem}
           onSave={handleSaveEditor}
-          onClearTags={handleClearAllTags}
+          onClearTags={handleClearTags}
           availableStyles={availableStyles}
           availableActors={availableActors}
           availableEffects={availableEffects}
           isAssFile={isAssFile}
-          hasActiveFile={!!activeFileId}
+          hasSelectedItems={selectedItemIds.length > 0}
           t={t}
         />
 
@@ -120,7 +115,7 @@ export const AppWorkspace: FC<AppWorkspaceProps> = ({
           selectedItemIds={selectedItemIds}
           anchorItemId={anchorItemId}
           handleExport={handleExport}
-          handleClearAllTags={handleClearAllTags}
+          handleClearAllTags={handleClearTags}
           setSelectedItemId={setSelectedItemId}
           setSelectedItemIds={setSelectedItemIds}
           isAssFile={isAssFile}

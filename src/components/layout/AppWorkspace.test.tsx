@@ -44,6 +44,7 @@ describe("AppWorkspace", () => {
       setSelectedItemId: jest.fn(),
       setSelectedItemIds: jest.fn(),
       handleSaveEditor: jest.fn(),
+      handleClearTags: jest.fn(),
       handleDeleteFile: jest.fn(),
       handleRowMouseDown: jest.fn(),
       handleRowMouseEnter: jest.fn(),
@@ -54,14 +55,7 @@ describe("AppWorkspace", () => {
   });
 
   it("renders SubtitleEditor and SubtitleTableContainer connected to context", () => {
-    render(
-      <AppWorkspace
-        sidebarVisible={true}
-        t={translations.ru}
-        handleExport={jest.fn()}
-        handleClearAllTags={jest.fn()}
-      />
-    );
+    render(<AppWorkspace sidebarVisible={true} t={translations.ru} handleExport={jest.fn()} />);
 
     expect(screen.getByTestId("subtitle-editor-mock")).toBeInTheDocument();
     expect(screen.getByTestId("subtitle-table-mock")).toBeInTheDocument();

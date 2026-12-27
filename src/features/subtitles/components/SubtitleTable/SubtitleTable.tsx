@@ -87,6 +87,9 @@ const MemoizedTableRow = memo(
       } else if (itemStatus === "suspected") {
         rowClass +=
           "bg-orange-500/10 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 hover:bg-orange-500/20 ";
+      } else if (itemStatus === "ignored") {
+        rowClass +=
+          "bg-surface-container/70 text-on-surface-variant hover:bg-surface-container-high ";
       } else {
         rowClass += "text-on-background hover:bg-surface-container-high ";
       }

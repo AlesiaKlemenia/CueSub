@@ -1,4 +1,7 @@
-import { SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
+import { RuleStatus, SubtitleItem, ValidationRulesConfig } from "@types";
+
+/** Item fields required to evaluate validation rules. */
+type RuleCheckItem = Omit<SubtitleItem, "status" | "manualDecision">;
 
 // Keywords for the built-in "signs" check
 const SIGN_KEYWORDS = ["sign", "signs", "text", "надпись", "надписи", "текст"];
@@ -56,10 +59,7 @@ export function hasSovetRomanticaTags(content: string): boolean {
  * Validates a subtitle item and returns its rule-based status.
  * This does NOT account for user overrides which are handled at the state layer.
  */
-export function calculateStatus(
-  item: Omit<SubtitleItem, "status">,
-  config: ValidationRulesConfig
-): SubtitleStatus {
+export function calculateStatus(item: RuleCheckItem, config: ValidationRulesConfig): RuleStatus {
   try {
     // 1. SovetRomantica rule (takes ultimate precedence when enabled)
     if (config.sovetRomantica) {
@@ -119,7 +119,7 @@ export function stripTags(content: string): string {
  * Returns a list of reasons/rules that flag this item as suspected or confirmed.
  */
 export function getValidationReasons(
-  item: Omit<SubtitleItem, "status">,
+  item: RuleCheckItem,
   config: ValidationRulesConfig,
   t?: Record<string, string>
 ): string[] {

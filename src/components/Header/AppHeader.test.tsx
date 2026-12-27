@@ -36,6 +36,7 @@ const mockFile: SubtitleFile = {
       actor: "",
       effect: "",
       status: "confirmed_sign",
+      manualDecision: "none",
     },
   ],
 };

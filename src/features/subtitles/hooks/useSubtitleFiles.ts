@@ -1,7 +1,7 @@
 import {
   StatusSort,
+  SubtitleEditorPatch,
   SubtitleFile,
-  SubtitleItem,
   SupportedEncoding,
   ValidationRulesConfig,
 } from "@types";
@@ -37,11 +37,8 @@ export interface UseSubtitleFilesReturn {
   handleToggleStatus: (id: string, selectedItemIds: string[], isShift?: boolean) => void;
   handleConfirmRow: (id: string, selectedItemIds: string[]) => void;
   handleIgnoreRow: (id: string, selectedItemIds: string[]) => void;
-  handleSaveEditor: (
-    updatedItem: SubtitleItem,
-    activeItem: SubtitleItem | null,
-    selectedItemIds: string[]
-  ) => void;
+  handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
+  handleClearTags: (targetIds: string[]) => void;
 }
 
 export function useSubtitleFiles(
@@ -88,12 +85,17 @@ export function useSubtitleFiles(
     t,
   });
 
-  const { handleToggleStatus, handleConfirmRow, handleIgnoreRow, handleSaveEditor } =
-    useSubtitleItemsManager({
-      activeFileId,
-      setFiles,
-      validationConfig,
-    });
+  const {
+    handleToggleStatus,
+    handleConfirmRow,
+    handleIgnoreRow,
+    handleSaveEditor,
+    handleClearTags,
+  } = useSubtitleItemsManager({
+    activeFileId,
+    setFiles,
+    validationConfig,
+  });
 
   return {
     files,
@@ -119,5 +121,6 @@ export function useSubtitleFiles(
     handleConfirmRow,
     handleIgnoreRow,
     handleSaveEditor,
+    handleClearTags,
   };
 }

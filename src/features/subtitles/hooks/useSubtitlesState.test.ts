@@ -1,23 +1,29 @@
 import { act, renderHook } from "@testing-library/react";
-import { SubtitleFile, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
+import { ManualDecision, SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
 
 import { revalidateItems, useSubtitlesState } from "./useSubtitlesState";
 
+const createItem = (
+  id: string,
+  content: string,
+  overrides: Partial<SubtitleItem> = {}
+): SubtitleItem => ({
+  id,
+  index: 1,
+  startTime: "00:00:01.000",
+  endTime: "00:00:03.000",
+  style: "Default",
+  actor: "",
+  effect: "",
+  content,
+  status: "normal",
+  manualDecision: "none",
+  ...overrides,
+});
+
 describe("revalidateItems", () => {
-  test("should clear suspected status when validation rule is disabled and no manual override", () => {
-    const items: SubtitleItem[] = [
-      {
-        id: "1",
-        index: 1,
-        startTime: "00:00:01.000",
-        endTime: "00:00:03.000",
-        style: "Default",
-        actor: "",
-        effect: "",
-        content: "CAPS ONLY TEXT",
-        status: "suspected",
-      },
-    ];
+  test("recalculates suspected status when validation rule is disabled and there is no manual decision", () => {
+    const items: SubtitleItem[] = [createItem("1", "CAPS ONLY TEXT", { status: "suspected" })];
 
     const config: ValidationRulesConfig = {
       uppercaseOnly: false,
@@ -25,24 +31,28 @@ describe("revalidateItems", () => {
       sovetRomantica: false,
     };
 
-    const overrides = new Map<string, SubtitleStatus>();
-    const revalidated = revalidateItems(items, config, overrides);
+    const revalidated = revalidateItems(items, config);
     expect(revalidated[0].status).toBe("normal");
   });
 
-  test("should preserve manual override status regardless of rules engine calculation", () => {
+  test("recalculates normal items when rules now flag them", () => {
+    const items: SubtitleItem[] = [createItem("1", "CAPS ONLY TEXT", { status: "normal" })];
+    const config: ValidationRulesConfig = {
+      uppercaseOnly: true,
+      containsTags: false,
+      sovetRomantica: false,
+    };
+
+    const revalidated = revalidateItems(items, config);
+    expect(revalidated[0].status).toBe("suspected");
+  });
+
+  test("preserves confirmed_sign manual decision regardless of rules engine calculation", () => {
     const items: SubtitleItem[] = [
-      {
-        id: "1",
-        index: 1,
-        startTime: "00:00:01.000",
-        endTime: "00:00:03.000",
-        style: "Default",
-        actor: "",
-        effect: "",
-        content: "normal text",
-        status: "normal",
-      },
+      createItem("1", "normal text", {
+        status: "confirmed_sign",
+        manualDecision: "confirmed_sign",
+      }),
     ];
 
     const config: ValidationRulesConfig = {
@@ -51,33 +61,53 @@ describe("revalidateItems", () => {
       sovetRomantica: false,
     };
 
-    const overrides = new Map<string, SubtitleStatus>([["1", "confirmed_sign"]]);
-    const revalidated = revalidateItems(items, config, overrides);
+    const revalidated = revalidateItems(items, config);
     expect(revalidated[0].status).toBe("confirmed_sign");
+    expect(revalidated[0].manualDecision).toBe("confirmed_sign");
+  });
+
+  test("preserves ignored manual decision even if rules would flag the item", () => {
+    const items: SubtitleItem[] = [
+      createItem("1", "Hello", {
+        style: "Signs",
+        status: "ignored",
+        manualDecision: "ignored",
+      }),
+    ];
+
+    const config: ValidationRulesConfig = {
+      uppercaseOnly: true,
+      containsTags: true,
+      sovetRomantica: true,
+    };
+
+    const revalidated = revalidateItems(items, config);
+    expect(revalidated[0].status).toBe("ignored");
+    expect(revalidated[0].manualDecision).toBe("ignored");
+  });
+
+  test("returns the same item reference when status does not change", () => {
+    const items: SubtitleItem[] = [createItem("1", "hello world")];
+    const config: ValidationRulesConfig = {
+      uppercaseOnly: true,
+      containsTags: true,
+      sovetRomantica: false,
+    };
+
+    const revalidated = revalidateItems(items, config);
+    expect(revalidated[0]).toBe(items[0]);
   });
 });
 
-describe("useSubtitlesState manualOverridesRef lifecycle", () => {
+describe("useSubtitlesState manual decisions lifecycle", () => {
   const createMockFile = (id: string, name: string): SubtitleFile => ({
     id,
     name,
     encoding: "utf-8",
-    items: [
-      {
-        id: `item-${id}-1`,
-        index: 1,
-        startTime: "00:00:01.000",
-        endTime: "00:00:03.000",
-        style: "Default",
-        actor: "",
-        effect: "",
-        content: "sample line",
-        status: "normal",
-      },
-    ],
+    items: [createItem(`item-${id}-1`, "sample line")],
   });
 
-  it("should clear manual overrides when a file is deleted", () => {
+  it("persists manual decisions when a file is deleted", () => {
     const { result } = renderHook(() => useSubtitlesState());
 
     const file1 = createMockFile("file-1", "file1.srt");
@@ -88,12 +118,10 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
       result.current.handleSwitchFile("file-1");
     });
 
-    // Mark item with manual override
     act(() => {
       result.current.handleConfirmRow("item-file-1-1");
     });
 
-    // Delete file
     act(() => {
       result.current.handleDeleteFile("file-1");
     });
@@ -102,7 +130,7 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
     expect(result.current.files[0].id).toBe("file-2");
   });
 
-  it("should clear manual overrides when switching files", () => {
+  it("persists manual decisions when switching files", () => {
     const { result } = renderHook(() => useSubtitlesState());
 
     const file1 = createMockFile("file-1", "file1.srt");
@@ -113,23 +141,20 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
       result.current.handleSwitchFile("file-1");
     });
 
-    // Set an override
     act(() => {
       result.current.handleToggleStatus("item-file-1-1");
     });
 
-    // Switch file
     act(() => {
       result.current.handleSwitchFile("file-2");
     });
 
     expect(result.current.activeFileId).toBe("file-2");
+    expect(result.current.files[0].items[0].status).toBe("confirmed_sign");
+    expect(result.current.files[0].items[0].manualDecision).toBe("confirmed_sign");
   });
 
-  // Characterization (этап 0): фиксирует текущий баг — ручная отметка теряется после
-  // переключения на другой файл и обратно, если затем срабатывает ревалидация.
-  // Этап 1 перепишет тест: manualDecision хранится в item и переживает смену файла/правил.
-  it("characterization: manual mark is lost after switching files and changing rules", () => {
+  it("keeps manual mark after switching files and changing rules", () => {
     const { result } = renderHook(() => useSubtitlesState());
 
     const file1 = createMockFile("file-1", "file1.srt");
@@ -147,8 +172,12 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
 
     act(() => {
       result.current.handleSwitchFile("file-2");
+    });
+    expect(result.current.activeFileId).toBe("file-2");
+    act(() => {
       result.current.handleSwitchFile("file-1");
     });
+    expect(result.current.activeFileId).toBe("file-1");
 
     act(() => {
       result.current.setValidationConfig({
@@ -158,7 +187,157 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
       });
     });
 
-    expect(result.current.activeFile?.items[0].status).toBe("normal");
+    expect(result.current.activeFile?.items[0].status).toBe("confirmed_sign");
+    expect(result.current.activeFile?.items[0].manualDecision).toBe("confirmed_sign");
+  });
+
+  it("keeps ignored decision after changing rules", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+    const file = createMockFile("file-1", "file1.srt");
+    file.items[0] = {
+      ...file.items[0],
+      content: "HELLO WORLD",
+      status: "suspected",
+      manualDecision: "none" as ManualDecision,
+    };
+
+    act(() => {
+      result.current.setFiles([file]);
+      result.current.handleSwitchFile("file-1");
+    });
+
+    act(() => {
+      result.current.handleIgnoreRow("item-file-1-1");
+    });
+    expect(result.current.activeFile?.items[0].status).toBe("ignored");
+
+    act(() => {
+      result.current.setValidationConfig({
+        uppercaseOnly: true,
+        containsTags: false,
+        sovetRomantica: true,
+      });
+    });
+
+    expect(result.current.activeFile?.items[0].status).toBe("ignored");
+    expect(result.current.activeFile?.items[0].manualDecision).toBe("ignored");
+  });
+
+  it("handleSaveEditor changes only the source item even when multiple rows are selected", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+    const file: SubtitleFile = {
+      id: "file-1",
+      name: "file1.srt",
+      encoding: "utf-8",
+      items: [
+        createItem("item-1", "hello", { index: 1 }),
+        createItem("item-2", "world", { index: 2 }),
+      ],
+    };
+
+    act(() => {
+      result.current.setFiles([file]);
+      result.current.handleSwitchFile("file-1");
+    });
+    act(() => {
+      result.current.setSelectedItemId("item-1");
+      result.current.setSelectedItemIds(["item-1", "item-2"]);
+    });
+
+    act(() => {
+      result.current.handleSaveEditor("item-1", { content: "changed" });
+    });
+
+    expect(result.current.activeFile?.items[0].content).toBe("changed");
+    expect(result.current.activeFile?.items[1].content).toBe("world");
+  });
+
+  it("handleClearTags clears tags only on selected items", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+    const file: SubtitleFile = {
+      id: "file-1",
+      name: "file1.srt",
+      encoding: "utf-8",
+      items: [
+        createItem("item-1", "<i>One</i>", { index: 1 }),
+        createItem("item-2", "<b>Two</b>", { index: 2 }),
+        createItem("item-3", "<u>Three</u>", { index: 3 }),
+      ],
+    };
+
+    act(() => {
+      result.current.setFiles([file]);
+      result.current.handleSwitchFile("file-1");
+    });
+    act(() => {
+      result.current.setSelectedItemId("item-1");
+      result.current.setSelectedItemIds(["item-1", "item-2"]);
+    });
+
+    act(() => {
+      result.current.handleClearTags();
+    });
+
+    expect(result.current.activeFile?.items.map((i) => i.content)).toEqual([
+      "One",
+      "Two",
+      "<u>Three</u>",
+    ]);
+  });
+
+  it("handleClearTags without selection clears tags only on the active item", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+    const file: SubtitleFile = {
+      id: "file-1",
+      name: "file1.srt",
+      encoding: "utf-8",
+      items: [
+        createItem("item-1", "<i>One</i>", { index: 1 }),
+        createItem("item-2", "<b>Two</b>", { index: 2 }),
+      ],
+    };
+
+    act(() => {
+      result.current.setFiles([file]);
+      result.current.handleSwitchFile("file-1");
+    });
+    act(() => {
+      result.current.setSelectedItemId("item-1");
+      result.current.setSelectedItemIds([]);
+    });
+
+    act(() => {
+      result.current.handleClearTags();
+    });
+
+    expect(result.current.activeFile?.items.map((i) => i.content)).toEqual(["One", "<b>Two</b>"]);
+  });
+
+  it("handleClearTags without selection and active item is a no-op", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+    const file: SubtitleFile = {
+      id: "file-1",
+      name: "file1.srt",
+      encoding: "utf-8",
+      items: [createItem("item-1", "<i>One</i>", { index: 1 })],
+    };
+
+    act(() => {
+      result.current.setFiles([file]);
+      result.current.handleSwitchFile("file-1");
+    });
+    act(() => {
+      result.current.setSelectedItemId(null);
+      result.current.setSelectedItemIds([]);
+    });
+
+    const before = result.current.activeFile;
+    act(() => {
+      result.current.handleClearTags();
+    });
+
+    expect(result.current.activeFile).toBe(before);
+    expect(result.current.activeFile?.items[0].content).toBe("<i>One</i>");
   });
 
   it("should clear all files and reset activeFileId on handleClearAllFiles", () => {
@@ -184,7 +363,7 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
     expect(result.current.activeFileId).toBeNull();
   });
 
-  it("should clear manual overrides when handleUploadFiles is invoked", async () => {
+  it("keeps state consistent when handleUploadFiles is invoked after a manual decision", async () => {
     const { result } = renderHook(() => useSubtitlesState());
 
     const file1 = createMockFile("file-1", "file1.srt");
@@ -194,7 +373,6 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
       result.current.handleSwitchFile("file-1");
     });
 
-    // Add a manual override
     act(() => {
       result.current.handleToggleStatus("item-file-1-1");
     });
@@ -218,7 +396,6 @@ describe("useSubtitlesState manualOverridesRef lifecycle", () => {
       });
     });
 
-    // Ensure the state continues to function cleanly with no stale overrides
     expect(result.current.files.length).toBeGreaterThanOrEqual(1);
   });
 });

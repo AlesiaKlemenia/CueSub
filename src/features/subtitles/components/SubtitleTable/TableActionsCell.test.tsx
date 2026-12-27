@@ -30,18 +30,28 @@ describe("TableActionsCell", () => {
     effect: "",
     content: "SUSPECTED TEXT",
     status: "suspected",
+    manualDecision: "none",
   };
 
   const confirmedItem: SubtitleItem = {
     ...suspectedItem,
     id: "item-2",
     status: "confirmed_sign",
+    manualDecision: "none",
   };
 
   const normalItem: SubtitleItem = {
     ...suspectedItem,
     id: "item-3",
     status: "normal",
+    manualDecision: "none",
+  };
+
+  const ignoredItem: SubtitleItem = {
+    ...suspectedItem,
+    id: "item-4",
+    status: "ignored",
+    manualDecision: "ignored",
   };
 
   test("renders confirm and ignore buttons for suspected item", () => {
@@ -135,6 +145,20 @@ describe("TableActionsCell", () => {
     const { container } = render(
       <TableActionsCell
         item={normalItem}
+        validationConfig={defaultConfig}
+        onConfirmRow={jest.fn()}
+        onIgnoreRow={jest.fn()}
+        t={ru}
+      />
+    );
+
+    expect(container.firstChild).toBeNull();
+  });
+
+  test("renders nothing for ignored item", () => {
+    const { container } = render(
+      <TableActionsCell
+        item={ignoredItem}
         validationConfig={defaultConfig}
         onConfirmRow={jest.fn()}
         onIgnoreRow={jest.fn()}

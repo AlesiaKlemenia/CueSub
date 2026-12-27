@@ -42,6 +42,7 @@ describe("assSerializer", () => {
           effect: "Banner",
           content: "Second Sign",
           status: "confirmed_sign",
+          manualDecision: "none",
         },
         {
           id: "1",
@@ -53,6 +54,7 @@ describe("assSerializer", () => {
           effect: "",
           content: "First Sign\nLine 2",
           status: "confirmed_sign",
+          manualDecision: "none",
         },
       ];
 
@@ -83,6 +85,7 @@ describe("assSerializer", () => {
           effect: "[Comment] Note",
           content: "Comment text",
           status: "confirmed_sign",
+          manualDecision: "none",
         },
       ];
 

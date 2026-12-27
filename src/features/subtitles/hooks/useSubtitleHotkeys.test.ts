@@ -15,6 +15,7 @@ describe("useSubtitleHotkeys", () => {
       effect: "",
       content: "First line",
       status: "normal",
+      manualDecision: "none",
     },
     {
       id: "2",
@@ -26,6 +27,7 @@ describe("useSubtitleHotkeys", () => {
       effect: "",
       content: "Second line",
       status: "normal",
+      manualDecision: "none",
     },
   ];
 

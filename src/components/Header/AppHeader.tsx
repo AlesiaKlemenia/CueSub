@@ -25,15 +25,9 @@ export const AppHeader: FC<AppHeaderProps> = ({
   t,
   exportHook,
 }) => {
-  const { activeFile, statusSort, setStatusSort, setFiles, validationConfig, selectedItemIds } =
-    useSubtitles();
+  const { activeFile, statusSort, setStatusSort, setFiles, validationConfig } = useSubtitles();
 
-  const internalExportHook = useSubtitleExport(
-    activeFile,
-    setFiles,
-    validationConfig,
-    selectedItemIds
-  );
+  const internalExportHook = useSubtitleExport(activeFile, setFiles, validationConfig);
 
   const exportActions = exportHook ?? internalExportHook;
 

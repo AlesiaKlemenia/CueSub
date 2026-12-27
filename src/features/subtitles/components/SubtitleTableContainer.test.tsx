@@ -36,6 +36,7 @@ describe("SubtitleTableContainer", () => {
         effect: "",
         content: "Hello",
         status: "normal",
+        manualDecision: "none",
       },
     ],
   });
@@ -148,6 +149,7 @@ describe("SubtitleTableContainer", () => {
           effect: "",
           content: "Line 2",
           status: "normal",
+          manualDecision: "none",
         },
       ],
     };

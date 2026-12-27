@@ -16,6 +16,7 @@ describe("useRowSelection", () => {
       actor: "",
       effect: "",
       status: "normal",
+      manualDecision: "none",
     },
     {
       id: "2",
@@ -27,6 +28,7 @@ describe("useRowSelection", () => {
       actor: "",
       effect: "",
       status: "normal",
+      manualDecision: "none",
     },
     {
       id: "3",
@@ -38,6 +40,7 @@ describe("useRowSelection", () => {
       actor: "",
       effect: "",
       status: "normal",
+      manualDecision: "none",
     },
   ];
 

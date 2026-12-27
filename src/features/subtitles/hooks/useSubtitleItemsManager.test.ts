@@ -1,6 +1,6 @@
 import { DEFAULT_VALIDATION_CONFIG } from "@constants";
 import { act, renderHook } from "@testing-library/react";
-import { SubtitleFile, SubtitleItem } from "@types";
+import { ManualDecision, SubtitleFile, SubtitleItem } from "@types";
 
 import { useSubtitleItemsManager } from "./useSubtitleItemsManager";
 
@@ -10,7 +10,8 @@ describe("useSubtitleItemsManager", () => {
     content: string,
     status: SubtitleItem["status"] = "normal",
     index = 1,
-    style = "Default"
+    style = "Default",
+    manualDecision: ManualDecision = "none"
   ): SubtitleItem => ({
     id,
     index,
@@ -21,6 +22,7 @@ describe("useSubtitleItemsManager", () => {
     effect: "",
     content,
     status,
+    manualDecision,
   });
 
   const createMockFile = (items: SubtitleItem[]): SubtitleFile => ({
@@ -30,113 +32,13 @@ describe("useSubtitleItemsManager", () => {
     encoding: "utf-8",
   });
 
-  it("handleToggleStatus toggles single item status", () => {
-    let files: SubtitleFile[] = [
-      createMockFile([createMockItem("1", "Hello"), createMockItem("2", "World")]),
-    ];
-    const setFiles = jest.fn((updater) => {
-      files = typeof updater === "function" ? updater(files) : updater;
-    });
-
-    const { result } = renderHook(() =>
-      useSubtitleItemsManager({
-        activeFileId: "file-1",
-        setFiles,
-        validationConfig: DEFAULT_VALIDATION_CONFIG,
-      })
-    );
-
-    act(() => {
-      result.current.handleToggleStatus("1", ["1"]);
-    });
-
-    expect(setFiles).toHaveBeenCalled();
-    expect(files[0].items[0].status).toBe("confirmed_sign");
-  });
-
-  it("handleConfirmRow updates suspected item to confirmed_sign", () => {
-    let files: SubtitleFile[] = [createMockFile([createMockItem("1", "Hello", "suspected")])];
-    const setFiles = jest.fn((updater) => {
-      files = typeof updater === "function" ? updater(files) : updater;
-    });
-
-    const { result } = renderHook(() =>
-      useSubtitleItemsManager({
-        activeFileId: "file-1",
-        setFiles,
-        validationConfig: DEFAULT_VALIDATION_CONFIG,
-      })
-    );
-
-    act(() => {
-      result.current.handleConfirmRow("1", ["1"]);
-    });
-
-    expect(files[0].items[0].status).toBe("confirmed_sign");
-  });
-
-  it("handleIgnoreRow updates status to normal", () => {
-    let files: SubtitleFile[] = [createMockFile([createMockItem("1", "Hello", "confirmed_sign")])];
-    const setFiles = jest.fn((updater) => {
-      files = typeof updater === "function" ? updater(files) : updater;
-    });
-
-    const { result } = renderHook(() =>
-      useSubtitleItemsManager({
-        activeFileId: "file-1",
-        setFiles,
-        validationConfig: DEFAULT_VALIDATION_CONFIG,
-      })
-    );
-
-    act(() => {
-      result.current.handleIgnoreRow("1", ["1"]);
-    });
-
-    expect(files[0].items[0].status).toBe("normal");
-  });
-
-  it("handleSaveEditor updates changed fields on selected items type-safely", () => {
-    const originalItem = createMockItem("1", "Hello world");
-    let files: SubtitleFile[] = [createMockFile([originalItem])];
-    const setFiles = jest.fn((updater) => {
-      files = typeof updater === "function" ? updater(files) : updater;
-    });
-
-    const { result } = renderHook(() =>
-      useSubtitleItemsManager({
-        activeFileId: "file-1",
-        setFiles,
-        validationConfig: DEFAULT_VALIDATION_CONFIG,
-      })
-    );
-
-    const updatedItem: SubtitleItem = {
-      ...originalItem,
-      content: "NEW SIGN TEXT",
-      style: "Sign",
-      actor: "Narrator",
-    };
-
-    act(() => {
-      result.current.handleSaveEditor(updatedItem, originalItem, ["1"]);
-    });
-
-    expect(files[0].items[0].content).toBe("NEW SIGN TEXT");
-    expect(files[0].items[0].style).toBe("Sign");
-    expect(files[0].items[0].actor).toBe("Narrator");
-    expect(files[0].items[0].status).toBe("confirmed_sign");
-  });
-
-  // Characterization (этап 0): фиксирует текущий баг — Shift-диапазон тоггла считается
-  // по порядку file.items, а не по видимым после поиска/сортировки строкам, и задевает
-  // скрытые фильтром строки. Этап 5 перепишет тест под диапазон по visibleItems.
-  it("characterization: Shift-toggle range is computed in file order and touches hidden rows", () => {
-    const items = [
-      createMockItem("A", "Alpha"),
-      createMockItem("B", "Beta"),
-      createMockItem("C", "Gamma"),
-    ];
+  const setup = (
+    items: SubtitleItem[]
+  ): {
+    result: { current: ReturnType<typeof useSubtitleItemsManager> };
+    setFiles: jest.Mock;
+    getFiles: () => SubtitleFile[];
+  } => {
     let files: SubtitleFile[] = [createMockFile(items)];
     const setFiles = jest.fn((updater) => {
       files = typeof updater === "function" ? updater(files) : updater;
@@ -150,6 +52,245 @@ describe("useSubtitleItemsManager", () => {
       })
     );
 
+    return {
+      result,
+      setFiles,
+      getFiles: () => files,
+    };
+  };
+
+  describe("status transitions", () => {
+    it("handleToggleStatus sets confirmed_sign and manualDecision on normal item", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "Hello"),
+        createMockItem("2", "World"),
+      ]);
+
+      act(() => {
+        result.current.handleToggleStatus("1", ["1"]);
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
+      expect(getFiles()[0].items[0].manualDecision).toBe("confirmed_sign");
+      expect(getFiles()[0].items[1].status).toBe("normal");
+    });
+
+    it("handleToggleStatus transitions confirmed_sign to ignored", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "Hello", "confirmed_sign", 1, "Signs"),
+      ]);
+
+      act(() => {
+        result.current.handleToggleStatus("1", ["1"]);
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("ignored");
+      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+    });
+
+    it("handleToggleStatus transitions ignored back to confirmed_sign", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "Hello", "ignored", 1, "Default", "ignored"),
+      ]);
+
+      act(() => {
+        result.current.handleToggleStatus("1", ["1"]);
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
+      expect(getFiles()[0].items[0].manualDecision).toBe("confirmed_sign");
+    });
+
+    it("handleConfirmRow updates suspected item to confirmed_sign", () => {
+      const { result, getFiles } = setup([createMockItem("1", "Hello", "suspected")]);
+
+      act(() => {
+        result.current.handleConfirmRow("1", ["1"]);
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
+      expect(getFiles()[0].items[0].manualDecision).toBe("confirmed_sign");
+    });
+
+    it("handleConfirmRow moves rule-based confirmed_sign to ignored (unmark)", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "Hello", "confirmed_sign", 1, "Signs"),
+      ]);
+
+      act(() => {
+        result.current.handleConfirmRow("1", ["1"]);
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("ignored");
+      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+    });
+
+    it("handleIgnoreRow updates confirmed_sign to ignored", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "Hello", "confirmed_sign", 1, "Default", "confirmed_sign"),
+      ]);
+
+      act(() => {
+        result.current.handleIgnoreRow("1", ["1"]);
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("ignored");
+      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+    });
+  });
+
+  describe("handleSaveEditor", () => {
+    it("updates only the item with the given id even when several rows are targeted", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "Hello"),
+        createMockItem("2", "World", "normal", 2),
+      ]);
+
+      act(() => {
+        result.current.handleSaveEditor("1", { content: "NEW SIGN TEXT" });
+      });
+
+      expect(getFiles()[0].items[0].content).toBe("NEW SIGN TEXT");
+      expect(getFiles()[0].items[1].content).toBe("World");
+    });
+
+    it("resets manual decision and recalculates status when content changes", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "Hello", "ignored", 1, "Default", "ignored"),
+      ]);
+
+      act(() => {
+        result.current.handleSaveEditor("1", { content: "UPPERCASE CONTENT" });
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("suspected");
+      expect(getFiles()[0].items[0].manualDecision).toBe("none");
+    });
+
+    it("resets manual decision when style changes to a sign style", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "hello world", "ignored", 1, "Default", "ignored"),
+      ]);
+
+      act(() => {
+        result.current.handleSaveEditor("1", { style: "Signs" });
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
+      expect(getFiles()[0].items[0].manualDecision).toBe("none");
+    });
+
+    it("keeps manual decision when only time fields change", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "hello world", "ignored", 1, "Default", "ignored"),
+      ]);
+
+      act(() => {
+        result.current.handleSaveEditor("1", {
+          startTime: "00:02:00.000",
+          endTime: "00:02:05.000",
+        });
+      });
+
+      expect(getFiles()[0].items[0].startTime).toBe("00:02:00.000");
+      expect(getFiles()[0].items[0].endTime).toBe("00:02:05.000");
+      expect(getFiles()[0].items[0].status).toBe("ignored");
+      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+    });
+
+    it("does not revert status changed externally before the debounced save arrives", () => {
+      const { result, setFiles, getFiles } = setup([createMockItem("1", "Hello")]);
+
+      // External status change happened while the editor was still pending its patch
+      setFiles((prev: SubtitleFile[]) => [
+        {
+          ...prev[0],
+          items: [
+            {
+              ...prev[0].items[0],
+              status: "confirmed_sign",
+              manualDecision: "confirmed_sign",
+            },
+          ],
+        },
+      ]);
+
+      act(() => {
+        result.current.handleSaveEditor("1", { startTime: "00:09:00.000" });
+      });
+
+      expect(getFiles()[0].items[0].startTime).toBe("00:09:00.000");
+      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
+      expect(getFiles()[0].items[0].manualDecision).toBe("confirmed_sign");
+    });
+
+    it("returns the same file reference when patch does not change anything", () => {
+      const { result, getFiles } = setup([createMockItem("1", "Hello")]);
+      const before = getFiles()[0];
+
+      act(() => {
+        result.current.handleSaveEditor("1", { content: "Hello", startTime: "00:01:00.000" });
+      });
+
+      expect(getFiles()[0]).toBe(before);
+    });
+  });
+
+  describe("handleClearTags", () => {
+    it("clears tags only on targeted items and resets their manual decision", () => {
+      const items = [
+        createMockItem("1", "<i>Tag 1</i>", "ignored", 1, "Default", "ignored"),
+        createMockItem("2", "<b>Tag 2</b>", "ignored", 2, "Default", "ignored"),
+      ];
+      const { result, getFiles } = setup(items);
+
+      act(() => {
+        result.current.handleClearTags(["1"]);
+      });
+
+      expect(getFiles()[0].items[0].content).toBe("Tag 1");
+      expect(getFiles()[0].items[0].status).toBe("normal");
+      expect(getFiles()[0].items[0].manualDecision).toBe("none");
+      expect(getFiles()[0].items[1].content).toBe("<b>Tag 2</b>");
+      expect(getFiles()[0].items[1].status).toBe("ignored");
+      expect(getFiles()[0].items[1].manualDecision).toBe("ignored");
+    });
+
+    it("does nothing for an empty target list", () => {
+      const { result, setFiles } = setup([createMockItem("1", "<i>Tag 1</i>")]);
+
+      act(() => {
+        result.current.handleClearTags([]);
+      });
+
+      expect(setFiles).not.toHaveBeenCalled();
+    });
+
+    it("keeps manual decision when targeted item has no tags to strip", () => {
+      const { result, getFiles } = setup([
+        createMockItem("1", "No tags", "ignored", 1, "Default", "ignored"),
+      ]);
+
+      act(() => {
+        result.current.handleClearTags(["1"]);
+      });
+
+      expect(getFiles()[0].items[0].status).toBe("ignored");
+      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+    });
+  });
+
+  // Characterization (этап 0): фиксирует текущий баг — Shift-диапазон тоггла считается
+  // по порядку file.items, а не по видимым после поиска/сортировки строкам, и задевает
+  // скрытые фильтром строки. Этап 5 перепишет тест под диапазон по visibleItems.
+  it("characterization: Shift-toggle range is computed in file order and touches hidden rows", () => {
+    const items = [
+      createMockItem("A", "Alpha"),
+      createMockItem("B", "Beta"),
+      createMockItem("C", "Gamma"),
+    ];
+    const { result, getFiles } = setup(items);
+
     // Видимый список после поиска/фильтра: [C, A], скрытая строка B в него не входит.
     act(() => {
       result.current.handleToggleStatus("C", ["C"]);
@@ -158,38 +299,11 @@ describe("useSubtitleItemsManager", () => {
       result.current.handleToggleStatus("A", ["C"], true);
     });
 
-    expect(files[0].items.map((item) => item.id)).toEqual(["A", "B", "C"]);
-    expect(files[0].items.map((item) => item.status)).toEqual([
+    expect(getFiles()[0].items.map((item) => item.id)).toEqual(["A", "B", "C"]);
+    expect(getFiles()[0].items.map((item) => item.status)).toEqual([
       "confirmed_sign",
       "confirmed_sign",
-      "confirmed_sign",
+      "ignored",
     ]);
-  });
-
-  // Characterization (этап 0): фиксирует текущий баг — «снять отметку» (CONFIRM) на
-  // rule-based confirmed_sign не меняет статус. Этап 1 перепишет тест: ignored.
-  it("characterization: unmark of rule-based confirmed_sign keeps confirmed_sign", () => {
-    const ruleBasedSign = {
-      ...createMockItem("1", "Hello", "confirmed_sign"),
-      style: "Signs",
-    };
-    let files: SubtitleFile[] = [createMockFile([ruleBasedSign])];
-    const setFiles = jest.fn((updater) => {
-      files = typeof updater === "function" ? updater(files) : updater;
-    });
-
-    const { result } = renderHook(() =>
-      useSubtitleItemsManager({
-        activeFileId: "file-1",
-        setFiles,
-        validationConfig: DEFAULT_VALIDATION_CONFIG,
-      })
-    );
-
-    act(() => {
-      result.current.handleConfirmRow("1", ["1"]);
-    });
-
-    expect(files[0].items[0].status).toBe("confirmed_sign");
   });
 });

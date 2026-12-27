@@ -48,7 +48,7 @@ describe("Status Calculation Engine", () => {
   };
 
   test("should classify as confirmed_sign if Style or Actor contains sign keywords", () => {
-    const item: Omit<SubtitleItem, "status"> = {
+    const item: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1",
       index: 1,
       startTime: "00:00:00.000",
@@ -60,7 +60,7 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(item, defaultConfig)).toBe("confirmed_sign");
 
-    const item2: Omit<SubtitleItem, "status"> = {
+    const item2: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "2",
       index: 2,
       startTime: "00:00:00.000",
@@ -71,7 +71,7 @@ describe("Status Calculation Engine", () => {
       content: "Hello",
     };
     expect(calculateStatus(item2, defaultConfig)).toBe("confirmed_sign");
-    const item2b: Omit<SubtitleItem, "status"> = {
+    const item2b: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "2b",
       index: 2,
       startTime: "00:00:00.000",
@@ -85,7 +85,7 @@ describe("Status Calculation Engine", () => {
   });
 
   test("should classify as suspected if uppercase is detected and rule is enabled", () => {
-    const item: Omit<SubtitleItem, "status"> = {
+    const item: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1",
       index: 1,
       startTime: "00:00:00.000",
@@ -102,7 +102,7 @@ describe("Status Calculation Engine", () => {
   });
 
   test("should classify as suspected if tags are detected and rule is enabled", () => {
-    const item: Omit<SubtitleItem, "status"> = {
+    const item: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1",
       index: 1,
       startTime: "00:00:00.000",
@@ -114,7 +114,7 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(item, defaultConfig)).toBe("suspected");
 
-    const itemHTML: Omit<SubtitleItem, "status"> = {
+    const itemHTML: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "2",
       index: 2,
       startTime: "00:00:00.000",
@@ -132,7 +132,7 @@ describe("Status Calculation Engine", () => {
   });
 
   test("should classify as normal if no rules are violated", () => {
-    const item: Omit<SubtitleItem, "status"> = {
+    const item: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1",
       index: 1,
       startTime: "00:00:00.000",
@@ -153,7 +153,7 @@ describe("Status Calculation Engine", () => {
     };
 
     // Style is DefaultSR -> should be normal (doesn't trigger SR checks)
-    const item1: Omit<SubtitleItem, "status"> = {
+    const item1: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1",
       index: 1,
       startTime: "00:00:00.000",
@@ -166,7 +166,7 @@ describe("Status Calculation Engine", () => {
     expect(calculateStatus(item1, configWithSR)).toBe("normal");
 
     // Style is DefaultSR and actor contains sign keyword -> should still be normal
-    const item1b: Omit<SubtitleItem, "status"> = {
+    const item1b: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1b",
       index: 1,
       startTime: "00:00:00.000",
@@ -179,7 +179,7 @@ describe("Status Calculation Engine", () => {
     expect(calculateStatus(item1b, configWithSR)).toBe("normal");
 
     // Style is DefaultSR and has at least two tags inside curly braces -> should be suspected
-    const item1c: Omit<SubtitleItem, "status"> = {
+    const item1c: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1c",
       index: 1,
       startTime: "00:00:00.000",
@@ -192,7 +192,7 @@ describe("Status Calculation Engine", () => {
     expect(calculateStatus(item1c, configWithSR)).toBe("suspected");
 
     // Style is DefaultSR and has two separate single-slash tags -> should be normal
-    const item1d: Omit<SubtitleItem, "status"> = {
+    const item1d: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1d",
       index: 1,
       startTime: "00:00:00.000",
@@ -205,7 +205,7 @@ describe("Status Calculation Engine", () => {
     expect(calculateStatus(item1d, configWithSR)).toBe("normal");
 
     // Style contains "default" case-insensitively -> should be normal
-    const item1e: Omit<SubtitleItem, "status"> = {
+    const item1e: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "1e",
       index: 1,
       startTime: "00:00:00.000",
@@ -218,7 +218,7 @@ describe("Status Calculation Engine", () => {
     expect(calculateStatus(item1e, configWithSR)).toBe("normal");
 
     // Style is NOT DefaultSR and has tag -> should be confirmed_sign (Red)
-    const item2: Omit<SubtitleItem, "status"> = {
+    const item2: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "2",
       index: 2,
       startTime: "00:00:00.000",
@@ -231,7 +231,7 @@ describe("Status Calculation Engine", () => {
     expect(calculateStatus(item2, configWithSR)).toBe("confirmed_sign");
 
     // Style is NOT DefaultSR and NO tag -> should be confirmed_sign
-    const item3: Omit<SubtitleItem, "status"> = {
+    const item3: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "3",
       index: 3,
       startTime: "00:00:00.000",
@@ -249,7 +249,7 @@ describe("Status Calculation Engine", () => {
   });
 
   test("should classify as confirmed_sign if Effect starts with [Comment]", () => {
-    const itemComment: Omit<SubtitleItem, "status"> = {
+    const itemComment: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "c1",
       index: 1,
       startTime: "00:00:00.000",
@@ -261,7 +261,7 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(itemComment, defaultConfig)).toBe("confirmed_sign");
 
-    const itemCommentWithSuffix: Omit<SubtitleItem, "status"> = {
+    const itemCommentWithSuffix: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "c2",
       index: 2,
       startTime: "00:00:00.000",
@@ -273,7 +273,7 @@ describe("Status Calculation Engine", () => {
     };
     expect(calculateStatus(itemCommentWithSuffix, defaultConfig)).toBe("confirmed_sign");
 
-    const itemEmptyEffect: Omit<SubtitleItem, "status"> = {
+    const itemEmptyEffect: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "c3",
       index: 3,
       startTime: "00:00:00.000",
@@ -287,7 +287,7 @@ describe("Status Calculation Engine", () => {
   });
 
   test("getValidationReasons returns correct reasons including reasonComment", () => {
-    const item: Omit<SubtitleItem, "status"> = {
+    const item: Omit<SubtitleItem, "status" | "manualDecision"> = {
       id: "r1",
       index: 1,
       startTime: "00:00:00.000",

@@ -1,18 +1,18 @@
 import { EDITOR_DEBOUNCE_MS } from "@constants";
-import { SubtitleItem } from "@types";
+import { SubtitleEditorPatch, SubtitleItem } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
 import { FC, useCallback, useEffect, useRef, useState } from "react";
 
 interface SubtitleEditorProps {
   item: SubtitleItem | null;
-  onSave: (updatedItem: SubtitleItem) => void;
+  onSave: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
   onClearTags: () => void;
   availableStyles: string[];
   availableActors: string[];
   availableEffects: string[];
   isAssFile: boolean;
-  hasActiveFile: boolean;
+  hasSelectedItems: boolean;
   t: TranslationSchema;
 }
 
@@ -29,7 +29,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   availableActors,
   availableEffects,
   isAssFile,
-  hasActiveFile,
+  hasSelectedItems,
   t,
 }) => {
   // Local state for all editable fields — decoupled from parent to enable debounce
@@ -47,7 +47,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   // Debounce timer ref
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Ref to accumulate pending changes to prevent stale closures during rapid multi-field updates
-  const pendingChangesRef = useRef<Partial<SubtitleItem>>({});
+  const pendingChangesRef = useRef<SubtitleEditorPatch>({});
 
   // Sync local state when the selected item changes from outside
   useEffect(() => {
@@ -77,7 +77,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   }, []);
 
   const handleChange = useCallback(
-    (field: keyof SubtitleItem, value: string): void => {
+    (field: keyof SubtitleEditorPatch, value: string): void => {
       if (!item) return;
 
       // Update local state immediately for responsive UI
@@ -110,10 +110,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
 
       // Debounce the save to parent with accumulated changes
       debounceRef.current = setTimeout(() => {
-        onSave({
-          ...item,
-          ...pendingChangesRef.current,
-        });
+        onSave(item.id, pendingChangesRef.current);
         pendingChangesRef.current = {};
       }, EDITOR_DEBOUNCE_MS);
     },
@@ -297,7 +294,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
           <button
             type="button"
             onClick={onClearTags}
-            disabled={!hasActiveFile}
+            disabled={!item && !hasSelectedItems}
             className="bg-surface-variant border border-outline-variant px-4 py-1.5 font-label-caps text-label-caps text-on-surface hover:bg-outline-variant transition-colors flex items-center gap-1.5 rounded disabled:opacity-40 disabled:cursor-not-allowed font-bold"
             title={t.clearTagsBtn}
           >

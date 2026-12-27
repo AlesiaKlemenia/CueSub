@@ -119,6 +119,7 @@ export function parseSRT(content: string): SubtitleItem[] {
         effect: "",
         content: subtitleText,
         status: "normal",
+        manualDecision: "none",
       });
 
       indexCounter++;
@@ -207,6 +208,7 @@ export function parseVTT(content: string): SubtitleItem[] {
             effect: "",
             content: textLines.join("\n"),
             status: "normal",
+            manualDecision: "none",
           });
 
           indexCounter++;
@@ -338,6 +340,7 @@ export function parseASSWithWarnings(content: string, fileName?: string): ParseA
           effect: isComment ? `[Comment] ${effect}`.trim() : effect,
           content: rawContent,
           status: "normal",
+          manualDecision: "none",
         });
 
         indexCounter++;

@@ -13,8 +13,7 @@ import { UploadCloud } from "lucide-react";
 import { FC, useCallback } from "react";
 
 export const MainAppContent: FC = () => {
-  const { files, setFiles, activeFile, selectedItemIds, validationConfig, handleUploadFiles } =
-    useSubtitles();
+  const { files, setFiles, activeFile, validationConfig, handleUploadFiles } = useSubtitles();
 
   const layout = useAppLayoutState();
   const {
@@ -29,7 +28,7 @@ export const MainAppContent: FC = () => {
     handleToggleTheme,
   } = layout;
 
-  const exportHook = useSubtitleExport(activeFile, setFiles, validationConfig, selectedItemIds);
+  const exportHook = useSubtitleExport(activeFile, setFiles, validationConfig);
 
   const { isDraggingGlobal, handleDragEnter, handleDragOver, handleDragLeave, handleDrop } =
     useGlobalDragDrop(handleUploadFiles);
@@ -96,7 +95,6 @@ export const MainAppContent: FC = () => {
             sidebarVisible={sidebarVisible}
             t={t}
             handleExport={exportHook.handleExport}
-            handleClearAllTags={exportHook.handleClearAllTags}
           />
         </div>
       )}
