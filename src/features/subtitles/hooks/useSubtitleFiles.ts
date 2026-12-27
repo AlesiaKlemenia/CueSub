@@ -22,7 +22,6 @@ export interface UseSubtitleFilesReturn {
   fileErrorMsg: string;
   fileWarningModal: { isOpen: boolean; title: string; message: string } | null;
   isUploading: boolean;
-  isReencoding: boolean;
   setEncoding: (enc: SupportedEncoding) => void;
   setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
@@ -66,7 +65,6 @@ export function useSubtitleFiles(
     setFileErrorMsg,
     isUploading,
     setIsUploading,
-    isReencoding,
     handleDeleteFile,
     handleSwitchFile,
     handleClearAllFiles,
@@ -107,7 +105,6 @@ export function useSubtitleFiles(
     fileErrorMsg,
     fileWarningModal,
     isUploading,
-    isReencoding,
     setEncoding,
     setStatusSort,
     setFileErrorMsg,

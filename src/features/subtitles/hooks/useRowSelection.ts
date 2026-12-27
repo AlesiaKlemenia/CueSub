@@ -1,15 +1,19 @@
 import { SubtitleFile, SubtitleItem } from "@types";
 import { Dispatch, MouseEvent, SetStateAction, useCallback, useEffect, useState } from "react";
 
-export interface UseRowSelectionReturn {
+export interface UseRowSelectionStateReturn {
   selectedItemId: string | null;
   selectedItemIds: string[];
   anchorItemId: string | null;
   isMouseSelecting: boolean;
   setSelectedItemId: Dispatch<SetStateAction<string | null>>;
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
+  setAnchorItemId: Dispatch<SetStateAction<string | null>>;
   setIsMouseSelecting: Dispatch<SetStateAction<boolean>>;
   resetSelection: () => void;
+}
+
+export interface UseRowSelectionControlsReturn {
   handleRowMouseDown: (
     item: SubtitleItem,
     e: MouseEvent,
@@ -18,7 +22,10 @@ export interface UseRowSelectionReturn {
   handleRowMouseEnter: (item: SubtitleItem, visibleItemsList?: SubtitleItem[]) => void;
 }
 
-export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectionReturn {
+export interface UseRowSelectionReturn
+  extends UseRowSelectionStateReturn, UseRowSelectionControlsReturn {}
+
+export function useRowSelectionState(): UseRowSelectionStateReturn {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
   const [anchorItemId, setAnchorItemId] = useState<string | null>(null);
@@ -39,6 +46,34 @@ export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectio
     setSelectedItemIds([]);
     setAnchorItemId(null);
   }, []);
+
+  return {
+    selectedItemId,
+    selectedItemIds,
+    anchorItemId,
+    isMouseSelecting,
+    setSelectedItemId,
+    setSelectedItemIds,
+    setAnchorItemId,
+    setIsMouseSelecting,
+    resetSelection,
+  };
+}
+
+export function useRowSelectionControls(
+  activeFile: SubtitleFile | null,
+  state: UseRowSelectionStateReturn
+): UseRowSelectionControlsReturn {
+  const {
+    selectedItemId,
+    selectedItemIds,
+    anchorItemId,
+    isMouseSelecting,
+    setSelectedItemId,
+    setSelectedItemIds,
+    setAnchorItemId,
+    setIsMouseSelecting,
+  } = state;
 
   const handleRowMouseDown = useCallback(
     (item: SubtitleItem, e: MouseEvent, visibleItemsList?: SubtitleItem[]): void => {
@@ -77,7 +112,16 @@ export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectio
         setAnchorItemId(item.id);
       }
     },
-    [activeFile, anchorItemId, selectedItemId, selectedItemIds]
+    [
+      activeFile,
+      anchorItemId,
+      selectedItemId,
+      selectedItemIds,
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId,
+      setIsMouseSelecting,
+    ]
   );
 
   const handleRowMouseEnter = useCallback(
@@ -96,19 +140,21 @@ export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectio
         setSelectedItemId(item.id);
       }
     },
-    [activeFile, anchorItemId, isMouseSelecting]
+    [activeFile, anchorItemId, isMouseSelecting, setSelectedItemId, setSelectedItemIds]
   );
 
   return {
-    selectedItemId,
-    selectedItemIds,
-    anchorItemId,
-    isMouseSelecting,
-    setSelectedItemId,
-    setSelectedItemIds,
-    setIsMouseSelecting,
-    resetSelection,
     handleRowMouseDown,
     handleRowMouseEnter,
+  };
+}
+
+export function useRowSelection(activeFile: SubtitleFile | null): UseRowSelectionReturn {
+  const state = useRowSelectionState();
+  const controls = useRowSelectionControls(activeFile, state);
+
+  return {
+    ...state,
+    ...controls,
   };
 }

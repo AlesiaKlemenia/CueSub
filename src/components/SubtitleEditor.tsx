@@ -93,15 +93,18 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   const endTimeErrorId = `${fieldIds.endTime}-error`;
 
   const latestItemRef = useRef<SubtitleItem | null>(item);
-  latestItemRef.current = item;
-
   const prevItemRef = useRef<SubtitleItem | null>(item);
   const sourceItemIdRef = useRef<string | null>(item?.id ?? null);
   const pendingRef = useRef<SubtitleEditorPatch>({});
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onSaveRef = useRef(onSave);
-  onSaveRef.current = onSave;
   const contentRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // Keep latest values in refs without writing them during render.
+  useEffect(() => {
+    latestItemRef.current = item;
+    onSaveRef.current = onSave;
+  });
 
   const flushPending = useCallback((): void => {
     if (debounceRef.current !== null) {

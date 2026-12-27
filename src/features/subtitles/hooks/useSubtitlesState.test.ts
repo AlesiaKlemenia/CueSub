@@ -363,6 +363,40 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
     expect(result.current.activeFileId).toBeNull();
   });
 
+  it("clears selection and active item after changing encoding of the active file", () => {
+    const { result } = renderHook(() => useSubtitlesState());
+    const encoder = new TextEncoder();
+    const rawBuffer = encoder.encode("1\n00:00:01,000 --> 00:00:02,000\nHello\n").buffer;
+    const file: SubtitleFile = {
+      id: "file-1",
+      name: "file.srt",
+      encoding: "utf-8",
+      rawBuffer,
+      items: [createItem("item-1", "Hello")],
+    };
+
+    act(() => {
+      result.current.setFiles([file]);
+      result.current.handleSwitchFile("file-1");
+    });
+    act(() => {
+      result.current.setSelectedItemId("item-1");
+      result.current.setSelectedItemIds(["item-1"]);
+    });
+
+    expect(result.current.activeItem?.id).toBe("item-1");
+
+    act(() => {
+      result.current.setEncoding("windows-1251");
+    });
+
+    expect(result.current.encoding).toBe("windows-1251");
+    expect(result.current.activeFile?.encoding).toBe("windows-1251");
+    expect(result.current.selectedItemId).toBeNull();
+    expect(result.current.selectedItemIds).toEqual([]);
+    expect(result.current.activeItem).toBeNull();
+  });
+
   it("keeps state consistent when handleUploadFiles is invoked after a manual decision", async () => {
     const { result } = renderHook(() => useSubtitlesState());
 

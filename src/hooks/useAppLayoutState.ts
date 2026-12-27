@@ -30,30 +30,28 @@ export function useAppLayoutState(): UseAppLayoutStateReturn {
   const t = translations[lang];
 
   const handleToggleLang = useCallback(() => {
-    setLang((prevLang) => {
-      const nextLang = prevLang === "ru" ? "en" : "ru";
-      try {
-        localStorage.setItem("cuesub_lang", nextLang);
-      } catch (e) {
-        console.error(e);
-      }
-      return nextLang;
-    });
+    setLang((prevLang) => (prevLang === "ru" ? "en" : "ru"));
   }, []);
 
   const handleToggleTheme = useCallback(() => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("cuesub_dark_mode", String(next));
-      } catch (e) {
-        console.error(e);
-      }
-      return next;
-    });
+    setDarkMode((prev) => !prev);
   }, []);
 
   useEffect(() => {
+    try {
+      localStorage.setItem("cuesub_lang", lang);
+    } catch (e) {
+      console.error(e);
+    }
+    window.document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cuesub_dark_mode", String(darkMode));
+    } catch (e) {
+      console.error(e);
+    }
     const root = window.document.documentElement;
     if (darkMode) {
       root.classList.add("dark");

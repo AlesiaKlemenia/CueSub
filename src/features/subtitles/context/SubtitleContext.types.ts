@@ -27,7 +27,6 @@ export interface SubtitleContextType {
   fileWarningModal: { isOpen: boolean; title: string; message: string } | null;
   isMouseSelecting: boolean;
   isUploading: boolean;
-  isReencoding: boolean;
 
   // Actions
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;

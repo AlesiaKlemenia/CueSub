@@ -1,7 +1,22 @@
-import { StatusSort, SubtitleFile, SubtitleItem, SupportedEncoding } from "@types";
+import {
+  StatusSort,
+  SubtitleFile,
+  SubtitleItem,
+  SupportedEncoding,
+  ValidationRulesConfig,
+} from "@types";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
-import { Dispatch, SetStateAction, useCallback, useMemo, useRef, useState } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 
 export interface UseFileStoreReturn {
   files: SubtitleFile[];
@@ -17,7 +32,6 @@ export interface UseFileStoreReturn {
   setFileErrorMsg: (msg: string) => void;
   isUploading: boolean;
   setIsUploading: (val: boolean) => void;
-  isReencoding: boolean;
   handleDeleteFile: (id: string) => void;
   handleSwitchFile: (id: string) => void;
   handleClearAllFiles: () => void;
@@ -31,7 +45,7 @@ export function reencodeActiveFile(
   files: SubtitleFile[],
   activeFileId: string | null,
   newEncoding: SupportedEncoding,
-  validationConfig?: { uppercaseOnly: boolean; containsTags: boolean; sovetRomantica: boolean }
+  validationConfig?: ValidationRulesConfig
 ): SubtitleFile[] {
   if (!activeFileId) return files;
 
@@ -41,7 +55,10 @@ export function reencodeActiveFile(
     }
 
     if (!file.rawBuffer) {
-      return { ...file, encoding: newEncoding };
+      console.warn(
+        `[CueSub] Cannot change encoding of "${file.name}": original file buffer is missing.`
+      );
+      return file;
     }
 
     try {
@@ -73,96 +90,191 @@ export function reencodeActiveFile(
       };
     } catch (err) {
       console.error("Error re-encoding file:", err);
-      return { ...file, encoding: newEncoding };
+      return file;
     }
   });
 }
 
+interface FileStoreState {
+  files: SubtitleFile[];
+  activeFileId: string | null;
+  defaultEncoding: SupportedEncoding;
+  statusSort: StatusSort;
+  selectionResetToken: number;
+}
+
+type FileStoreAction =
+  | { type: "SET_FILES"; payload: SetStateAction<SubtitleFile[]> }
+  | { type: "SET_ACTIVE_FILE_ID"; payload: SetStateAction<string | null> }
+  | { type: "SET_STATUS_SORT"; payload: SetStateAction<StatusSort> }
+  | { type: "DELETE_FILE"; id: string }
+  | { type: "SWITCH_FILE"; id: string }
+  | { type: "CLEAR_ALL_FILES" }
+  | {
+      type: "SET_ENCODING";
+      encoding: SupportedEncoding;
+      validationConfig?: ValidationRulesConfig;
+    };
+
+const INITIAL_FILE_STORE_STATE: FileStoreState = {
+  files: [],
+  activeFileId: null,
+  defaultEncoding: "utf-8",
+  statusSort: null,
+  selectionResetToken: 0,
+};
+
+function resolveSetStateAction<T>(prev: T, action: SetStateAction<T>): T {
+  return typeof action === "function" ? (action as (value: T) => T)(prev) : action;
+}
+
+export function subtitleReducer(state: FileStoreState, action: FileStoreAction): FileStoreState {
+  switch (action.type) {
+    case "SET_FILES":
+      return {
+        ...state,
+        files: resolveSetStateAction(state.files, action.payload),
+      };
+
+    case "SET_ACTIVE_FILE_ID": {
+      const nextActiveFileId = resolveSetStateAction(state.activeFileId, action.payload);
+      if (nextActiveFileId === state.activeFileId) return state;
+      return {
+        ...state,
+        activeFileId: nextActiveFileId,
+      };
+    }
+
+    case "SET_STATUS_SORT":
+      return {
+        ...state,
+        statusSort: resolveSetStateAction(state.statusSort, action.payload),
+      };
+
+    case "DELETE_FILE": {
+      if (!state.files.some((file) => file.id === action.id)) return state;
+
+      const nextFiles = state.files.filter((file) => file.id !== action.id);
+      if (state.activeFileId !== action.id) {
+        return {
+          ...state,
+          files: nextFiles,
+        };
+      }
+
+      const nextActiveFileId = nextFiles.length > 0 ? nextFiles[nextFiles.length - 1].id : null;
+      return {
+        ...state,
+        files: nextFiles,
+        activeFileId: nextActiveFileId,
+        selectionResetToken: state.selectionResetToken + 1,
+      };
+    }
+
+    case "SWITCH_FILE": {
+      if (state.activeFileId === action.id) return state;
+      return {
+        ...state,
+        activeFileId: action.id,
+        selectionResetToken: state.selectionResetToken + 1,
+      };
+    }
+
+    case "CLEAR_ALL_FILES":
+      return {
+        ...state,
+        files: [],
+        activeFileId: null,
+        selectionResetToken: state.selectionResetToken + 1,
+      };
+
+    case "SET_ENCODING": {
+      const activeFile = state.files.find((file) => file.id === state.activeFileId) ?? null;
+      const currentEncoding = activeFile?.encoding ?? state.defaultEncoding;
+      if (action.encoding === currentEncoding) return state;
+
+      if (!activeFile) {
+        return {
+          ...state,
+          defaultEncoding: action.encoding,
+        };
+      }
+
+      const nextFiles = reencodeActiveFile(
+        state.files,
+        activeFile.id,
+        action.encoding,
+        action.validationConfig
+      );
+      const nextActiveFile = nextFiles.find((file) => file.id === activeFile.id) ?? null;
+
+      // Missing rawBuffer or decoding error leaves the file (and its encoding) unchanged.
+      if (nextActiveFile === activeFile) return state;
+
+      return {
+        ...state,
+        files: nextFiles,
+        selectionResetToken: state.selectionResetToken + 1,
+      };
+    }
+
+    default:
+      return state;
+  }
+}
+
 export function useFileStore(
   onResetSelection: () => void,
-  validationConfig?: { uppercaseOnly: boolean; containsTags: boolean; sovetRomantica: boolean }
+  validationConfig?: ValidationRulesConfig
 ): UseFileStoreReturn {
-  const [files, setFiles] = useState<SubtitleFile[]>([]);
-  const [activeFileId, setActiveFileId] = useState<string | null>(null);
-  const [encoding, setEncodingState] = useState<SupportedEncoding>("utf-8");
-  const [statusSort, setStatusSort] = useState<StatusSort>(null);
+  const [state, dispatch] = useReducer(subtitleReducer, INITIAL_FILE_STORE_STATE);
   const [fileErrorMsg, setFileErrorMsg] = useState("");
   const [isUploading, setIsUploading] = useState(false);
-  const [isReencoding, setIsReencoding] = useState(false);
 
-  /** Refs to avoid stale values in closures */
-  const activeFileIdRef = useRef<string | null>(null);
-  activeFileIdRef.current = activeFileId;
-
-  const filesRef = useRef<SubtitleFile[]>([]);
-  filesRef.current = files;
-
-  const encodingRef = useRef<SupportedEncoding>(encoding);
-  encodingRef.current = encoding;
+  const { files, activeFileId, defaultEncoding, statusSort, selectionResetToken } = state;
 
   const activeFile = useMemo(
-    () => files.find((f) => f.id === activeFileId) || null,
+    () => files.find((file) => file.id === activeFileId) ?? null,
     [files, activeFileId]
   );
 
-  const handleDeleteFile = useCallback(
-    (id: string): void => {
-      setFiles((prev) => {
-        const nextFiles = prev.filter((f) => f.id !== id);
-        // Use ref for current activeFileId to avoid stale closure
-        if (activeFileIdRef.current === id) {
-          if (nextFiles.length > 0) {
-            setActiveFileId(nextFiles[nextFiles.length - 1].id);
-          } else {
-            setActiveFileId(null);
-          }
-          onResetSelection();
-        }
-        return nextFiles;
-      });
-    },
-    [onResetSelection]
-  );
+  const encoding = activeFile?.encoding ?? defaultEncoding;
 
-  const handleSwitchFile = useCallback(
-    (id: string): void => {
-      if (id !== activeFileIdRef.current) {
-        setActiveFileId(id);
-        onResetSelection();
-      }
-    },
-    [onResetSelection]
-  );
+  const handledResetTokenRef = useRef(selectionResetToken);
+
+  useEffect(() => {
+    if (handledResetTokenRef.current === selectionResetToken) return;
+    handledResetTokenRef.current = selectionResetToken;
+    onResetSelection();
+  }, [selectionResetToken, onResetSelection]);
+
+  const setFiles = useCallback<Dispatch<SetStateAction<SubtitleFile[]>>>((action) => {
+    dispatch({ type: "SET_FILES", payload: action });
+  }, []);
+
+  const setActiveFileId = useCallback<Dispatch<SetStateAction<string | null>>>((action) => {
+    dispatch({ type: "SET_ACTIVE_FILE_ID", payload: action });
+  }, []);
+
+  const setStatusSort = useCallback<Dispatch<SetStateAction<StatusSort>>>((action) => {
+    dispatch({ type: "SET_STATUS_SORT", payload: action });
+  }, []);
+
+  const handleDeleteFile = useCallback((id: string): void => {
+    dispatch({ type: "DELETE_FILE", id });
+  }, []);
+
+  const handleSwitchFile = useCallback((id: string): void => {
+    dispatch({ type: "SWITCH_FILE", id });
+  }, []);
 
   const handleClearAllFiles = useCallback((): void => {
-    setFiles([]);
-    setActiveFileId(null);
-    onResetSelection();
-  }, [onResetSelection]);
+    dispatch({ type: "CLEAR_ALL_FILES" });
+  }, []);
 
   const setEncoding = useCallback(
-    (newEncoding: SupportedEncoding) => {
-      if (newEncoding === encodingRef.current) return;
-
-      const currentActiveId = activeFileIdRef.current;
-      if (!currentActiveId) {
-        setEncodingState(newEncoding);
-        return;
-      }
-
-      setIsReencoding(true);
-      try {
-        const nextFiles = reencodeActiveFile(
-          filesRef.current,
-          currentActiveId,
-          newEncoding,
-          validationConfig
-        );
-        setFiles(nextFiles);
-        setEncodingState(newEncoding);
-      } finally {
-        setIsReencoding(false);
-      }
+    (newEncoding: SupportedEncoding): void => {
+      dispatch({ type: "SET_ENCODING", encoding: newEncoding, validationConfig });
     },
     [validationConfig]
   );
@@ -181,7 +293,6 @@ export function useFileStore(
     setFileErrorMsg,
     isUploading,
     setIsUploading,
-    isReencoding,
     handleDeleteFile,
     handleSwitchFile,
     handleClearAllFiles,

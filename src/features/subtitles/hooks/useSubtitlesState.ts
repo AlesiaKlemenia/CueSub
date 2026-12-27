@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { SubtitleContextType } from "../context/SubtitleContext.types";
 import { resolveStatus } from "../utils/statusFsm";
-import { useRowSelection } from "./useRowSelection";
+import { useRowSelectionControls, useRowSelectionState } from "./useRowSelection";
 import { useSubtitleDerivedState } from "./useSubtitleDerivedState";
 import { useSubtitleFiles } from "./useSubtitleFiles";
 import { useValidationRules } from "./useValidationRules";
@@ -30,7 +30,7 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
   const prevConfigRef = useRef<ValidationRulesConfig>(validationConfig);
   const isFirstRender = useRef(true);
 
-  const selectionResetRef = useRef<() => void>(() => {});
+  const rowSelectionState = useRowSelectionState();
 
   const {
     files,
@@ -42,7 +42,6 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     fileErrorMsg,
     fileWarningModal,
     isUploading,
-    isReencoding,
     setEncoding,
     setStatusSort,
     setFileErrorMsg,
@@ -57,7 +56,7 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     handleIgnoreRow,
     handleSaveEditor,
     handleClearTags: clearTagsInFile,
-  } = useSubtitleFiles(validationConfig, () => selectionResetRef.current(), t);
+  } = useSubtitleFiles(validationConfig, rowSelectionState.resetSelection, t);
 
   const {
     selectedItemId,
@@ -67,12 +66,12 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     setSelectedItemId,
     setSelectedItemIds,
     setIsMouseSelecting,
-    resetSelection,
-    handleRowMouseDown,
-    handleRowMouseEnter,
-  } = useRowSelection(activeFile);
+  } = rowSelectionState;
 
-  selectionResetRef.current = resetSelection;
+  const { handleRowMouseDown, handleRowMouseEnter } = useRowSelectionControls(
+    activeFile,
+    rowSelectionState
+  );
 
   const { activeItem, availableStyles, availableActors, availableEffects, isAssFile } =
     useSubtitleDerivedState(activeFile, selectedItemId);
@@ -157,7 +156,6 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     fileWarningModal,
     isMouseSelecting,
     isUploading,
-    isReencoding,
     setFiles,
     setEncoding,
     setValidationConfig,
