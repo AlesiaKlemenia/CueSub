@@ -36,4 +36,33 @@ describe("TableCheckboxCell", () => {
       screen.getByRole("checkbox", { name: translations.en.toggleSignStatus })
     ).toBeInTheDocument();
   });
+
+  it("toggles from onChange and passes Shift state only for range clicks", () => {
+    const onToggleStatus = jest.fn();
+    render(<TableCheckboxCell item={item} onToggleStatus={onToggleStatus} t={translations.en} />);
+
+    const checkbox = screen.getByRole("checkbox", { name: translations.en.toggleSignStatus });
+    expect(checkbox.className).toContain("focus-visible:ring-2");
+    expect(checkbox.className).toContain("focus-visible:ring-primary");
+
+    fireEvent.click(checkbox);
+    expect(onToggleStatus).toHaveBeenLastCalledWith("item-1", false);
+
+    fireEvent.click(checkbox, { shiftKey: true });
+    expect(onToggleStatus).toHaveBeenLastCalledWith("item-1", true);
+    expect(onToggleStatus).toHaveBeenCalledTimes(2);
+  });
+
+  it("toggles with keyboard Space without Shift", () => {
+    const onToggleStatus = jest.fn();
+    render(<TableCheckboxCell item={item} onToggleStatus={onToggleStatus} t={translations.en} />);
+
+    const checkbox = screen.getByRole("checkbox", { name: translations.en.toggleSignStatus });
+    fireEvent.keyDown(checkbox, { key: " " });
+    // Browsers synthesize a click (and change) after pressing Space on a checkbox.
+    fireEvent.click(checkbox);
+
+    expect(onToggleStatus).toHaveBeenCalledTimes(1);
+    expect(onToggleStatus).toHaveBeenCalledWith("item-1", false);
+  });
 });

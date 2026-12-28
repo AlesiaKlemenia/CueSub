@@ -94,6 +94,12 @@ export const en: TranslationSchema = {
   warningNonStandardAssTitle: "Non-standard ASS File Structure",
   warningNonStandardAssDesc:
     'File "{name}" has a non-standard structure: missing "Format:" line in the [Events] section. CueSub applied standard v4+ column mapping, but field layout or styles might differ.',
+  warningInvalidAssFormatTitle: "Invalid ASS File Structure",
+  warningInvalidAssFormatDesc:
+    'File "{name}" has an invalid "Format:" line in the [Events] section: required Start, End, or Text columns are missing. Dialogue lines were skipped.',
+  warningMissingEventsTitle: "ASS File Missing [Events] Section",
+  warningMissingEventsDesc:
+    'File "{name}" does not contain an [Events] section. Subtitle events could not be found.',
   gotIt: "Got it",
   cancelExport: "Return to editing",
   confirmExport: "Export",

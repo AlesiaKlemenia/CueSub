@@ -6,11 +6,15 @@ import {
   SupportedEncoding,
   ValidationRulesConfig,
 } from "@types";
+import { decodeBuffer } from "@utils/encoding";
+import { getExtension } from "@utils/fileExtension";
 import { TranslationSchema } from "@utils/i18n";
 import { generateId } from "@utils/idGenerator";
 import { parseASSWithWarnings, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
+
+export { decodeBuffer } from "@utils/encoding";
 
 export interface UseSubtitleUploaderParams {
   encoding: SupportedEncoding;
@@ -31,62 +35,55 @@ export interface UseSubtitleUploaderReturn {
   handleUploadFiles: (fileList: FileList) => void;
 }
 
-const readBuffer = (file: File): Promise<ArrayBuffer> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => resolve((e.target?.result as ArrayBuffer) || new ArrayBuffer(0));
-    reader.onerror = (err) => reject(err);
-    reader.readAsArrayBuffer(file);
-  });
-};
-
-const readFileAsText = async (
-  file: File,
-  encoding: string
-): Promise<{
+interface DecodedFileResult {
   fileName: string;
   extension: string;
   content: string;
   detectedEncoding: SupportedEncoding;
   rawBuffer: ArrayBuffer;
-}> => {
-  const rawBuffer = await readBuffer(file);
+}
+
+interface FailedFileResult {
+  fileName: string;
+  failed: true;
+}
+
+type ReadFileResult = DecodedFileResult | FailedFileResult;
+
+const readBuffer = (file: File): Promise<ArrayBuffer> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      const content = (e.target?.result as string) || "";
-      const detectedEncoding: SupportedEncoding = encoding as SupportedEncoding;
-
-      // Auto-detect CP-1251 if UTF-8 produces replacement characters (\uFFFD)
-      if (encoding === "utf-8" && content.includes("\uFFFD")) {
-        const fallbackReader = new FileReader();
-        fallbackReader.onload = (fallbackEvent) => {
-          const fallbackContent = (fallbackEvent.target?.result as string) || "";
-          resolve({
-            fileName: file.name,
-            extension: file.name.substring(file.name.lastIndexOf(".")).toLowerCase(),
-            content: fallbackContent,
-            detectedEncoding: "windows-1251",
-            rawBuffer,
-          });
-        };
-        fallbackReader.onerror = (err) => reject(err);
-        fallbackReader.readAsText(file, "windows-1251");
-        return;
+      const result = e.target?.result;
+      if (result instanceof ArrayBuffer) {
+        resolve(result);
+      } else {
+        reject(new Error(`FileReader did not return an ArrayBuffer for "${file.name}"`));
       }
-
-      resolve({
-        fileName: file.name,
-        extension: file.name.substring(file.name.lastIndexOf(".")).toLowerCase(),
-        content,
-        detectedEncoding,
-        rawBuffer,
-      });
     };
-    reader.onerror = (err) => reject(err);
-    reader.readAsText(file, encoding);
+    reader.onerror = () => reject(reader.error ?? new Error(`Failed to read "${file.name}"`));
+    reader.readAsArrayBuffer(file);
   });
 };
+
+const readFile = async (file: File, encoding: SupportedEncoding): Promise<ReadFileResult> => {
+  try {
+    const rawBuffer = await readBuffer(file);
+    const { content, detectedEncoding } = decodeBuffer(rawBuffer, encoding);
+    return {
+      fileName: file.name,
+      extension: getExtension(file.name),
+      content,
+      detectedEncoding,
+      rawBuffer,
+    };
+  } catch (error) {
+    console.error("Error reading file contents:", error);
+    return { fileName: file.name, failed: true };
+  }
+};
+
+const isFailedResult = (result: ReadFileResult): result is FailedFileResult => "failed" in result;
 
 export function useSubtitleUploader({
   encoding,
@@ -120,41 +117,49 @@ export function useSubtitleUploader({
 
       setFileErrorMsg("");
       const filesArray = Array.from(fileList);
-
+      const errors: string[] = [];
       const validFiles: File[] = [];
+
       for (const file of filesArray) {
-        const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+        const extension = getExtension(file.name);
         if (!SUPPORTED_EXTENSIONS.includes(extension as (typeof SUPPORTED_EXTENSIONS)[number])) {
-          setFileErrorMsg(t.errorUnsupportedFormat.replace("{ext}", extension));
-          return;
+          errors.push(t.errorUnsupportedFormat.replace("{ext}", extension || file.name));
+          continue;
         }
         if (file.size > MAX_FILE_SIZE) {
           const sizeMb = String(MAX_FILE_SIZE / (1024 * 1024));
-          setFileErrorMsg(
-            t.errorFileTooLarge.replace("{name}", file.name).replace("{size}", sizeMb)
-          );
-          return;
+          errors.push(t.errorFileTooLarge.replace("{name}", file.name).replace("{size}", sizeMb));
+          continue;
         }
         if (file.size === 0) {
-          setFileErrorMsg(t.errorFileEmpty.replace("{name}", file.name));
-          return;
+          errors.push(t.errorFileEmpty.replace("{name}", file.name));
+          continue;
         }
         validFiles.push(file);
       }
 
-      if (validFiles.length === 0) return;
+      if (validFiles.length === 0) {
+        setFileErrorMsg(errors.join("\n"));
+        return;
+      }
 
       setIsUploading(true);
 
-      Promise.all(validFiles.map((file) => readFileAsText(file, encoding)))
+      Promise.all(validFiles.map((file) => readFile(file, encoding)))
         .then((results) => {
           if (controller.signal.aborted) return;
 
           const newFiles: SubtitleFile[] = [];
+          const invalidFormatFiles: string[] = [];
+          const missingEventsFiles: string[] = [];
 
-          let nonStandardAssFileName: string | null = null;
+          for (const result of results) {
+            if (isFailedResult(result)) {
+              errors.push(t.workspaceErrorDesc);
+              continue;
+            }
 
-          for (const { fileName, extension, content, detectedEncoding, rawBuffer } of results) {
+            const { fileName, extension, content, detectedEncoding, rawBuffer } = result;
             let parsedItems: SubtitleItem[] = [];
 
             if (extension === ".srt") {
@@ -164,13 +169,16 @@ export function useSubtitleUploader({
             } else if (extension === ".ass") {
               const parseResult = parseASSWithWarnings(content, fileName);
               parsedItems = parseResult.items;
-              if (parseResult.warnings.includes("missing_format")) {
-                nonStandardAssFileName = fileName;
+              if (parseResult.warnings.includes("invalid_format")) {
+                invalidFormatFiles.push(fileName);
+              }
+              if (parseResult.warnings.includes("missing_events")) {
+                missingEventsFiles.push(fileName);
               }
             }
 
             if (parsedItems.length === 0) {
-              setFileErrorMsg(t.errorNoSubtitleEvents.replace("{name}", fileName));
+              errors.push(t.errorNoSubtitleEvents.replace("{name}", fileName));
               continue;
             }
 
@@ -193,14 +201,37 @@ export function useSubtitleUploader({
             setActiveFileId(newFiles[0].id);
             onResetSelection();
             setStatusSort(null);
+          }
 
-            if (nonStandardAssFileName && setFileWarningModal) {
-              setFileWarningModal({
-                isOpen: true,
-                title: t.warningNonStandardAssTitle,
-                message: t.warningNonStandardAssDesc.replace("{name}", nonStandardAssFileName),
+          if (errors.length > 0) {
+            setFileErrorMsg(errors.join("\n"));
+          }
+
+          if (
+            setFileWarningModal &&
+            (invalidFormatFiles.length > 0 || missingEventsFiles.length > 0)
+          ) {
+            const warningMessages: string[] = [];
+            let warningTitle = "";
+
+            if (invalidFormatFiles.length > 0) {
+              warningTitle = t.warningInvalidAssFormatTitle;
+              invalidFormatFiles.forEach((fileName) => {
+                warningMessages.push(t.warningInvalidAssFormatDesc.replace("{name}", fileName));
               });
             }
+            if (missingEventsFiles.length > 0) {
+              if (!warningTitle) warningTitle = t.warningMissingEventsTitle;
+              missingEventsFiles.forEach((fileName) => {
+                warningMessages.push(t.warningMissingEventsDesc.replace("{name}", fileName));
+              });
+            }
+
+            setFileWarningModal({
+              isOpen: true,
+              title: warningTitle,
+              message: warningMessages.join("\n"),
+            });
           }
         })
         .catch((err) => {

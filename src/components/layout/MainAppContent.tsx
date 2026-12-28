@@ -87,6 +87,7 @@ export const MainAppContent: FC = () => {
               width={SIDEBAR_WIDTH}
               onOpenSettings={handleOpenSettings}
               onClose={handleCloseSidebar}
+              isDraggingGlobal={isDraggingGlobal}
               t={t}
             />
           )}

@@ -58,6 +58,7 @@ describe("AppSidebar", () => {
         width={280}
         onOpenSettings={onOpenSettings}
         onClose={onClose}
+        isDraggingGlobal={false}
         t={translations.ru}
       />
     );

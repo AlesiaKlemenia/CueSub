@@ -1,4 +1,5 @@
 import { SubtitleFile, SubtitleItem } from "@types";
+import { getExtension } from "@utils/fileExtension";
 import { useMemo } from "react";
 
 export interface UseSubtitleDerivedStateReturn {
@@ -37,7 +38,7 @@ export function useSubtitleDerivedState(
   }, [activeFile]);
 
   const isAssFile = useMemo(
-    () => activeFile?.name.toLowerCase().endsWith(".ass") || false,
+    () => (activeFile ? getExtension(activeFile.name) === ".ass" : false),
     [activeFile]
   );
 

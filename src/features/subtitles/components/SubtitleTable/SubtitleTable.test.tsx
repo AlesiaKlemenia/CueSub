@@ -143,6 +143,23 @@ describe("SubtitleTable", () => {
     expect(mockScrollToIndex).toHaveBeenLastCalledWith(2, { align: "auto" });
   });
 
+  it("exposes grid semantics, sortable header buttons and row selection state", () => {
+    const { container } = render(<SubtitleTable {...createProps({ selectedIds: ["item-1"] })} />);
+
+    const grid = screen.getByRole("grid");
+    expect(grid).toHaveAttribute("aria-rowcount", String(items.length + 1));
+
+    const contentHeaderButton = screen.getByRole("button", { name: translations.en.content });
+    expect(contentHeaderButton).toHaveAttribute("type", "button");
+    fireEvent.click(contentHeaderButton);
+    expect(contentHeaderButton.closest("th")).toHaveAttribute("aria-sort", "ascending");
+
+    const selectedRow = container.querySelector('tbody tr[data-id="item-1"]');
+    expect(selectedRow).toHaveAttribute("aria-selected", "true");
+    const unselectedRow = container.querySelector('tbody tr[data-id="item-2"]');
+    expect(unselectedRow).toHaveAttribute("aria-selected", "false");
+  });
+
   it("keeps row identity after sorting and selection stays attached to the item id", () => {
     const { container } = render(<SubtitleTable {...createProps({ selectedIds: ["item-1"] })} />);
 

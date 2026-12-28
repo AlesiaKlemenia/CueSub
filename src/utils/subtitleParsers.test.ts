@@ -4,6 +4,7 @@ import {
   parseASSWithWarnings,
   parseSRT,
   parseVTT,
+  tryNormalizeTime,
 } from "./subtitleParsers";
 
 describe("Subtitle Time Normalization", () => {
@@ -20,8 +21,26 @@ describe("Subtitle Time Normalization", () => {
     expect(normalizeTime("04:12.150")).toBe("00:04:12.150");
   });
 
-  test("should handle invalid timecodes gracefully", () => {
+  test("should handle invalid timecodes gracefully with a warning", () => {
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    expect(tryNormalizeTime("invalid")).toBeNull();
+    expect(tryNormalizeTime("00:00:00.")).toBeNull();
+    expect(tryNormalizeTime("")).toBeNull();
+    expect(tryNormalizeTime("1:2:3:4")).toBeNull();
+    expect(warnSpy).toHaveBeenCalledTimes(4);
+
     expect(normalizeTime("invalid")).toBe("00:00:00.000");
+    expect(warnSpy).toHaveBeenCalledTimes(5);
+
+    warnSpy.mockRestore();
+  });
+
+  test("tryNormalizeTime returns normalized timecodes for valid input", () => {
+    expect(tryNormalizeTime("00:00:02,040")).toBe("00:00:02.040");
+    expect(tryNormalizeTime("0:12:34.56")).toBe("00:12:34.560");
+    expect(tryNormalizeTime("04:12.150")).toBe("00:04:12.150");
+    expect(tryNormalizeTime("12.5")).toBe("00:00:12.500");
   });
 });
 
@@ -135,7 +154,7 @@ Dialogue: 0,0:01:10.00,0:01:15.00,Default,Actor1,0000,0000,0000,Effect1,Text wit
 `;
     const result = parseASSWithWarnings(assWithoutFormat, "non_standard.ass");
 
-    expect(result.warnings).toContain("missing_format");
+    expect(result.warnings).toContain("invalid_format");
     expect(result.items).toHaveLength(1);
     expect(result.items[0].startTime).toBe("00:01:10.000");
     expect(result.items[0].endTime).toBe("00:01:15.000");
@@ -151,6 +170,39 @@ Dialogue: 0,0:01:10.00,0:01:15.00,Default,Actor1,0000,0000,0000,Effect1,Text wit
     );
 
     warnSpy.mockRestore();
+  });
+
+  test("should warn and skip dialogue lines when Format is missing required columns", () => {
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    const assWithIncompleteFormat = `[Events]
+Format: Layer, Start, End, Style, Name
+Dialogue: 0,0:01:10.00,0:01:15.00,Default,Actor1
+`;
+    const result = parseASSWithWarnings(assWithIncompleteFormat, "incomplete_format.ass");
+
+    expect(result.warnings).toContain("invalid_format");
+    expect(result.items).toHaveLength(0);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("missing required columns"));
+
+    warnSpy.mockRestore();
+  });
+
+  test("does not use fields[-1] when optional columns are absent from a valid Format", () => {
+    const assWithMinimalFormat = `[Events]
+Format: Start, End, Text
+Dialogue: 0:01:10.00,0:01:15.00,Minimal dialogue, with comma
+`;
+    const result = parseASSWithWarnings(assWithMinimalFormat, "minimal.ass");
+
+    expect(result.warnings).not.toContain("invalid_format");
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].startTime).toBe("00:01:10.000");
+    expect(result.items[0].endTime).toBe("00:01:15.000");
+    expect(result.items[0].style).toBe("");
+    expect(result.items[0].actor).toBe("");
+    expect(result.items[0].effect).toBe("");
+    expect(result.items[0].content).toBe("Minimal dialogue, with comma");
   });
 
   test("should warn when [Events] section is completely missing", () => {

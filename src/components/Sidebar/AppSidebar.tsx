@@ -7,10 +7,17 @@ export interface AppSidebarProps {
   width: number;
   onOpenSettings: () => void;
   onClose?: () => void;
+  isDraggingGlobal: boolean;
   t: TranslationSchema;
 }
 
-export const AppSidebar: FC<AppSidebarProps> = ({ width, onOpenSettings, onClose, t }) => {
+export const AppSidebar: FC<AppSidebarProps> = ({
+  width,
+  onOpenSettings,
+  onClose,
+  isDraggingGlobal,
+  t,
+}) => {
   const {
     files,
     activeFileId,
@@ -32,6 +39,7 @@ export const AppSidebar: FC<AppSidebarProps> = ({ width, onOpenSettings, onClose
       onClearAllFiles={handleClearAllFiles}
       onOpenSettings={onOpenSettings}
       onClose={onClose}
+      isDraggingGlobal={isDraggingGlobal}
       encoding={encoding}
       onEncodingChange={setEncoding}
       width={width}

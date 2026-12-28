@@ -92,6 +92,12 @@ export const ru = {
   warningNonStandardAssTitle: "Нестандартная структура ASS файла",
   warningNonStandardAssDesc:
     'Файл "{name}" имеет нестандартную структуру: в секции [Events] отсутствует строка "Format:". CueSub применил стандартное сопоставление столбцов v4+, однако порядок полей или стили могут отображаться с отклонениями.',
+  warningInvalidAssFormatTitle: "Некорректная структура ASS файла",
+  warningInvalidAssFormatDesc:
+    'Файл "{name}" имеет некорректную строку "Format:" в секции [Events]: отсутствуют обязательные столбцы Start, End или Text. Строки диалогов пропущены.',
+  warningMissingEventsTitle: "В файле ASS отсутствует секция [Events]",
+  warningMissingEventsDesc:
+    'Файл "{name}" не содержит секции [Events]. Строки субтитров не найдены.',
   gotIt: "Понятно",
   cancelExport: "Вернуться к редактированию",
   confirmExport: "Экспортировать",

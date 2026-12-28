@@ -84,6 +84,66 @@ describe("Modal", () => {
     expect(document.activeElement).toBe(closeBtn);
   });
 
+  it("restores focus to the previously focused element when closed", () => {
+    const trigger = document.createElement("button");
+    trigger.textContent = "Open modal";
+    document.body.appendChild(trigger);
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    const { rerender, unmount } = render(
+      <Modal isOpen={true} onClose={jest.fn()} title="Focus Test" t={translations.en}>
+        <div>Modal Content</div>
+      </Modal>
+    );
+
+    rerender(
+      <Modal isOpen={false} onClose={jest.fn()} title="Focus Test" t={translations.en}>
+        <div>Modal Content</div>
+      </Modal>
+    );
+
+    expect(document.activeElement).toBe(trigger);
+
+    // Re-open and unmount: the focus should be restored on unmount too.
+    rerender(
+      <Modal isOpen={true} onClose={jest.fn()} title="Focus Test" t={translations.en}>
+        <div>Modal Content</div>
+      </Modal>
+    );
+    trigger.focus();
+    unmount();
+    expect(document.activeElement).toBe(trigger);
+    trigger.remove();
+  });
+
+  it("stops handling Escape after closing and keeps the latest onClose", () => {
+    const firstOnClose = jest.fn();
+    const secondOnClose = jest.fn();
+    const { rerender } = render(
+      <Modal isOpen={true} onClose={firstOnClose} title="Dialog" t={translations.en}>
+        <div>Modal Content</div>
+      </Modal>
+    );
+
+    rerender(
+      <Modal isOpen={true} onClose={secondOnClose} title="Dialog" t={translations.en}>
+        <div>Modal Content</div>
+      </Modal>
+    );
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(firstOnClose).not.toHaveBeenCalled();
+    expect(secondOnClose).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <Modal isOpen={false} onClose={secondOnClose} title="Dialog" t={translations.en}>
+        <div>Modal Content</div>
+      </Modal>
+    );
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(secondOnClose).toHaveBeenCalledTimes(1);
+  });
+
   it("uses closeLabel or t.close as aria-label for the close button", () => {
     const { rerender } = render(
       <Modal

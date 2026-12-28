@@ -112,6 +112,7 @@ const VirtualTableRow = ({
       ref={measureRef}
       data-index={virtualRowIndex}
       data-id={itemId}
+      aria-selected={isSelected}
       className={rowClass}
       style={{ ...style, scrollMarginTop: TABLE_SCROLL_MARGIN_TOP }}
     >
@@ -337,13 +338,19 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
       </div>
 
       <div className="flex-1 overflow-auto" ref={scrollContainerRef}>
-        <table className="w-full min-w-full text-left border-collapse">
+        <table
+          role="grid"
+          aria-rowcount={rows.length + 1}
+          className="w-full min-w-full text-left border-collapse"
+        >
           <thead className="sticky top-0 bg-surface-container-high z-10 border-b border-outline-variant/40 block w-full min-w-full">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id} className="flex w-full min-w-full items-center">
                 {headerGroup.headers.map((header) => {
                   const isFluid = header.column.id === "content";
                   const isSelectCol = header.column.id === "select";
+                  const canSort = header.column.getCanSort();
+                  const sortState = header.column.getIsSorted();
                   let headerClass =
                     "py-2 font-mono-sm text-mono-sm uppercase tracking-wider text-on-surface-variant font-semibold select-none flex items-center ";
 
@@ -355,9 +362,31 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
                     headerClass += "px-cell-padding-x flex-none ";
                   }
 
+                  const headerContent = (
+                    <>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                      {sortState === "asc" && (
+                        <ChevronUp size={12} className="text-primary inline-block shrink-0" />
+                      )}
+                      {sortState === "desc" && (
+                        <ChevronDown size={12} className="text-primary inline-block shrink-0" />
+                      )}
+                    </>
+                  );
+
                   return (
                     <th
                       key={header.id}
+                      scope="col"
+                      aria-sort={
+                        canSort
+                          ? sortState === "asc"
+                            ? "ascending"
+                            : sortState === "desc"
+                              ? "descending"
+                              : "none"
+                          : undefined
+                      }
                       style={{
                         width: isFluid ? undefined : header.getSize(),
                         minWidth: isFluid ? 150 : header.getSize(),
@@ -366,25 +395,17 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
                     >
                       {header.isPlaceholder ? null : (
                         <div className="relative flex items-center justify-between w-full">
-                          <div
-                            className={
-                              header.column.getCanSort()
-                                ? "cursor-pointer select-none flex items-center gap-1"
-                                : ""
-                            }
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {header.column.getIsSorted() === "asc" && (
-                              <ChevronUp size={12} className="text-primary inline-block shrink-0" />
-                            )}
-                            {header.column.getIsSorted() === "desc" && (
-                              <ChevronDown
-                                size={12}
-                                className="text-primary inline-block shrink-0"
-                              />
-                            )}
-                          </div>
+                          {canSort ? (
+                            <button
+                              type="button"
+                              className="cursor-pointer select-none flex items-center gap-1"
+                              onClick={header.column.getToggleSortingHandler()}
+                            >
+                              {headerContent}
+                            </button>
+                          ) : (
+                            <div className="flex items-center gap-1">{headerContent}</div>
+                          )}
                           {header.column.getCanResize() && (
                             <div
                               onMouseDown={header.getResizeHandler()}

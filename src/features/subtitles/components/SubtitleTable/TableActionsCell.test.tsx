@@ -141,6 +141,22 @@ describe("TableActionsCell", () => {
     expect(onConfirmRow).toHaveBeenCalledWith("item-2");
   });
 
+  test("exposes validation reasons on a keyboard-focusable element", () => {
+    render(
+      <TableActionsCell
+        item={suspectedItem}
+        validationConfig={defaultConfig}
+        onConfirmRow={jest.fn()}
+        onIgnoreRow={jest.fn()}
+        t={ru}
+      />
+    );
+
+    const reasonIcon = screen.getByRole("img", { name: ru.reasonUppercase });
+    expect(reasonIcon).toHaveAttribute("tabindex", "0");
+    expect(reasonIcon).toHaveAttribute("title", ru.reasonUppercase);
+  });
+
   test("renders nothing for normal item", () => {
     const { container } = render(
       <TableActionsCell

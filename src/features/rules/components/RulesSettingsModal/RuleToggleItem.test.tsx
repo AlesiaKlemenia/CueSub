@@ -40,6 +40,23 @@ describe("RuleToggleItem", () => {
     expect(handleChange).toHaveBeenCalledTimes(2);
   });
 
+  it("associates the row text with the switch via label htmlFor", () => {
+    render(
+      <RuleToggleItem
+        title="Check CPL"
+        description="Limits characters per line"
+        badgeText="Optional"
+        checked={false}
+        onChange={jest.fn()}
+      />
+    );
+
+    const checkbox = screen.getByRole("checkbox", { name: "Check CPL" });
+    const label = document.querySelector(`label[for="${checkbox.id}"]`);
+    expect(label).toHaveTextContent("Check CPL");
+    expect(label).toHaveTextContent("Limits characters per line");
+  });
+
   it("does not call onChange when disabled", () => {
     const handleChange = jest.fn();
     render(

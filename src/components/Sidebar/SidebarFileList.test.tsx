@@ -92,6 +92,33 @@ describe("SidebarFileList", () => {
     expect(screen.queryByText(translations.ru.confirmDeleteFile)).not.toBeInTheDocument();
   });
 
+  it("renders file rows as buttons and switches files on click", () => {
+    render(
+      <SidebarFileList
+        files={mockFiles}
+        activeFileId="file-1"
+        encoding="utf-8"
+        onSwitchFile={mockOnSwitchFile}
+        onUploadFiles={mockOnUploadFiles}
+        onDeleteFile={mockOnDeleteFile}
+        onClearAllFiles={mockOnClearAllFiles}
+        onEncodingChange={mockOnEncodingChange}
+        t={translations.ru}
+      />
+    );
+
+    const fileButton = screen.getByRole("button", { name: "test1.ass" });
+    expect(fileButton).toHaveAttribute("type", "button");
+    expect(fileButton).toHaveAttribute("aria-current", "true");
+    fireEvent.click(fileButton);
+    expect(mockOnSwitchFile).toHaveBeenCalledWith("file-1");
+
+    const deleteButton = screen.getAllByRole("button", { name: translations.ru.removeFile })[0];
+    expect(deleteButton.className).toContain("focus-visible:opacity-100");
+    expect(deleteButton.className).toContain("md:opacity-0");
+    expect(deleteButton.className).toContain("md:group-hover:opacity-100");
+  });
+
   it("renders files sorted alphabetically by name", () => {
     const unsortedFiles: SubtitleFile[] = [
       { id: "file-z", name: "zeta.srt", encoding: "utf-8", items: [] },

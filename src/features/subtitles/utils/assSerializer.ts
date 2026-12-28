@@ -1,5 +1,10 @@
 import { SubtitleItem } from "@types";
 
+/** Replaces line breaks and commas that would break ASS dialogue field parsing. */
+function sanitizeAssField(value: string): string {
+  return value.replace(/\r\n|\r|\n/g, " ").replace(/,/g, " ");
+}
+
 /**
  * Converts a normalized timecode (HH:MM:SS.mmm) to standard ASS timecode format (H:MM:SS.cc).
  * Centiseconds are formatted to 2 digits.
@@ -50,9 +55,9 @@ export function formatTimecodeToASS(timeStr: string): string {
 export function serializeToASS(items: SubtitleItem[], originalFileName: string): string {
   const sortedItems = [...items].sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-  const scriptTitle = originalFileName
-    ? originalFileName.replace(/\.[^/.]+$/, "")
-    : "CueSub Export";
+  const scriptTitle = sanitizeAssField(
+    originalFileName ? originalFileName.replace(/\.[^/.]+$/, "") : "CueSub Export"
+  );
 
   const lines: string[] = [
     "[Script Info]",
@@ -78,15 +83,17 @@ export function serializeToASS(items: SubtitleItem[], originalFileName: string):
 
     const start = formatTimecodeToASS(item.startTime);
     const end = formatTimecodeToASS(item.endTime);
-    const style = item.style.trim() || "Default";
-    const name = item.actor.trim();
+    const style = sanitizeAssField(item.style.trim()) || "Default";
+    const name = sanitizeAssField(item.actor.trim());
 
     let effect = item.effect.trim();
     if (isComment) {
       effect = effect.replace(/^\[Comment\]\s*/i, "");
     }
+    effect = sanitizeAssField(effect);
 
-    const text = item.content.replace(/\r?\n/g, "\\N");
+    // Text is the last field and may contain commas; only line breaks are escaped.
+    const text = item.content.replace(/\r\n|\r|\n/g, "\\N");
 
     lines.push(`${eventType} 0,${start},${end},${style},${name},0,0,0,${effect},${text}`);
   });

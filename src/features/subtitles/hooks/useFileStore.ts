@@ -5,6 +5,7 @@ import {
   SupportedEncoding,
   ValidationRulesConfig,
 } from "@types";
+import { getExtension } from "@utils/fileExtension";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
 import {
@@ -64,7 +65,7 @@ export function reencodeActiveFile(
     try {
       const decoder = new TextDecoder(newEncoding);
       const content = decoder.decode(file.rawBuffer);
-      const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+      const extension = getExtension(file.name);
 
       let parsedItems: SubtitleItem[] = [];
       if (extension === ".srt") {

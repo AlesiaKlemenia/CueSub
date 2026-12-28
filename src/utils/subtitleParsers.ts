@@ -13,41 +13,58 @@ import { generateId } from "@utils/idGenerator";
  * Single-digit fractional parts are treated as tenths of a second (e.g. `.5` = 500ms),
  * two-digit as centiseconds (`.15` = 150ms), consistent with ASS format semantics.
  */
-export function normalizeTime(timeStr: string): string {
+export function tryNormalizeTime(timeStr: string): string | null {
   try {
-    const cleanTime = timeStr.trim().replace(",", ".");
-    const parts = cleanTime.split(":");
+    if (typeof timeStr !== "string") {
+      console.warn("[Timecode] Cannot normalize non-string timecode:", timeStr);
+      return null;
+    }
 
-    // Check if parts exist and have digits
-    if (parts.length === 0 || parts.some((p) => !/\d/.test(p))) {
-      return "00:00:00.000";
+    const cleanTime = timeStr.trim();
+    if (!cleanTime) {
+      console.warn("[Timecode] Cannot normalize empty timecode");
+      return null;
+    }
+
+    const parts = cleanTime.split(":");
+    if (parts.length > 3) {
+      console.warn(`[Timecode] Unrecognized timecode format: "${timeStr}"`);
+      return null;
+    }
+
+    const secondsWithMs = parts[parts.length - 1];
+    const secParts = secondsWithMs.split(/[.,]/);
+    if (secParts.length > 2) {
+      console.warn(`[Timecode] Unrecognized timecode format: "${timeStr}"`);
+      return null;
+    }
+
+    const numericParts = [...parts.slice(0, -1), secParts[0]];
+    if (
+      numericParts.some((part) => !/^\d+$/.test(part)) ||
+      (secParts.length === 2 && !/^\d+$/.test(secParts[1]))
+    ) {
+      console.warn(`[Timecode] Unrecognized timecode format: "${timeStr}"`);
+      return null;
     }
 
     let hours = "00";
     let minutes = "00";
-    let secondsWithMs = "00.000";
+    let seconds = secParts[0];
 
     if (parts.length === 3) {
       hours = parts[0];
       minutes = parts[1];
-      secondsWithMs = parts[2];
     } else if (parts.length === 2) {
       minutes = parts[0];
-      secondsWithMs = parts[1];
-    } else {
-      secondsWithMs = parts[0];
     }
 
-    // Pad hours and minutes
     hours = hours.padStart(2, "0");
     minutes = minutes.padStart(2, "0");
+    seconds = seconds.padStart(2, "0");
 
-    // Split seconds and milliseconds
-    const secParts = secondsWithMs.split(".");
-    const seconds = secParts[0].padStart(2, "0");
     let ms = "000";
-
-    if (secParts.length > 1) {
+    if (secParts.length === 2) {
       ms = secParts[1];
       if (ms.length === 2) {
         // e.g. .15 in ASS centiseconds is 150ms
@@ -63,9 +80,13 @@ export function normalizeTime(timeStr: string): string {
 
     return `${hours}:${minutes}:${seconds}.${ms}`;
   } catch (error) {
-    console.error("Error normalizing timecode:", timeStr, error);
-    return "00:00:00.000";
+    console.warn("Error normalizing timecode:", timeStr, error);
+    return null;
   }
+}
+
+export function normalizeTime(timeStr: string): string {
+  return tryNormalizeTime(timeStr) ?? "00:00:00.000";
 }
 
 // generateId is imported from @utils/idGenerator (crypto.randomUUID with fallback)
@@ -223,7 +244,9 @@ export function parseVTT(content: string): SubtitleItem[] {
   return items;
 }
 
-export type AssParseWarning = "missing_events" | "missing_format";
+export type AssParseWarning = "missing_events" | "missing_format" | "invalid_format";
+
+const REQUIRED_EVENT_COLUMNS = ["start", "end", "text"] as const;
 
 export interface ParseASSResult {
   items: SubtitleItem[];
@@ -243,8 +266,17 @@ export function parseASSWithWarnings(content: string, fileName?: string): ParseA
     let inEventsSection = false;
     let eventsSectionFound = false;
     let formatFound = false;
+    let formatInvalid = false;
+    let invalidFormatWarned = false;
     let formatColumns: string[] = [];
     let indexCounter = 1;
+
+    const warnInvalidFormat = (message: string): void => {
+      if (invalidFormatWarned) return;
+      invalidFormatWarned = true;
+      warnings.push("invalid_format");
+      console.warn(message);
+    };
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
@@ -267,16 +299,33 @@ export function parseASSWithWarnings(content: string, fileName?: string): ParseA
         const formatString = line.slice("Format:".length).trim();
         formatColumns = formatString.split(",").map((c) => c.trim().toLowerCase());
         formatFound = true;
+
+        const missingColumns = REQUIRED_EVENT_COLUMNS.filter(
+          (column) => !formatColumns.includes(column)
+        );
+        if (missingColumns.length > 0) {
+          formatInvalid = true;
+          formatColumns = [];
+          warnInvalidFormat(
+            `[ASS Parser] File "${safeFileName}" has an invalid 'Format:' line in [Events] (missing required columns: ${missingColumns.join(", ")}). Skipping Dialogue lines.`
+          );
+        } else {
+          formatInvalid = false;
+        }
         continue;
       }
 
       // Parse Dialogue and Comment lines
       if (line.startsWith("Dialogue:") || line.startsWith("Comment:")) {
-        if (!formatFound && !warnings.includes("missing_format")) {
-          warnings.push("missing_format");
-          console.warn(
+        if (!formatFound) {
+          warnInvalidFormat(
             `[ASS Parser] File "${safeFileName}" is missing the 'Format:' line in [Events]. Falling back to default v4+ column mapping.`
           );
+        }
+
+        // A declared Format without the mandatory columns cannot be mapped safely.
+        if (formatInvalid) {
+          continue;
         }
 
         const isComment = line.startsWith("Comment:");
@@ -323,12 +372,15 @@ export function parseASSWithWarnings(content: string, fileName?: string): ParseA
           textIdx = formatColumns.indexOf("text");
         }
 
-        const rawStart = fields[startTimeIdx] || "0:00:00.00";
-        const rawEnd = fields[endTimeIdx] || "0:00:00.00";
-        const style = fields[styleIdx] || "";
-        const actor = fields[actorIdx] || "";
-        const effect = (effectIdx !== -1 ? fields[effectIdx] : "") || "";
-        const rawContent = fields[textIdx] || "";
+        const fieldAt = (index: number): string =>
+          index >= 0 && index < fields.length ? fields[index] : "";
+
+        const rawStart = fieldAt(startTimeIdx) || "0:00:00.00";
+        const rawEnd = fieldAt(endTimeIdx) || "0:00:00.00";
+        const style = fieldAt(styleIdx);
+        const actor = fieldAt(actorIdx);
+        const effect = fieldAt(effectIdx);
+        const rawContent = fieldAt(textIdx);
 
         items.push({
           id: generateId(),

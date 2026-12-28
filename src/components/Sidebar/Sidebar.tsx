@@ -1,4 +1,3 @@
-import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
 import { SubtitleFile, SupportedEncoding } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { FC, useEffect } from "react";
@@ -16,6 +15,7 @@ export interface SidebarProps {
   onClearAllFiles: () => void;
   onOpenSettings: () => void;
   onClose?: () => void;
+  isDraggingGlobal: boolean;
   encoding: SupportedEncoding;
   onEncodingChange: (enc: SupportedEncoding) => void;
   width: number;
@@ -31,24 +31,18 @@ export const Sidebar: FC<SidebarProps> = ({
   onClearAllFiles,
   onOpenSettings,
   onClose,
+  isDraggingGlobal,
   encoding,
   onEncodingChange,
   width,
   t,
 }) => {
-  const {
-    isDraggingGlobal: isDragging,
-    handleDragEnter,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-  } = useGlobalDragDrop(onUploadFiles);
-
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === "Escape" && onClose) {
-        onClose();
-      }
+      if (e.key !== "Escape" || !onClose) return;
+      // An open modal owns the Escape key; the sidebar must not close underneath it.
+      if (document.querySelector('[role="dialog"]')) return;
+      onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -66,12 +60,8 @@ export const Sidebar: FC<SidebarProps> = ({
 
       <aside
         style={{ width: `${width}px` }}
-        onDragEnter={handleDragEnter}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
         className={`fixed left-0 top-12 bottom-8 bg-surface-container-low border-r border-outline-variant flex flex-col z-50 md:z-30 select-none shadow-xl md:shadow-none transition-all duration-200 animate-slide-in-left ${
-          isDragging ? "ring-2 ring-primary ring-inset bg-primary/5" : ""
+          isDraggingGlobal ? "ring-2 ring-primary ring-inset bg-primary/5" : ""
         }`}
       >
         <SidebarHeader filesCount={files.length} t={t} />

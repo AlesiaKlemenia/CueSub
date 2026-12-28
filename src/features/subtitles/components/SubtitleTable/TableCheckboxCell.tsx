@@ -1,6 +1,6 @@
 import { SubtitleItem } from "@types";
 import { TranslationSchema } from "@utils/i18n";
-import { FC, memo } from "react";
+import { ChangeEvent, FC, memo, MouseEvent as ReactMouseEvent, useRef } from "react";
 
 interface TableCheckboxCellProps {
   item: SubtitleItem;
@@ -10,20 +10,37 @@ interface TableCheckboxCellProps {
 
 export const TableCheckboxCell: FC<TableCheckboxCellProps> = memo(({ item, onToggleStatus, t }) => {
   const isChecked = item.status === "confirmed_sign";
+  const shiftKeyRef = useRef(false);
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    e.stopPropagation();
+    const nativeEvent = e.nativeEvent as MouseEvent;
+    const isShift =
+      typeof nativeEvent.shiftKey === "boolean" ? nativeEvent.shiftKey : shiftKeyRef.current;
+    shiftKeyRef.current = false;
+    onToggleStatus(item.id, isShift);
+  };
+
   return (
     <input
       type="checkbox"
       checked={isChecked}
-      onChange={() => {}}
-      onMouseDown={(e) => {
+      onChange={handleChange}
+      onMouseDown={(e: ReactMouseEvent<HTMLInputElement>) => {
         e.stopPropagation();
+        shiftKeyRef.current = e.shiftKey;
       }}
-      onClick={(e) => {
+      onClick={(e: ReactMouseEvent<HTMLInputElement>) => {
         e.stopPropagation();
-        onToggleStatus(item.id, e.shiftKey);
+        shiftKeyRef.current = e.shiftKey;
+      }}
+      onKeyDown={(e) => {
+        if (e.key === " " || e.key === "Spacebar") {
+          shiftKeyRef.current = e.shiftKey;
+        }
       }}
       aria-label={t.toggleSignStatus}
-      className="rounded-sm bg-surface-container-lowest border-outline-variant text-primary focus:ring-0 cursor-pointer h-4 w-4"
+      className="rounded-sm bg-surface-container-lowest border-outline-variant text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 cursor-pointer h-4 w-4"
     />
   );
 });
