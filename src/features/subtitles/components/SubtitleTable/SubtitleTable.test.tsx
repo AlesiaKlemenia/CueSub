@@ -1,8 +1,16 @@
 import { SEARCH_DEBOUNCE_MS } from "@constants";
+import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
+import {
+  SubtitleActionsContextType,
+  SubtitleDataContextType,
+  SubtitleSelectionContextType,
+} from "@features/subtitles/context/SubtitleContext.types";
+import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
+import { SubtitleSelectionContext } from "@features/subtitles/context/SubtitleSelectionContext";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
-import { ComponentProps } from "react";
+import { MouseEvent, ReactElement } from "react";
 
 import { ColumnVisibility } from "./subtitleColumns";
 import { SubtitleTable } from "./SubtitleTable";
@@ -33,8 +41,6 @@ jest.mock("lucide-react", () => ({
   Search: () => <span data-testid="search" />,
   XCircle: () => <span data-testid="x-circle" />,
 }));
-
-type SubtitleTableProps = ComponentProps<typeof SubtitleTable>;
 
 const columnVisibility: ColumnVisibility = {
   hasStartTime: true,
@@ -90,7 +96,29 @@ const items: SubtitleItem[] = [
   },
 ];
 
-const createProps = (overrides: Partial<SubtitleTableProps> = {}): SubtitleTableProps => ({
+interface TableTestOptions {
+  activeFileId: string;
+  items: SubtitleItem[];
+  activeId: string | null;
+  selectedIds: string[];
+  anchorItemId: string | null;
+  handleExport: () => void;
+  handleClearAllTags: () => void;
+  setSelectedItemId: (id: string | null) => void;
+  setSelectedItemIds: (ids: string[]) => void;
+  setAnchorItemId: (id: string | null) => void;
+  onRowMouseDown: (item: SubtitleItem, e: MouseEvent, visibleItems?: SubtitleItem[]) => void;
+  onRowMouseEnter: (item: SubtitleItem, visibleItems?: SubtitleItem[]) => void;
+  onToggleStatus: (id: string, isShift?: boolean, visibleItems?: SubtitleItem[]) => void;
+  onConfirmRow: (id: string) => void;
+  onIgnoreRow: (id: string) => void;
+  columnVisibility: ColumnVisibility;
+  isAssFile: boolean;
+  validationConfig: ValidationRulesConfig;
+  t: typeof translations.en;
+}
+
+const createOptions = (overrides: Partial<TableTestOptions> = {}): TableTestOptions => ({
   activeFileId: "file-1",
   items,
   activeId: null,
@@ -113,6 +141,78 @@ const createProps = (overrides: Partial<SubtitleTableProps> = {}): SubtitleTable
   ...overrides,
 });
 
+const buildTableTree = (options: TableTestOptions): ReactElement => {
+  const data: SubtitleDataContextType = {
+    files: [],
+    activeFileId: options.activeFileId,
+    activeFile: null,
+    activeItem: null,
+    encoding: "utf-8",
+    validationConfig: options.validationConfig,
+    statusSort: null,
+    availableStyles: [],
+    availableActors: [],
+    availableEffects: [],
+    isAssFile: options.isAssFile,
+    fileErrorMsg: "",
+    fileWarningModal: null,
+    isUploading: false,
+  };
+
+  const selection: SubtitleSelectionContextType = {
+    selectedItemId: options.activeId,
+    selectedItemIds: options.selectedIds,
+    anchorItemId: options.anchorItemId,
+    isMouseSelecting: false,
+    setSelectedItemId:
+      options.setSelectedItemId as SubtitleSelectionContextType["setSelectedItemId"],
+    setSelectedItemIds:
+      options.setSelectedItemIds as SubtitleSelectionContextType["setSelectedItemIds"],
+    setAnchorItemId: options.setAnchorItemId as SubtitleSelectionContextType["setAnchorItemId"],
+    setIsMouseSelecting: jest.fn(),
+    handleRowMouseDown: options.onRowMouseDown,
+    handleRowMouseEnter: options.onRowMouseEnter,
+    resetSelection: jest.fn(),
+  };
+
+  const actions: SubtitleActionsContextType = {
+    setFiles: jest.fn(),
+    setEncoding: jest.fn(),
+    setValidationConfig: jest.fn(),
+    setStatusSort: jest.fn(),
+    setFileErrorMsg: jest.fn(),
+    setFileWarningModal: jest.fn(),
+    setIsUploading: jest.fn(),
+    handleUploadFiles: jest.fn(),
+    handleDeleteFile: jest.fn(),
+    handleSwitchFile: jest.fn(),
+    handleClearAllFiles: jest.fn(),
+    handleToggleStatus: options.onToggleStatus,
+    handleConfirmRow: options.onConfirmRow,
+    handleIgnoreRow: options.onIgnoreRow,
+    handleSaveEditor: jest.fn(),
+    handleClearTags: options.handleClearAllTags,
+  };
+
+  return (
+    <SubtitleDataContext.Provider value={data}>
+      <SubtitleSelectionContext.Provider value={selection}>
+        <SubtitleActionsContext.Provider value={actions}>
+          <SubtitleTable
+            items={options.items}
+            columnVisibility={options.columnVisibility}
+            handleExport={options.handleExport}
+            t={options.t}
+          />
+        </SubtitleActionsContext.Provider>
+      </SubtitleSelectionContext.Provider>
+    </SubtitleDataContext.Provider>
+  );
+};
+
+const renderTable = (overrides: Partial<TableTestOptions> = {}): ReturnType<typeof render> =>
+  render(buildTableTree(createOptions(overrides)));
+
 describe("SubtitleTable", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -123,28 +223,28 @@ describe("SubtitleTable", () => {
   });
 
   it("scrolls to the active row when activeId changes and not on unrelated re-renders", () => {
-    const { rerender } = render(<SubtitleTable {...createProps({ activeId: null })} />);
+    const { rerender } = renderTable({ activeId: null });
     expect(mockScrollToIndex).not.toHaveBeenCalled();
 
-    rerender(<SubtitleTable {...createProps({ activeId: "item-2" })} />);
+    rerender(buildTableTree(createOptions({ activeId: "item-2" })));
     expect(mockScrollToIndex).toHaveBeenCalledTimes(1);
     expect(mockScrollToIndex).toHaveBeenCalledWith(1, { align: "auto" });
 
     // Re-render with the same activeId (new callback identities) should not scroll again.
     rerender(
-      <SubtitleTable
-        {...createProps({ activeId: "item-2", onConfirmRow: jest.fn(), onIgnoreRow: jest.fn() })}
-      />
+      buildTableTree(
+        createOptions({ activeId: "item-2", onConfirmRow: jest.fn(), onIgnoreRow: jest.fn() })
+      )
     );
     expect(mockScrollToIndex).toHaveBeenCalledTimes(1);
 
-    rerender(<SubtitleTable {...createProps({ activeId: "item-3" })} />);
+    rerender(buildTableTree(createOptions({ activeId: "item-3" })));
     expect(mockScrollToIndex).toHaveBeenCalledTimes(2);
     expect(mockScrollToIndex).toHaveBeenLastCalledWith(2, { align: "auto" });
   });
 
   it("exposes grid semantics, sortable header buttons and row selection state", () => {
-    const { container } = render(<SubtitleTable {...createProps({ selectedIds: ["item-1"] })} />);
+    const { container } = renderTable({ selectedIds: ["item-1"] });
 
     const grid = screen.getByRole("grid");
     expect(grid).toHaveAttribute("aria-rowcount", String(items.length + 1));
@@ -161,7 +261,7 @@ describe("SubtitleTable", () => {
   });
 
   it("keeps row identity after sorting and selection stays attached to the item id", () => {
-    const { container } = render(<SubtitleTable {...createProps({ selectedIds: ["item-1"] })} />);
+    const { container } = renderTable({ selectedIds: ["item-1"] });
 
     const contentHeader = screen.getByText(translations.en.content);
     fireEvent.click(contentHeader);
@@ -179,7 +279,7 @@ describe("SubtitleTable", () => {
 
   it("resets the search filter when switching to another file", () => {
     jest.useFakeTimers();
-    const { rerender } = render(<SubtitleTable {...createProps({ activeFileId: "file-1" })} />);
+    const { rerender } = renderTable({ activeFileId: "file-1" });
 
     const searchInput = screen.getByPlaceholderText(translations.en.searchPlaceholder);
     fireEvent.change(searchInput, { target: { value: "Alpha" } });
@@ -191,7 +291,7 @@ describe("SubtitleTable", () => {
     expect(screen.getByText("Alpha line")).toBeInTheDocument();
     expect(screen.queryByText("Beta line")).not.toBeInTheDocument();
 
-    rerender(<SubtitleTable {...createProps({ activeFileId: "file-2" })} />);
+    rerender(buildTableTree(createOptions({ activeFileId: "file-2" })));
 
     expect(searchInput).toHaveValue("");
     expect(screen.getByText("Beta line")).toBeInTheDocument();
@@ -202,14 +302,10 @@ describe("SubtitleTable", () => {
     jest.useFakeTimers();
     const onToggleStatus = jest.fn();
     const onRowMouseDown = jest.fn();
-    render(
-      <SubtitleTable
-        {...createProps({
-          onToggleStatus,
-          onRowMouseDown,
-        })}
-      />
-    );
+    renderTable({
+      onToggleStatus,
+      onRowMouseDown,
+    });
 
     const searchInput = screen.getByPlaceholderText(translations.en.searchPlaceholder);
     fireEvent.change(searchInput, { target: { value: "Alpha" } });

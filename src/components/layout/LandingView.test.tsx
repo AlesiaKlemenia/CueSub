@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { translations } from "@utils/i18n";
 
-import { useSubtitles } from "../../features/subtitles/context/SubtitleContext";
+import { useSubtitleActions } from "../../features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "../../features/subtitles/context/SubtitleDataContext";
 import { LandingView } from "./LandingView";
 
 jest.mock("lucide-react", () => ({
@@ -9,8 +10,12 @@ jest.mock("lucide-react", () => ({
   UploadCloud: () => <span data-testid="upload-cloud-icon" />,
 }));
 
-jest.mock("../../features/subtitles/context/SubtitleContext", () => ({
-  useSubtitles: jest.fn(),
+jest.mock("../../features/subtitles/context/SubtitleDataContext", () => ({
+  useSubtitleData: jest.fn(),
+}));
+
+jest.mock("../../features/subtitles/context/SubtitleActionsContext", () => ({
+  useSubtitleActions: jest.fn(),
 }));
 
 describe("LandingView", () => {
@@ -18,13 +23,19 @@ describe("LandingView", () => {
   const handleUploadFiles = jest.fn();
 
   const mockContext = (overrides: Record<string, unknown> = {}): void => {
-    (useSubtitles as unknown as jest.Mock).mockReturnValue({
+    const { encoding, fileErrorMsg, isUploading, ...rest } = overrides;
+    (useSubtitleData as unknown as jest.Mock).mockReturnValue({
       encoding: "utf-8",
-      setEncoding,
-      handleUploadFiles,
       fileErrorMsg: "",
       isUploading: false,
-      ...overrides,
+      ...(encoding !== undefined ? { encoding } : {}),
+      ...(fileErrorMsg !== undefined ? { fileErrorMsg } : {}),
+      ...(isUploading !== undefined ? { isUploading } : {}),
+    });
+    (useSubtitleActions as unknown as jest.Mock).mockReturnValue({
+      setEncoding,
+      handleUploadFiles,
+      ...rest,
     });
   };
 

@@ -4,6 +4,9 @@ import {
   SEARCH_DEBOUNCE_MS,
   TABLE_SCROLL_MARGIN_TOP,
 } from "@constants";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
+import { useSubtitleSelection } from "@features/subtitles/context/SubtitleSelectionContext";
 import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import {
   Cell,
@@ -16,16 +19,15 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { SubtitleItem } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import {
   CSSProperties,
-  Dispatch,
   FC,
   JSX,
+  memo,
   MouseEvent,
-  SetStateAction,
   useCallback,
   useEffect,
   useMemo,
@@ -36,24 +38,9 @@ import {
 import { buildSubtitleColumns, ColumnVisibility } from "./subtitleColumns";
 
 interface SubtitleTableProps {
-  activeFileId: string;
   items: SubtitleItem[];
-  activeId: string | null;
-  selectedIds: string[];
-  anchorItemId: string | null;
-  handleExport: () => void;
-  handleClearAllTags: () => void;
-  setSelectedItemId: (id: string | null) => void;
-  setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
-  setAnchorItemId: Dispatch<SetStateAction<string | null>>;
-  onRowMouseDown: (item: SubtitleItem, e: MouseEvent, visibleItems?: SubtitleItem[]) => void;
-  onRowMouseEnter: (item: SubtitleItem, visibleItems?: SubtitleItem[]) => void;
-  onToggleStatus: (id: string, isShift?: boolean, visibleItems?: SubtitleItem[]) => void;
-  onConfirmRow: (id: string) => void;
-  onIgnoreRow: (id: string) => void;
   columnVisibility: ColumnVisibility;
-  isAssFile: boolean;
-  validationConfig: ValidationRulesConfig;
+  handleExport: () => void;
   t: TranslationSchema;
 }
 
@@ -163,307 +150,309 @@ const VirtualTableRow = ({
   );
 };
 
-export const SubtitleTable: FC<SubtitleTableProps> = ({
-  activeFileId,
-  items,
-  activeId,
-  selectedIds,
-  anchorItemId,
-  handleExport,
-  handleClearAllTags,
-  setSelectedItemId,
-  setSelectedItemIds,
-  setAnchorItemId,
-  onRowMouseDown,
-  onRowMouseEnter,
-  onToggleStatus,
-  onConfirmRow,
-  onIgnoreRow,
-  columnVisibility,
-  isAssFile,
-  validationConfig,
-  t,
-}) => {
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [globalFilter, setGlobalFilter] = useState("");
-  const [debouncedFilter, setDebouncedFilter] = useState("");
+export const SubtitleTable: FC<SubtitleTableProps> = memo(
+  ({ items, columnVisibility, handleExport, t }) => {
+    const { activeFileId, isAssFile, validationConfig } = useSubtitleData();
+    const {
+      selectedItemId: activeId,
+      selectedItemIds: selectedIds,
+      anchorItemId,
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId,
+      handleRowMouseDown: onRowMouseDown,
+      handleRowMouseEnter: onRowMouseEnter,
+    } = useSubtitleSelection();
+    const {
+      handleToggleStatus: onToggleStatus,
+      handleConfirmRow: onConfirmRow,
+      handleIgnoreRow: onIgnoreRow,
+      handleClearTags: handleClearAllTags,
+    } = useSubtitleActions();
 
-  // Debounce search input
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedFilter(globalFilter);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [globalFilter]);
+    const [sorting, setSorting] = useState<SortingState>([]);
+    const [globalFilter, setGlobalFilter] = useState("");
+    const [debouncedFilter, setDebouncedFilter] = useState("");
 
-  // Search from one file must not apply to another file
-  useEffect(() => {
-    setGlobalFilter("");
-    setDebouncedFilter("");
-  }, [activeFileId]);
+    // Debounce search input
+    useEffect(() => {
+      const timer = setTimeout(() => {
+        setDebouncedFilter(globalFilter);
+      }, SEARCH_DEBOUNCE_MS);
+      return () => clearTimeout(timer);
+    }, [globalFilter]);
 
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+    // Search from one file must not apply to another file
+    useEffect(() => {
+      setGlobalFilter("");
+      setDebouncedFilter("");
+    }, [activeFileId]);
 
-  const visibleItemsRef = useRef<SubtitleItem[]>([]);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Column cells receive visible rows so Shift-toggle ranges always use the visible order
-  const handleToggleStatusForColumns = useCallback(
-    (id: string, isShift?: boolean): void => {
-      onToggleStatus(id, isShift, visibleItemsRef.current);
-    },
-    [onToggleStatus]
-  );
+    const visibleItemsRef = useRef<SubtitleItem[]>([]);
 
-  const columns = useMemo(
-    () =>
-      buildSubtitleColumns({
+    // Column cells receive visible rows so Shift-toggle ranges always use the visible order
+    const handleToggleStatusForColumns = useCallback(
+      (id: string, isShift?: boolean): void => {
+        onToggleStatus(id, isShift, visibleItemsRef.current);
+      },
+      [onToggleStatus]
+    );
+
+    const columns = useMemo(
+      () =>
+        buildSubtitleColumns({
+          columnVisibility,
+          isAssFile,
+          validationConfig,
+          t,
+          onToggleStatus: handleToggleStatusForColumns,
+          onConfirmRow,
+          onIgnoreRow,
+        }),
+      [
         columnVisibility,
         isAssFile,
         validationConfig,
         t,
-        onToggleStatus: handleToggleStatusForColumns,
+        handleToggleStatusForColumns,
         onConfirmRow,
         onIgnoreRow,
-      }),
-    [
-      columnVisibility,
-      isAssFile,
-      validationConfig,
-      t,
-      handleToggleStatusForColumns,
+      ]
+    );
+
+    const table = useReactTable({
+      data: items,
+      columns,
+      state: {
+        sorting,
+        globalFilter: debouncedFilter,
+      },
+      onSortingChange: setSorting,
+      onGlobalFilterChange: setDebouncedFilter,
+      getCoreRowModel: getCoreRowModel(),
+      getSortedRowModel: getSortedRowModel(),
+      getFilteredRowModel: getFilteredRowModel(),
+      getRowId: (row) => row.id,
+    });
+
+    const rows = table.getRowModel().rows;
+
+    const visibleItems = useMemo(() => rows.map((row) => row.original), [rows]);
+    visibleItemsRef.current = visibleItems;
+
+    // Virtual row rendering
+    const rowVirtualizer = useVirtualizer({
+      count: rows.length,
+      getScrollElement: () => scrollContainerRef.current,
+      estimateSize: () => ESTIMATED_ROW_HEIGHT,
+      overscan: OVERSCAN_COUNT,
+    });
+
+    const activeIndex = rows.findIndex((row) => row.original.id === activeId);
+    const lastScrolledActiveIdRef = useRef<string | null>(null);
+
+    useEffect(() => {
+      if (activeIndex < 0) {
+        lastScrolledActiveIdRef.current = null;
+        return;
+      }
+      if (lastScrolledActiveIdRef.current === activeId) return;
+      lastScrolledActiveIdRef.current = activeId;
+      rowVirtualizer.scrollToIndex(activeIndex, { align: "auto" });
+    }, [activeId, activeIndex, rowVirtualizer]);
+
+    useSubtitleHotkeys({
+      itemsList: visibleItems,
+      selectedItemId: activeId,
+      anchorItemId,
+      handleExport,
+      handleClearAllTags,
+      handleToggleStatus: handleToggleStatusForColumns,
       onConfirmRow,
-      onIgnoreRow,
-    ]
-  );
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId,
+    });
 
-  const table = useReactTable({
-    data: items,
-    columns,
-    state: {
-      sorting,
-      globalFilter: debouncedFilter,
-    },
-    onSortingChange: setSorting,
-    onGlobalFilterChange: setDebouncedFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getRowId: (row) => row.id,
-  });
+    const handleTbodyMouseDown = useCallback(
+      (e: MouseEvent<HTMLTableSectionElement>): void => {
+        const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
+        if (!tr) return;
+        const index = Number(tr.dataset.index);
+        if (!Number.isInteger(index)) return;
+        const item = visibleItems[index];
+        if (item) onRowMouseDown(item, e, visibleItems);
+      },
+      [visibleItems, onRowMouseDown]
+    );
 
-  const rows = table.getRowModel().rows;
+    const handleTbodyMouseOver = useCallback(
+      (e: MouseEvent<HTMLTableSectionElement>): void => {
+        const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
+        if (!tr) return;
+        const index = Number(tr.dataset.index);
+        if (!Number.isInteger(index)) return;
+        const item = visibleItems[index];
+        if (item) onRowMouseEnter(item, visibleItems);
+      },
+      [visibleItems, onRowMouseEnter]
+    );
 
-  const visibleItems = useMemo(() => rows.map((row) => row.original), [rows]);
-  visibleItemsRef.current = visibleItems;
+    const selectedIdsSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
-  // Virtual row rendering
-  const rowVirtualizer = useVirtualizer({
-    count: rows.length,
-    getScrollElement: () => scrollContainerRef.current,
-    estimateSize: () => ESTIMATED_ROW_HEIGHT,
-    overscan: OVERSCAN_COUNT,
-  });
+    const virtualRows = rowVirtualizer.getVirtualItems();
+    const totalSize = rowVirtualizer.getTotalSize();
 
-  const activeIndex = rows.findIndex((row) => row.original.id === activeId);
-  const lastScrolledActiveIdRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (activeIndex < 0) {
-      lastScrolledActiveIdRef.current = null;
-      return;
-    }
-    if (lastScrolledActiveIdRef.current === activeId) return;
-    lastScrolledActiveIdRef.current = activeId;
-    rowVirtualizer.scrollToIndex(activeIndex, { align: "auto" });
-  }, [activeId, activeIndex, rowVirtualizer]);
-
-  useSubtitleHotkeys({
-    itemsList: visibleItems,
-    selectedItemId: activeId,
-    anchorItemId,
-    handleExport,
-    handleClearAllTags,
-    handleToggleStatus: handleToggleStatusForColumns,
-    onConfirmRow,
-    setSelectedItemId,
-    setSelectedItemIds,
-    setAnchorItemId,
-  });
-
-  const handleTbodyMouseDown = useCallback(
-    (e: MouseEvent<HTMLTableSectionElement>): void => {
-      const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
-      if (!tr) return;
-      const index = Number(tr.dataset.index);
-      if (!Number.isInteger(index)) return;
-      const item = visibleItems[index];
-      if (item) onRowMouseDown(item, e, visibleItems);
-    },
-    [visibleItems, onRowMouseDown]
-  );
-
-  const handleTbodyMouseOver = useCallback(
-    (e: MouseEvent<HTMLTableSectionElement>): void => {
-      const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
-      if (!tr) return;
-      const index = Number(tr.dataset.index);
-      if (!Number.isInteger(index)) return;
-      const item = visibleItems[index];
-      if (item) onRowMouseEnter(item, visibleItems);
-    },
-    [visibleItems, onRowMouseEnter]
-  );
-
-  const selectedIdsSet = useMemo(() => new Set(selectedIds), [selectedIds]);
-
-  const virtualRows = rowVirtualizer.getVirtualItems();
-  const totalSize = rowVirtualizer.getTotalSize();
-
-  return (
-    <section className="flex-1 flex flex-col min-h-0 bg-surface text-on-surface">
-      <div className="p-3 border-b border-outline-variant/30 bg-surface-container-lowest flex items-center justify-between gap-4">
-        <div className="relative flex-1 max-w-md">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50 pointer-events-none"
-          />
-          <input
-            type="text"
-            value={globalFilter ?? ""}
-            onChange={(e) => setGlobalFilter(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            className="w-full bg-surface-container-high border border-outline-variant/40 rounded-lg pl-9 pr-4 py-1.5 text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary/50 transition-colors"
-          />
+    return (
+      <section className="flex-1 flex flex-col min-h-0 bg-surface text-on-surface">
+        <div className="p-3 border-b border-outline-variant/30 bg-surface-container-lowest flex items-center justify-between gap-4">
+          <div className="relative flex-1 max-w-md">
+            <Search
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50 pointer-events-none"
+            />
+            <input
+              type="text"
+              value={globalFilter ?? ""}
+              onChange={(e) => setGlobalFilter(e.target.value)}
+              placeholder={t.searchPlaceholder}
+              className="w-full bg-surface-container-high border border-outline-variant/40 rounded-lg pl-9 pr-4 py-1.5 text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary/50 transition-colors"
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="flex-1 overflow-auto" ref={scrollContainerRef}>
-        <table
-          role="grid"
-          aria-rowcount={rows.length + 1}
-          className="w-full min-w-full text-left border-collapse"
-        >
-          <thead className="sticky top-0 bg-surface-container-high z-10 border-b border-outline-variant/40 block w-full min-w-full">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="flex w-full min-w-full items-center">
-                {headerGroup.headers.map((header) => {
-                  const isFluid = header.column.id === "content";
-                  const isSelectCol = header.column.id === "select";
-                  const canSort = header.column.getCanSort();
-                  const sortState = header.column.getIsSorted();
-                  let headerClass =
-                    "py-2 font-mono-sm text-mono-sm uppercase tracking-wider text-on-surface-variant font-semibold select-none flex items-center ";
-
-                  if (isSelectCol) {
-                    headerClass += "px-2 justify-center flex-none ";
-                  } else if (isFluid) {
-                    headerClass += "px-cell-padding-x flex-1 min-w-0 ";
-                  } else {
-                    headerClass += "px-cell-padding-x flex-none ";
-                  }
-
-                  const headerContent = (
-                    <>
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                      {sortState === "asc" && (
-                        <ChevronUp size={12} className="text-primary inline-block shrink-0" />
-                      )}
-                      {sortState === "desc" && (
-                        <ChevronDown size={12} className="text-primary inline-block shrink-0" />
-                      )}
-                    </>
-                  );
-
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={
-                        canSort
-                          ? sortState === "asc"
-                            ? "ascending"
-                            : sortState === "desc"
-                              ? "descending"
-                              : "none"
-                          : undefined
-                      }
-                      style={{
-                        width: isFluid ? undefined : header.getSize(),
-                        minWidth: isFluid ? 150 : header.getSize(),
-                      }}
-                      className={headerClass}
-                    >
-                      {header.isPlaceholder ? null : (
-                        <div className="relative flex items-center justify-between w-full">
-                          {canSort ? (
-                            <button
-                              type="button"
-                              className="cursor-pointer select-none flex items-center gap-1"
-                              onClick={header.column.getToggleSortingHandler()}
-                            >
-                              {headerContent}
-                            </button>
-                          ) : (
-                            <div className="flex items-center gap-1">{headerContent}</div>
-                          )}
-                          {header.column.getCanResize() && (
-                            <div
-                              onMouseDown={header.getResizeHandler()}
-                              onTouchStart={header.getResizeHandler()}
-                              className={`cursor-col-resize w-1 h-full absolute right-0 top-0 select-none touch-none ${
-                                header.column.getIsResizing() ? "bg-primary" : ""
-                              }`}
-                            />
-                          )}
-                        </div>
-                      )}
-                    </th>
-                  );
-                })}
-              </tr>
-            ))}
-          </thead>
-          <tbody
-            className="block w-full min-w-full relative divide-y divide-outline-variant/20"
-            onMouseDown={handleTbodyMouseDown}
-            onMouseOver={handleTbodyMouseOver}
-            style={{ height: `${totalSize}px` }}
+        <div className="flex-1 overflow-auto" ref={scrollContainerRef}>
+          <table
+            role="grid"
+            aria-rowcount={rows.length + 1}
+            className="w-full min-w-full text-left border-collapse"
           >
-            {virtualRows.length > 0 ? (
-              virtualRows.map((virtualRow) => {
-                const row: Row<SubtitleItem> = rows[virtualRow.index];
-                return (
-                  <VirtualTableRow
-                    key={row.id}
-                    virtualRowIndex={virtualRow.index}
-                    measureRef={rowVirtualizer.measureElement}
-                    itemId={row.original.id}
-                    itemStatus={row.original.status}
-                    isSelected={selectedIdsSet.has(row.original.id)}
-                    cells={row.getVisibleCells()}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      width: "100%",
-                      transform: `translateY(${virtualRow.start}px)`,
-                    }}
-                  />
-                );
-              })
-            ) : (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-6 py-12 text-center text-on-surface-variant opacity-60 font-body-md"
-                >
-                  {t.noMatchingEvents}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-};
+            <thead className="sticky top-0 bg-surface-container-high z-10 border-b border-outline-variant/40 block w-full min-w-full">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id} className="flex w-full min-w-full items-center">
+                  {headerGroup.headers.map((header) => {
+                    const isFluid = header.column.id === "content";
+                    const isSelectCol = header.column.id === "select";
+                    const canSort = header.column.getCanSort();
+                    const sortState = header.column.getIsSorted();
+                    let headerClass =
+                      "py-2 font-mono-sm text-mono-sm uppercase tracking-wider text-on-surface-variant font-semibold select-none flex items-center ";
+
+                    if (isSelectCol) {
+                      headerClass += "px-2 justify-center flex-none ";
+                    } else if (isFluid) {
+                      headerClass += "px-cell-padding-x flex-1 min-w-0 ";
+                    } else {
+                      headerClass += "px-cell-padding-x flex-none ";
+                    }
+
+                    const headerContent = (
+                      <>
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {sortState === "asc" && (
+                          <ChevronUp size={12} className="text-primary inline-block shrink-0" />
+                        )}
+                        {sortState === "desc" && (
+                          <ChevronDown size={12} className="text-primary inline-block shrink-0" />
+                        )}
+                      </>
+                    );
+
+                    return (
+                      <th
+                        key={header.id}
+                        scope="col"
+                        aria-sort={
+                          canSort
+                            ? sortState === "asc"
+                              ? "ascending"
+                              : sortState === "desc"
+                                ? "descending"
+                                : "none"
+                            : undefined
+                        }
+                        style={{
+                          width: isFluid ? undefined : header.getSize(),
+                          minWidth: isFluid ? 150 : header.getSize(),
+                        }}
+                        className={headerClass}
+                      >
+                        {header.isPlaceholder ? null : (
+                          <div className="relative flex items-center justify-between w-full">
+                            {canSort ? (
+                              <button
+                                type="button"
+                                className="cursor-pointer select-none flex items-center gap-1"
+                                onClick={header.column.getToggleSortingHandler()}
+                              >
+                                {headerContent}
+                              </button>
+                            ) : (
+                              <div className="flex items-center gap-1">{headerContent}</div>
+                            )}
+                            {header.column.getCanResize() && (
+                              <div
+                                onMouseDown={header.getResizeHandler()}
+                                onTouchStart={header.getResizeHandler()}
+                                className={`cursor-col-resize w-1 h-full absolute right-0 top-0 select-none touch-none ${
+                                  header.column.getIsResizing() ? "bg-primary" : ""
+                                }`}
+                              />
+                            )}
+                          </div>
+                        )}
+                      </th>
+                    );
+                  })}
+                </tr>
+              ))}
+            </thead>
+            <tbody
+              className="block w-full min-w-full relative divide-y divide-outline-variant/20"
+              onMouseDown={handleTbodyMouseDown}
+              onMouseOver={handleTbodyMouseOver}
+              style={{ height: `${totalSize}px` }}
+            >
+              {virtualRows.length > 0 ? (
+                virtualRows.map((virtualRow) => {
+                  const row: Row<SubtitleItem> = rows[virtualRow.index];
+                  return (
+                    <VirtualTableRow
+                      key={row.id}
+                      virtualRowIndex={virtualRow.index}
+                      measureRef={rowVirtualizer.measureElement}
+                      itemId={row.original.id}
+                      itemStatus={row.original.status}
+                      isSelected={selectedIdsSet.has(row.original.id)}
+                      cells={row.getVisibleCells()}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        width: "100%",
+                        transform: `translateY(${virtualRow.start}px)`,
+                      }}
+                    />
+                  );
+                })
+              ) : (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="px-6 py-12 text-center text-on-surface-variant opacity-60 font-body-md"
+                  >
+                    {t.noMatchingEvents}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
+);
+
+SubtitleTable.displayName = "SubtitleTable";

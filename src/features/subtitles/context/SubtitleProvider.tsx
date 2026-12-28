@@ -1,12 +1,22 @@
-import { useSubtitlesState } from "@features/subtitles/hooks/useSubtitlesState";
+import { useSubtitleStateSlices } from "@features/subtitles/hooks/useSubtitlesState";
 import { useI18n } from "@i18n/I18nContext";
 import { FC, ReactNode } from "react";
 
-import { SubtitleContext } from "./SubtitleContext";
+import { SubtitleActionsContext } from "./SubtitleActionsContext";
+import { SubtitleDataContext } from "./SubtitleDataContext";
+import { SubtitleSelectionContext } from "./SubtitleSelectionContext";
 
 export const SubtitleProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const { t } = useI18n();
-  const value = useSubtitlesState(t);
+  const { data, selection, actions } = useSubtitleStateSlices(t);
 
-  return <SubtitleContext.Provider value={value}>{children}</SubtitleContext.Provider>;
+  return (
+    <SubtitleDataContext.Provider value={data}>
+      <SubtitleSelectionContext.Provider value={selection}>
+        <SubtitleActionsContext.Provider value={actions}>
+          {children}
+        </SubtitleActionsContext.Provider>
+      </SubtitleSelectionContext.Provider>
+    </SubtitleDataContext.Provider>
+  );
 };

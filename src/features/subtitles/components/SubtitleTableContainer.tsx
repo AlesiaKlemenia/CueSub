@@ -1,112 +1,73 @@
-import { StatusSort, SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { TranslationSchema } from "@utils/i18n";
-import { Dispatch, FC, MouseEvent, SetStateAction, useMemo } from "react";
+import { FC, memo, useCallback, useMemo } from "react";
 
 import { computeColumnVisibility } from "./SubtitleTable/subtitleColumns";
 import { SubtitleTable } from "./SubtitleTable/SubtitleTable";
 
 export interface SubtitleTableContainerProps {
-  activeFile: SubtitleFile | null;
-  statusSort: StatusSort;
-  onClearStatusSort?: () => void;
-  selectedItemId: string | null;
-  selectedItemIds: string[];
-  anchorItemId: string | null;
   handleExport: () => void;
-  handleClearAllTags: () => void;
-  setSelectedItemId: (id: string | null) => void;
-  setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
-  setAnchorItemId: Dispatch<SetStateAction<string | null>>;
-  isAssFile: boolean;
-  validationConfig: ValidationRulesConfig;
   t: TranslationSchema;
-  onRowMouseDown: (item: SubtitleItem, e: MouseEvent, visibleItems?: SubtitleItem[]) => void;
-  onRowMouseEnter: (item: SubtitleItem, visibleItems?: SubtitleItem[]) => void;
-  onToggleStatus: (id: string, isShift?: boolean, visibleItems?: SubtitleItem[]) => void;
-  onConfirmRow: (id: string) => void;
-  onIgnoreRow: (id: string) => void;
 }
 
-export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
-  activeFile,
-  statusSort,
-  onClearStatusSort,
-  selectedItemId,
-  selectedItemIds,
-  anchorItemId,
-  handleExport,
-  handleClearAllTags,
-  setSelectedItemId,
-  setSelectedItemIds,
-  setAnchorItemId,
-  isAssFile,
-  validationConfig,
-  t,
-  onRowMouseDown,
-  onRowMouseEnter,
-  onToggleStatus,
-  onConfirmRow,
-  onIgnoreRow,
-}) => {
-  const activeItems = activeFile?.items;
+export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = memo(
+  ({ handleExport, t }) => {
+    const { activeFile, statusSort } = useSubtitleData();
+    const { setStatusSort } = useSubtitleActions();
 
-  const columnVisibility = useMemo(() => computeColumnVisibility(activeItems ?? []), [activeItems]);
+    const activeItems = activeFile?.items;
 
-  const sortedItems = useMemo(() => {
-    if (!activeItems) return [];
-    const items = [...activeItems];
+    const columnVisibility = useMemo(
+      () => computeColumnVisibility(activeItems ?? []),
+      [activeItems]
+    );
 
-    if (statusSort === "confirmed_sign") {
-      return items.filter((item) => item.status === "confirmed_sign");
-    }
-    if (statusSort === "suspected") {
-      return items.filter((item) => item.status === "suspected");
-    }
+    const sortedItems = useMemo(() => {
+      if (!activeItems) return [];
+      const items = [...activeItems];
 
-    return items;
-  }, [activeItems, statusSort]);
+      if (statusSort === "confirmed_sign") {
+        return items.filter((item) => item.status === "confirmed_sign");
+      }
+      if (statusSort === "suspected") {
+        return items.filter((item) => item.status === "suspected");
+      }
 
-  if (!activeFile) return null;
+      return items;
+    }, [activeItems, statusSort]);
 
-  const filterLabel =
-    statusSort === "confirmed_sign" ? t.signs : statusSort === "suspected" ? t.suspected : null;
+    const handleClearStatusSort = useCallback(() => {
+      setStatusSort(null);
+    }, [setStatusSort]);
 
-  return (
-    <div className="flex-1 flex flex-col min-h-0">
-      {statusSort && (
-        <div className="px-4 py-2 bg-primary/10 border-b border-primary/20 flex items-center justify-between text-body-sm text-primary font-medium">
-          <span>{`${t.filter}: ${filterLabel} (${sortedItems.length})`}</span>
-          {onClearStatusSort && (
+    if (!activeFile) return null;
+
+    const filterLabel =
+      statusSort === "confirmed_sign" ? t.signs : statusSort === "suspected" ? t.suspected : null;
+
+    return (
+      <div className="flex-1 flex flex-col min-h-0">
+        {statusSort && (
+          <div className="px-4 py-2 bg-primary/10 border-b border-primary/20 flex items-center justify-between text-body-sm text-primary font-medium">
+            <span>{`${t.filter}: ${filterLabel} (${sortedItems.length})`}</span>
             <button
-              onClick={onClearStatusSort}
+              onClick={handleClearStatusSort}
               className="text-xs text-primary underline hover:opacity-80 transition-opacity font-bold"
             >
               {t.reset}
             </button>
-          )}
-        </div>
-      )}
-      <SubtitleTable
-        activeFileId={activeFile.id}
-        items={sortedItems}
-        activeId={selectedItemId}
-        selectedIds={selectedItemIds}
-        anchorItemId={anchorItemId}
-        handleExport={handleExport}
-        handleClearAllTags={handleClearAllTags}
-        setSelectedItemId={setSelectedItemId}
-        setSelectedItemIds={setSelectedItemIds}
-        setAnchorItemId={setAnchorItemId}
-        onRowMouseDown={onRowMouseDown}
-        onRowMouseEnter={onRowMouseEnter}
-        onToggleStatus={onToggleStatus}
-        onConfirmRow={onConfirmRow}
-        onIgnoreRow={onIgnoreRow}
-        columnVisibility={columnVisibility}
-        isAssFile={isAssFile}
-        validationConfig={validationConfig}
-        t={t}
-      />
-    </div>
-  );
-};
+          </div>
+        )}
+        <SubtitleTable
+          items={sortedItems}
+          columnVisibility={columnVisibility}
+          handleExport={handleExport}
+          t={t}
+        />
+      </div>
+    );
+  }
+);
+
+SubtitleTableContainer.displayName = "SubtitleTableContainer";

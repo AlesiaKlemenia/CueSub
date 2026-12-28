@@ -1,8 +1,8 @@
 import { Header } from "@components/Header/Header";
-import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
-import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { Language, TranslationSchema } from "@utils/i18n";
-import { FC, useCallback } from "react";
+import { FC, memo, useCallback } from "react";
 
 export interface AppHeaderProps {
   darkMode: boolean;
@@ -12,44 +12,53 @@ export interface AppHeaderProps {
   lang: Language;
   onToggleLang: () => void;
   t: TranslationSchema;
-  exportHook: ReturnType<typeof useSubtitleExport>;
+  onExport: () => void;
+  onExportAss: () => void;
+  onExportCombined: () => void;
 }
 
-export const AppHeader: FC<AppHeaderProps> = ({
-  darkMode,
-  onToggleTheme,
-  isSidebarVisible,
-  onToggleSidebar,
-  lang,
-  onToggleLang,
-  t,
-  exportHook,
-}) => {
-  const { activeFile, statusSort, setStatusSort } = useSubtitles();
+export const AppHeader: FC<AppHeaderProps> = memo(
+  ({
+    darkMode,
+    onToggleTheme,
+    isSidebarVisible,
+    onToggleSidebar,
+    lang,
+    onToggleLang,
+    t,
+    onExport,
+    onExportAss,
+    onExportCombined,
+  }) => {
+    const { activeFile, statusSort } = useSubtitleData();
+    const { setStatusSort } = useSubtitleActions();
 
-  const handleSortChange = useCallback(
-    (status: "confirmed_sign" | "suspected") => {
-      setStatusSort((prev) => (prev === status ? null : status));
-    },
-    [setStatusSort]
-  );
+    const handleSortChange = useCallback(
+      (status: "confirmed_sign" | "suspected") => {
+        setStatusSort((prev) => (prev === status ? null : status));
+      },
+      [setStatusSort]
+    );
 
-  return (
-    <Header
-      activeFileName={activeFile ? activeFile.name : null}
-      items={activeFile ? activeFile.items : []}
-      onExport={exportHook.handleExport}
-      onExportAss={exportHook.handleExportAss}
-      onExportCombined={exportHook.handleExportCombined}
-      darkMode={darkMode}
-      onToggleTheme={onToggleTheme}
-      activeSort={statusSort}
-      onSortChange={handleSortChange}
-      isSidebarVisible={isSidebarVisible}
-      onToggleSidebar={onToggleSidebar}
-      lang={lang}
-      onToggleLang={onToggleLang}
-      t={t}
-    />
-  );
-};
+    return (
+      <Header
+        activeFileName={activeFile ? activeFile.name : null}
+        items={activeFile ? activeFile.items : []}
+        onExport={onExport}
+        onExportAss={onExportAss}
+        onExportCombined={onExportCombined}
+        darkMode={darkMode}
+        onToggleTheme={onToggleTheme}
+        activeSort={statusSort}
+        onSortChange={handleSortChange}
+        isSidebarVisible={isSidebarVisible}
+        onToggleSidebar={onToggleSidebar}
+        lang={lang}
+        onToggleLang={onToggleLang}
+        t={t}
+      />
+    );
+  }
+);
+
+AppHeader.displayName = "AppHeader";

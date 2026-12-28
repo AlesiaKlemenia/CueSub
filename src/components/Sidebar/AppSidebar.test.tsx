@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 
-import { useSubtitles } from "../../features/subtitles/context/SubtitleContext";
+import { useSubtitleActions } from "../../features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "../../features/subtitles/context/SubtitleDataContext";
 import { AppSidebar } from "./AppSidebar";
 
 jest.mock("lucide-react", () => ({
@@ -16,8 +17,12 @@ jest.mock("lucide-react", () => ({
   HelpCircle: () => <span data-testid="help-circle-icon" />,
 }));
 
-jest.mock("../../features/subtitles/context/SubtitleContext", () => ({
-  useSubtitles: jest.fn(),
+jest.mock("../../features/subtitles/context/SubtitleDataContext", () => ({
+  useSubtitleData: jest.fn(),
+}));
+
+jest.mock("../../features/subtitles/context/SubtitleActionsContext", () => ({
+  useSubtitleActions: jest.fn(),
 }));
 
 const mockFiles: SubtitleFile[] = [
@@ -40,10 +45,12 @@ describe("AppSidebar", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (useSubtitles as unknown as jest.Mock).mockReturnValue({
+    (useSubtitleData as unknown as jest.Mock).mockReturnValue({
       files: mockFiles,
       activeFileId: "f1",
       encoding: "utf-8",
+    });
+    (useSubtitleActions as unknown as jest.Mock).mockReturnValue({
       setEncoding,
       handleSwitchFile,
       handleUploadFiles,

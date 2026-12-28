@@ -273,12 +273,18 @@ export function useFileStore(
     dispatch({ type: "CLEAR_ALL_FILES" });
   }, []);
 
-  const setEncoding = useCallback(
-    (newEncoding: SupportedEncoding): void => {
-      dispatch({ type: "SET_ENCODING", encoding: newEncoding, validationConfig });
-    },
-    [validationConfig]
-  );
+  const validationConfigRef = useRef(validationConfig);
+  useEffect(() => {
+    validationConfigRef.current = validationConfig;
+  }, [validationConfig]);
+
+  const setEncoding = useCallback((newEncoding: SupportedEncoding): void => {
+    dispatch({
+      type: "SET_ENCODING",
+      encoding: newEncoding,
+      validationConfig: validationConfigRef.current,
+    });
+  }, []);
 
   return {
     files,

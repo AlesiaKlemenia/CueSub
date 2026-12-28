@@ -50,6 +50,16 @@ export function useSubtitleItemsManager({
   validationConfig,
 }: UseSubtitleItemsManagerParams): UseSubtitleItemsManagerReturn {
   const lastToggledIdRef = useRef<string | null>(null);
+  const activeFileIdRef = useRef(activeFileId);
+  const validationConfigRef = useRef(validationConfig);
+
+  useEffect(() => {
+    activeFileIdRef.current = activeFileId;
+  }, [activeFileId]);
+
+  useEffect(() => {
+    validationConfigRef.current = validationConfig;
+  }, [validationConfig]);
 
   useEffect(() => {
     lastToggledIdRef.current = null;
@@ -57,10 +67,11 @@ export function useSubtitleItemsManager({
 
   const handleToggleStatus = useCallback(
     (id: string, selectedItemIds: string[], isShift?: boolean, visibleItems?: SubtitleItem[]) => {
-      if (!activeFileId) return;
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId) return;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
+          if (file.id !== currentActiveFileId) return file;
 
           const targetItem = file.items.find((item) => item.id === id);
           if (!targetItem) return file;
@@ -89,16 +100,17 @@ export function useSubtitleItemsManager({
       );
       lastToggledIdRef.current = id;
     },
-    [activeFileId, setFiles]
+    [setFiles]
   );
 
   const handleConfirmRow = useCallback(
     (id: string, selectedItemIds: string[]) => {
-      if (!activeFileId) return;
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId) return;
       const targets = new Set(selectedItemIds.includes(id) ? selectedItemIds : [id]);
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
+          if (file.id !== currentActiveFileId) return file;
           return {
             ...file,
             items: file.items.map((item) =>
@@ -108,16 +120,17 @@ export function useSubtitleItemsManager({
         })
       );
     },
-    [activeFileId, setFiles]
+    [setFiles]
   );
 
   const handleIgnoreRow = useCallback(
     (id: string, selectedItemIds: string[]) => {
-      if (!activeFileId) return;
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId) return;
       const targets = new Set(selectedItemIds.includes(id) ? selectedItemIds : [id]);
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
+          if (file.id !== currentActiveFileId) return file;
           return {
             ...file,
             items: file.items.map((item) =>
@@ -127,15 +140,17 @@ export function useSubtitleItemsManager({
         })
       );
     },
-    [activeFileId, setFiles]
+    [setFiles]
   );
 
   const handleSaveEditor = useCallback(
     (sourceItemId: string, patch: SubtitleEditorPatch) => {
-      if (!activeFileId) return;
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId) return;
+      const currentValidationConfig = validationConfigRef.current;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
+          if (file.id !== currentActiveFileId) return file;
 
           let changed = false;
           const updatedItems = file.items.map((item) => {
@@ -157,7 +172,7 @@ export function useSubtitleItemsManager({
 
             if (touchesRuleField) {
               updated.manualDecision = "none";
-              updated.status = resolveStatus(updated, validationConfig);
+              updated.status = resolveStatus(updated, currentValidationConfig);
             }
 
             changed = true;
@@ -168,21 +183,23 @@ export function useSubtitleItemsManager({
         })
       );
     },
-    [activeFileId, setFiles, validationConfig]
+    [setFiles]
   );
 
   const handleClearTags = useCallback(
     (targetIds: string[]) => {
-      if (!activeFileId || targetIds.length === 0) return;
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId || targetIds.length === 0) return;
+      const currentValidationConfig = validationConfigRef.current;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
-          const updatedItems = clearTagsInItems(file.items, targetIds, validationConfig);
+          if (file.id !== currentActiveFileId) return file;
+          const updatedItems = clearTagsInItems(file.items, targetIds, currentValidationConfig);
           return updatedItems === file.items ? file : { ...file, items: updatedItems };
         })
       );
     },
-    [activeFileId, setFiles, validationConfig]
+    [setFiles]
   );
 
   return {

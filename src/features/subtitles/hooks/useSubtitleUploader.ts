@@ -85,19 +85,13 @@ const readFile = async (file: File, encoding: SupportedEncoding): Promise<ReadFi
 
 const isFailedResult = (result: ReadFileResult): result is FailedFileResult => "failed" in result;
 
-export function useSubtitleUploader({
-  encoding,
-  validationConfig,
-  setFiles,
-  setActiveFileId,
-  setStatusSort,
-  setFileErrorMsg,
-  setFileWarningModal,
-  setIsUploading,
-  onResetSelection,
-  t,
-}: UseSubtitleUploaderParams): UseSubtitleUploaderReturn {
+export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubtitleUploaderReturn {
   const abortRef = useRef<AbortController | null>(null);
+  const paramsRef = useRef(params);
+
+  useEffect(() => {
+    paramsRef.current = params;
+  });
 
   useEffect(() => {
     return () => {
@@ -107,144 +101,8 @@ export function useSubtitleUploader({
     };
   }, []);
 
-  const handleUploadFiles = useCallback(
-    (fileList: FileList) => {
-      if (abortRef.current) {
-        abortRef.current.abort();
-      }
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      setFileErrorMsg("");
-      const filesArray = Array.from(fileList);
-      const errors: string[] = [];
-      const validFiles: File[] = [];
-
-      for (const file of filesArray) {
-        const extension = getExtension(file.name);
-        if (!SUPPORTED_EXTENSIONS.includes(extension as (typeof SUPPORTED_EXTENSIONS)[number])) {
-          errors.push(t.errorUnsupportedFormat.replace("{ext}", extension || file.name));
-          continue;
-        }
-        if (file.size > MAX_FILE_SIZE) {
-          const sizeMb = String(MAX_FILE_SIZE / (1024 * 1024));
-          errors.push(t.errorFileTooLarge.replace("{name}", file.name).replace("{size}", sizeMb));
-          continue;
-        }
-        if (file.size === 0) {
-          errors.push(t.errorFileEmpty.replace("{name}", file.name));
-          continue;
-        }
-        validFiles.push(file);
-      }
-
-      if (validFiles.length === 0) {
-        setFileErrorMsg(errors.join("\n"));
-        return;
-      }
-
-      setIsUploading(true);
-
-      Promise.all(validFiles.map((file) => readFile(file, encoding)))
-        .then((results) => {
-          if (controller.signal.aborted) return;
-
-          const newFiles: SubtitleFile[] = [];
-          const invalidFormatFiles: string[] = [];
-          const missingEventsFiles: string[] = [];
-
-          for (const result of results) {
-            if (isFailedResult(result)) {
-              errors.push(t.workspaceErrorDesc);
-              continue;
-            }
-
-            const { fileName, extension, content, detectedEncoding, rawBuffer } = result;
-            let parsedItems: SubtitleItem[] = [];
-
-            if (extension === ".srt") {
-              parsedItems = parseSRT(content);
-            } else if (extension === ".vtt") {
-              parsedItems = parseVTT(content);
-            } else if (extension === ".ass") {
-              const parseResult = parseASSWithWarnings(content, fileName);
-              parsedItems = parseResult.items;
-              if (parseResult.warnings.includes("invalid_format")) {
-                invalidFormatFiles.push(fileName);
-              }
-              if (parseResult.warnings.includes("missing_events")) {
-                missingEventsFiles.push(fileName);
-              }
-            }
-
-            if (parsedItems.length === 0) {
-              errors.push(t.errorNoSubtitleEvents.replace("{name}", fileName));
-              continue;
-            }
-
-            const validatedItems = parsedItems.map((item) => ({
-              ...item,
-              status: calculateStatus(item, validationConfig),
-            }));
-
-            newFiles.push({
-              id: generateId(),
-              name: fileName,
-              items: validatedItems,
-              encoding: detectedEncoding,
-              rawBuffer,
-            });
-          }
-
-          if (newFiles.length > 0) {
-            setFiles((prev) => [...prev, ...newFiles]);
-            setActiveFileId(newFiles[0].id);
-            onResetSelection();
-            setStatusSort(null);
-          }
-
-          if (errors.length > 0) {
-            setFileErrorMsg(errors.join("\n"));
-          }
-
-          if (
-            setFileWarningModal &&
-            (invalidFormatFiles.length > 0 || missingEventsFiles.length > 0)
-          ) {
-            const warningMessages: string[] = [];
-            let warningTitle = "";
-
-            if (invalidFormatFiles.length > 0) {
-              warningTitle = t.warningInvalidAssFormatTitle;
-              invalidFormatFiles.forEach((fileName) => {
-                warningMessages.push(t.warningInvalidAssFormatDesc.replace("{name}", fileName));
-              });
-            }
-            if (missingEventsFiles.length > 0) {
-              if (!warningTitle) warningTitle = t.warningMissingEventsTitle;
-              missingEventsFiles.forEach((fileName) => {
-                warningMessages.push(t.warningMissingEventsDesc.replace("{name}", fileName));
-              });
-            }
-
-            setFileWarningModal({
-              isOpen: true,
-              title: warningTitle,
-              message: warningMessages.join("\n"),
-            });
-          }
-        })
-        .catch((err) => {
-          if (controller.signal.aborted) return;
-          console.error("Error reading file contents:", err);
-          setFileErrorMsg(t.workspaceErrorDesc);
-        })
-        .finally(() => {
-          if (controller.signal.aborted) return;
-          setIsUploading(false);
-        });
-    },
-    [
+  const handleUploadFiles = useCallback((fileList: FileList) => {
+    const {
       encoding,
       validationConfig,
       setFiles,
@@ -255,8 +113,143 @@ export function useSubtitleUploader({
       setIsUploading,
       onResetSelection,
       t,
-    ]
-  );
+    } = paramsRef.current;
+
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setFileErrorMsg("");
+    const filesArray = Array.from(fileList);
+    const errors: string[] = [];
+    const validFiles: File[] = [];
+
+    for (const file of filesArray) {
+      const extension = getExtension(file.name);
+      if (!SUPPORTED_EXTENSIONS.includes(extension as (typeof SUPPORTED_EXTENSIONS)[number])) {
+        errors.push(t.errorUnsupportedFormat.replace("{ext}", extension || file.name));
+        continue;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        const sizeMb = String(MAX_FILE_SIZE / (1024 * 1024));
+        errors.push(t.errorFileTooLarge.replace("{name}", file.name).replace("{size}", sizeMb));
+        continue;
+      }
+      if (file.size === 0) {
+        errors.push(t.errorFileEmpty.replace("{name}", file.name));
+        continue;
+      }
+      validFiles.push(file);
+    }
+
+    if (validFiles.length === 0) {
+      setFileErrorMsg(errors.join("\n"));
+      return;
+    }
+
+    setIsUploading(true);
+
+    Promise.all(validFiles.map((file) => readFile(file, encoding)))
+      .then((results) => {
+        if (controller.signal.aborted) return;
+
+        const newFiles: SubtitleFile[] = [];
+        const invalidFormatFiles: string[] = [];
+        const missingEventsFiles: string[] = [];
+
+        for (const result of results) {
+          if (isFailedResult(result)) {
+            errors.push(t.workspaceErrorDesc);
+            continue;
+          }
+
+          const { fileName, extension, content, detectedEncoding, rawBuffer } = result;
+          let parsedItems: SubtitleItem[] = [];
+
+          if (extension === ".srt") {
+            parsedItems = parseSRT(content);
+          } else if (extension === ".vtt") {
+            parsedItems = parseVTT(content);
+          } else if (extension === ".ass") {
+            const parseResult = parseASSWithWarnings(content, fileName);
+            parsedItems = parseResult.items;
+            if (parseResult.warnings.includes("invalid_format")) {
+              invalidFormatFiles.push(fileName);
+            }
+            if (parseResult.warnings.includes("missing_events")) {
+              missingEventsFiles.push(fileName);
+            }
+          }
+
+          if (parsedItems.length === 0) {
+            errors.push(t.errorNoSubtitleEvents.replace("{name}", fileName));
+            continue;
+          }
+
+          const validatedItems = parsedItems.map((item) => ({
+            ...item,
+            status: calculateStatus(item, validationConfig),
+          }));
+
+          newFiles.push({
+            id: generateId(),
+            name: fileName,
+            items: validatedItems,
+            encoding: detectedEncoding,
+            rawBuffer,
+          });
+        }
+
+        if (newFiles.length > 0) {
+          setFiles((prev) => [...prev, ...newFiles]);
+          setActiveFileId(newFiles[0].id);
+          onResetSelection();
+          setStatusSort(null);
+        }
+
+        if (errors.length > 0) {
+          setFileErrorMsg(errors.join("\n"));
+        }
+
+        if (
+          setFileWarningModal &&
+          (invalidFormatFiles.length > 0 || missingEventsFiles.length > 0)
+        ) {
+          const warningMessages: string[] = [];
+          let warningTitle = "";
+
+          if (invalidFormatFiles.length > 0) {
+            warningTitle = t.warningInvalidAssFormatTitle;
+            invalidFormatFiles.forEach((fileName) => {
+              warningMessages.push(t.warningInvalidAssFormatDesc.replace("{name}", fileName));
+            });
+          }
+          if (missingEventsFiles.length > 0) {
+            if (!warningTitle) warningTitle = t.warningMissingEventsTitle;
+            missingEventsFiles.forEach((fileName) => {
+              warningMessages.push(t.warningMissingEventsDesc.replace("{name}", fileName));
+            });
+          }
+
+          setFileWarningModal({
+            isOpen: true,
+            title: warningTitle,
+            message: warningMessages.join("\n"),
+          });
+        }
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        console.error("Error reading file contents:", err);
+        setFileErrorMsg(t.workspaceErrorDesc);
+      })
+      .finally(() => {
+        if (controller.signal.aborted) return;
+        setIsUploading(false);
+      });
+  }, []);
 
   return { handleUploadFiles };
 }

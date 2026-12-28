@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 
-import { useSubtitles } from "../../features/subtitles/context/SubtitleContext";
+import { useSubtitleActions } from "../../features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "../../features/subtitles/context/SubtitleDataContext";
 import { AppHeader } from "./AppHeader";
 
 jest.mock("lucide-react", () => ({
@@ -17,8 +18,12 @@ jest.mock("lucide-react", () => ({
   Sun: () => <span data-testid="sun" />,
 }));
 
-jest.mock("../../features/subtitles/context/SubtitleContext", () => ({
-  useSubtitles: jest.fn(),
+jest.mock("../../features/subtitles/context/SubtitleDataContext", () => ({
+  useSubtitleData: jest.fn(),
+}));
+
+jest.mock("../../features/subtitles/context/SubtitleActionsContext", () => ({
+  useSubtitleActions: jest.fn(),
 }));
 
 const mockFile: SubtitleFile = {
@@ -46,26 +51,18 @@ describe("AppHeader", () => {
   const onToggleTheme = jest.fn();
   const onToggleSidebar = jest.fn();
   const onToggleLang = jest.fn();
-  const exportHook = {
-    warningOpen: false,
-    pendingExportAction: null,
-    handleClearTags: jest.fn(),
-    handleExport: jest.fn(),
-    handleExportAss: jest.fn(),
-    handleExportCombined: jest.fn(),
-    handleConfirmExport: jest.fn(),
-    handleCancelExport: jest.fn(),
-  };
+  const onExport = jest.fn();
+  const onExportAss = jest.fn();
+  const onExportCombined = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (useSubtitles as unknown as jest.Mock).mockReturnValue({
+    (useSubtitleData as unknown as jest.Mock).mockReturnValue({
       activeFile: mockFile,
       statusSort: null,
+    });
+    (useSubtitleActions as unknown as jest.Mock).mockReturnValue({
       setStatusSort,
-      setFiles: jest.fn(),
-      validationConfig: {},
-      selectedItemIds: [],
     });
   });
 
@@ -79,7 +76,9 @@ describe("AppHeader", () => {
         lang="ru"
         onToggleLang={onToggleLang}
         t={translations.ru}
-        exportHook={exportHook}
+        onExport={onExport}
+        onExportAss={onExportAss}
+        onExportCombined={onExportCombined}
       />
     );
   };
@@ -100,22 +99,22 @@ describe("AppHeader", () => {
     expect(setStatusSort).toHaveBeenCalledTimes(1);
   });
 
-  it("delegates export actions to the provided exportHook instead of creating its own", () => {
+  it("delegates export actions to the provided callbacks instead of creating its own", () => {
     renderHeader();
 
     fireEvent.click(screen.getByRole("button", { name: "Экспортировать" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Экспортировать субтитры в VTT" }));
 
-    expect(exportHook.handleExport).toHaveBeenCalledTimes(1);
+    expect(onExport).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Экспортировать" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Экспортировать надписи в ASS" }));
 
-    expect(exportHook.handleExportAss).toHaveBeenCalledTimes(1);
+    expect(onExportAss).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Экспортировать" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Комбинированный экспорт" }));
 
-    expect(exportHook.handleExportCombined).toHaveBeenCalledTimes(1);
+    expect(onExportCombined).toHaveBeenCalledTimes(1);
   });
 });

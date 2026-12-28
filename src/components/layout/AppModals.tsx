@@ -1,67 +1,53 @@
 import { RulesSettingsModal } from "@components/RulesSettingsModal";
 import { WarningModal } from "@components/WarningModal";
-import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
-import { ValidationRulesConfig } from "@types";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { TranslationSchema } from "@utils/i18n";
-import { Dispatch, FC, SetStateAction } from "react";
+import { FC, memo } from "react";
 
 export interface AppModalsProps {
   warningOpen: boolean;
   settingsOpen: boolean;
-  validationConfig?: ValidationRulesConfig;
   t: TranslationSchema;
   onCloseWarning: () => void;
   onConfirmWarning?: () => void;
   onCloseSettings: () => void;
-  onChangeConfig?: Dispatch<SetStateAction<ValidationRulesConfig>>;
 }
 
-export const AppModals: FC<AppModalsProps> = ({
-  warningOpen,
-  settingsOpen,
-  validationConfig,
-  t,
-  onCloseWarning,
-  onConfirmWarning,
-  onCloseSettings,
-  onChangeConfig,
-}) => {
-  const {
-    validationConfig: contextConfig,
-    setValidationConfig: contextSetConfig,
-    fileWarningModal,
-    setFileWarningModal,
-  } = useSubtitles();
+export const AppModals: FC<AppModalsProps> = memo(
+  ({ warningOpen, settingsOpen, t, onCloseWarning, onConfirmWarning, onCloseSettings }) => {
+    const { validationConfig, fileWarningModal } = useSubtitleData();
+    const { setValidationConfig, setFileWarningModal } = useSubtitleActions();
 
-  const currentConfig = validationConfig ?? contextConfig;
-  const currentChangeConfig = onChangeConfig ?? contextSetConfig;
+    return (
+      <>
+        <WarningModal
+          isOpen={warningOpen}
+          onClose={onCloseWarning}
+          onConfirm={onConfirmWarning}
+          message={t.warningDesc}
+          t={t}
+        />
 
-  return (
-    <>
-      <WarningModal
-        isOpen={warningOpen}
-        onClose={onCloseWarning}
-        onConfirm={onConfirmWarning}
-        message={t.warningDesc}
-        t={t}
-      />
+        <WarningModal
+          isOpen={Boolean(fileWarningModal?.isOpen)}
+          onClose={() => setFileWarningModal(null)}
+          title={fileWarningModal?.title ?? t.warningNonStandardAssTitle}
+          message={fileWarningModal?.message ?? ""}
+          closeLabel={t.gotIt}
+          t={t}
+        />
 
-      <WarningModal
-        isOpen={Boolean(fileWarningModal?.isOpen)}
-        onClose={() => setFileWarningModal(null)}
-        title={fileWarningModal?.title ?? t.warningNonStandardAssTitle}
-        message={fileWarningModal?.message ?? ""}
-        closeLabel={t.gotIt}
-        t={t}
-      />
+        <RulesSettingsModal
+          isOpen={settingsOpen}
+          onClose={onCloseSettings}
+          config={validationConfig}
+          onChangeConfig={setValidationConfig}
+          t={t}
+        />
+      </>
+    );
+  }
+);
 
-      <RulesSettingsModal
-        isOpen={settingsOpen}
-        onClose={onCloseSettings}
-        config={currentConfig}
-        onChangeConfig={currentChangeConfig}
-        t={t}
-      />
-    </>
-  );
-};
+AppModals.displayName = "AppModals";

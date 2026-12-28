@@ -1,8 +1,13 @@
-import { SubtitleEditorPatch, SubtitleItem, ValidationRulesConfig } from "@types";
+import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { translations, TranslationSchema } from "@utils/i18n";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
-import { SubtitleContextType } from "../context/SubtitleContext.types";
+import {
+  SubtitleActionsContextType,
+  SubtitleContextType,
+  SubtitleDataContextType,
+  SubtitleSelectionContextType,
+} from "../context/SubtitleContext.types";
 import { resolveStatus } from "../utils/statusFsm";
 import { useRowSelectionControls, useRowSelectionState } from "./useRowSelection";
 import { useSubtitleDerivedState } from "./useSubtitleDerivedState";
@@ -23,7 +28,14 @@ export const revalidateItems = (
   });
 };
 
-export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextType => {
+export interface SubtitleStateSlices {
+  data: SubtitleDataContextType;
+  selection: SubtitleSelectionContextType;
+  actions: SubtitleActionsContextType;
+  value: SubtitleContextType;
+}
+
+export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleStateSlices => {
   const t = customT ?? translations.en;
   const { validationConfig, setValidationConfig } = useValidationRules();
 
@@ -51,9 +63,9 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     handleDeleteFile,
     handleSwitchFile,
     handleClearAllFiles,
-    handleToggleStatus,
-    handleConfirmRow,
-    handleIgnoreRow,
+    handleToggleStatus: toggleStatusInFile,
+    handleConfirmRow: confirmRowInFile,
+    handleIgnoreRow: ignoreRowInFile,
     handleSaveEditor,
     handleClearTags: clearTagsInFile,
   } = useSubtitleFiles(validationConfig, rowSelectionState.resetSelection, t);
@@ -67,6 +79,7 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     setSelectedItemIds,
     setAnchorItemId,
     setIsMouseSelecting,
+    resetSelection,
   } = rowSelectionState;
 
   const { handleRowMouseDown, handleRowMouseEnter } = useRowSelectionControls(
@@ -76,6 +89,12 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
 
   const { activeItem, availableStyles, availableActors, availableEffects, isAssFile } =
     useSubtitleDerivedState(activeFile, selectedItemId);
+
+  // The data slice must stay referentially stable when only the row selection changes.
+  // `activeItem` is derived from selection, so it is exposed through a live getter that
+  // reads the latest value without invalidating the memoized data context value.
+  const activeItemRef = useRef<SubtitleItem | null>(activeItem);
+  activeItemRef.current = activeItem;
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -99,32 +118,37 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     }
   }, [validationConfig, setFiles]);
 
-  const onToggleStatus = useCallback(
+  // Actions read the latest selection through a ref so they remain referentially stable.
+  const selectionRef = useRef({
+    selectedItemIds,
+    activeItemId: activeItem?.id ?? null,
+  });
+  useEffect(() => {
+    selectionRef.current = {
+      selectedItemIds,
+      activeItemId: activeItem?.id ?? null,
+    };
+  });
+
+  const handleToggleStatus = useCallback(
     (id: string, isShift?: boolean, visibleItems?: SubtitleItem[]): void => {
-      handleToggleStatus(id, selectedItemIds, isShift, visibleItems);
+      toggleStatusInFile(id, selectionRef.current.selectedItemIds, isShift, visibleItems);
     },
-    [handleToggleStatus, selectedItemIds]
+    [toggleStatusInFile]
   );
 
-  const onConfirmRow = useCallback(
+  const handleConfirmRow = useCallback(
     (id: string): void => {
-      handleConfirmRow(id, selectedItemIds);
+      confirmRowInFile(id, selectionRef.current.selectedItemIds);
     },
-    [handleConfirmRow, selectedItemIds]
+    [confirmRowInFile]
   );
 
-  const onIgnoreRow = useCallback(
+  const handleIgnoreRow = useCallback(
     (id: string): void => {
-      handleIgnoreRow(id, selectedItemIds);
+      ignoreRowInFile(id, selectionRef.current.selectedItemIds);
     },
-    [handleIgnoreRow, selectedItemIds]
-  );
-
-  const onSaveEditor = useCallback(
-    (sourceItemId: string, patch: SubtitleEditorPatch): void => {
-      handleSaveEditor(sourceItemId, patch);
-    },
-    [handleSaveEditor]
+    [ignoreRowInFile]
   );
 
   /**
@@ -132,52 +156,129 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
    * otherwise nothing.
    */
   const handleClearTags = useCallback((): void => {
+    const { selectedItemIds: currentSelectedIds, activeItemId } = selectionRef.current;
     const targetIds =
-      selectedItemIds.length > 0 ? selectedItemIds : activeItem ? [activeItem.id] : [];
+      currentSelectedIds.length > 0 ? currentSelectedIds : activeItemId ? [activeItemId] : [];
     if (targetIds.length === 0) return;
     clearTagsInFile(targetIds);
-  }, [selectedItemIds, activeItem, clearTagsInFile]);
+  }, [clearTagsInFile]);
 
-  return {
-    files,
-    activeFileId,
-    activeFile,
-    selectedItemId,
-    selectedItemIds,
-    anchorItemId,
-    activeItem,
-    encoding,
-    validationConfig,
-    statusSort,
-    availableStyles,
-    availableActors,
-    availableEffects,
-    isAssFile,
-    fileErrorMsg,
-    fileWarningModal,
-    isMouseSelecting,
-    isUploading,
-    setFiles,
-    setEncoding,
-    setValidationConfig,
-    setStatusSort,
-    setFileErrorMsg,
-    setFileWarningModal,
-    setIsMouseSelecting,
-    setIsUploading,
-    handleUploadFiles,
-    handleDeleteFile,
-    handleSwitchFile,
-    handleClearAllFiles,
-    handleRowMouseDown,
-    handleRowMouseEnter,
-    handleToggleStatus: onToggleStatus,
-    handleConfirmRow: onConfirmRow,
-    handleIgnoreRow: onIgnoreRow,
-    handleSaveEditor: onSaveEditor,
-    handleClearTags,
-    setSelectedItemId,
-    setSelectedItemIds,
-    setAnchorItemId,
-  };
+  const data = useMemo<SubtitleDataContextType>(
+    () => ({
+      files,
+      activeFileId,
+      activeFile,
+      get activeItem(): SubtitleItem | null {
+        return activeItemRef.current;
+      },
+      encoding,
+      validationConfig,
+      statusSort,
+      availableStyles,
+      availableActors,
+      availableEffects,
+      isAssFile,
+      fileErrorMsg,
+      fileWarningModal,
+      isUploading,
+    }),
+    [
+      files,
+      activeFileId,
+      activeFile,
+      encoding,
+      validationConfig,
+      statusSort,
+      availableStyles,
+      availableActors,
+      availableEffects,
+      isAssFile,
+      fileErrorMsg,
+      fileWarningModal,
+      isUploading,
+    ]
+  );
+
+  const selection = useMemo<SubtitleSelectionContextType>(
+    () => ({
+      selectedItemId,
+      selectedItemIds,
+      anchorItemId,
+      isMouseSelecting,
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId,
+      setIsMouseSelecting,
+      handleRowMouseDown,
+      handleRowMouseEnter,
+      resetSelection,
+    }),
+    [
+      selectedItemId,
+      selectedItemIds,
+      anchorItemId,
+      isMouseSelecting,
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId,
+      setIsMouseSelecting,
+      handleRowMouseDown,
+      handleRowMouseEnter,
+      resetSelection,
+    ]
+  );
+
+  const actions = useMemo<SubtitleActionsContextType>(
+    () => ({
+      setFiles,
+      setEncoding,
+      setValidationConfig,
+      setStatusSort,
+      setFileErrorMsg,
+      setFileWarningModal,
+      setIsUploading,
+      handleUploadFiles,
+      handleDeleteFile,
+      handleSwitchFile,
+      handleClearAllFiles,
+      handleToggleStatus,
+      handleConfirmRow,
+      handleIgnoreRow,
+      handleSaveEditor,
+      handleClearTags,
+    }),
+    [
+      setFiles,
+      setEncoding,
+      setValidationConfig,
+      setStatusSort,
+      setFileErrorMsg,
+      setFileWarningModal,
+      setIsUploading,
+      handleUploadFiles,
+      handleDeleteFile,
+      handleSwitchFile,
+      handleClearAllFiles,
+      handleToggleStatus,
+      handleConfirmRow,
+      handleIgnoreRow,
+      handleSaveEditor,
+      handleClearTags,
+    ]
+  );
+
+  const value = useMemo<SubtitleContextType>(
+    () => ({
+      ...data,
+      ...selection,
+      ...actions,
+    }),
+    [data, selection, actions]
+  );
+
+  return { data, selection, actions, value };
+};
+
+export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextType => {
+  return useSubtitleStateSlices(customT).value;
 };

@@ -1,4 +1,5 @@
-import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { isSupportedEncoding } from "@utils/encoding";
 import { TranslationSchema } from "@utils/i18n";
 import { Loader2, UploadCloud } from "lucide-react";
@@ -11,7 +12,8 @@ interface LandingViewProps {
 }
 
 export const LandingView: FC<LandingViewProps> = ({ t }) => {
-  const { encoding, setEncoding, handleUploadFiles, fileErrorMsg, isUploading } = useSubtitles();
+  const { encoding, fileErrorMsg, isUploading } = useSubtitleData();
+  const { setEncoding, handleUploadFiles } = useSubtitleActions();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const encodingSelectId = useId();
 

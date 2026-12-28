@@ -1,10 +1,18 @@
 import { EDITOR_DEBOUNCE_MS } from "@constants";
+import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
+import {
+  SubtitleActionsContextType,
+  SubtitleDataContextType,
+  SubtitleSelectionContextType,
+} from "@features/subtitles/context/SubtitleContext.types";
+import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
+import { SubtitleSelectionContext } from "@features/subtitles/context/SubtitleSelectionContext";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleItem } from "@types";
-import { translations } from "@utils/i18n";
-import { ComponentProps, StrictMode } from "react";
+import { SubtitleEditorPatch, SubtitleFile, SubtitleItem } from "@types";
+import { translations, TranslationSchema } from "@utils/i18n";
+import { FC, StrictMode } from "react";
 
-import { SubtitleEditor } from "./SubtitleEditor";
+import { SubtitleEditor as RealSubtitleEditor } from "./SubtitleEditor";
 
 jest.mock("lucide-react", () => ({
   Sparkles: () => <span data-testid="sparkles-icon" />,
@@ -36,7 +44,17 @@ const nextItem: SubtitleItem = {
   manualDecision: "none",
 };
 
-type EditorProps = ComponentProps<typeof SubtitleEditor>;
+interface EditorProps {
+  item: SubtitleItem | null;
+  onSave: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
+  onClearTags: () => void;
+  availableStyles: string[];
+  availableActors: string[];
+  availableEffects: string[];
+  isAssFile: boolean;
+  hasSelectedItems: boolean;
+  t: TranslationSchema;
+}
 
 function makeProps(overrides: Partial<EditorProps> = {}): EditorProps {
   return {
@@ -52,6 +70,76 @@ function makeProps(overrides: Partial<EditorProps> = {}): EditorProps {
     ...overrides,
   };
 }
+
+const SubtitleEditor: FC<EditorProps> = (props) => {
+  const activeFile: SubtitleFile | null = props.item
+    ? { id: "file-1", name: "test.ass", encoding: "utf-8", items: [props.item] }
+    : null;
+  const selectedItemId = props.item?.id ?? null;
+  const gridActions = {
+    setSelectedItemId: jest.fn(),
+    setSelectedItemIds: jest.fn(),
+    setAnchorItemId: jest.fn(),
+    setIsMouseSelecting: jest.fn(),
+    handleRowMouseDown: jest.fn(),
+    handleRowMouseEnter: jest.fn(),
+    resetSelection: jest.fn(),
+  };
+
+  const selection: SubtitleSelectionContextType = {
+    selectedItemId,
+    selectedItemIds: props.hasSelectedItems ? [selectedItemId ?? "selected-item"] : [],
+    anchorItemId: null,
+    isMouseSelecting: false,
+    ...gridActions,
+  };
+
+  const data: SubtitleDataContextType = {
+    files: activeFile ? [activeFile] : [],
+    activeFileId: activeFile?.id ?? null,
+    activeFile,
+    activeItem: props.item,
+    encoding: "utf-8",
+    validationConfig: { uppercaseOnly: false, containsTags: false, sovetRomantica: false },
+    statusSort: null,
+    availableStyles: props.availableStyles,
+    availableActors: props.availableActors,
+    availableEffects: props.availableEffects,
+    isAssFile: props.isAssFile,
+    fileErrorMsg: "",
+    fileWarningModal: null,
+    isUploading: false,
+  };
+
+  const actions: SubtitleActionsContextType = {
+    setFiles: jest.fn(),
+    setEncoding: jest.fn(),
+    setValidationConfig: jest.fn(),
+    setStatusSort: jest.fn(),
+    setFileErrorMsg: jest.fn(),
+    setFileWarningModal: jest.fn(),
+    setIsUploading: jest.fn(),
+    handleUploadFiles: jest.fn(),
+    handleDeleteFile: jest.fn(),
+    handleSwitchFile: jest.fn(),
+    handleClearAllFiles: jest.fn(),
+    handleToggleStatus: jest.fn(),
+    handleConfirmRow: jest.fn(),
+    handleIgnoreRow: jest.fn(),
+    handleSaveEditor: props.onSave,
+    handleClearTags: props.onClearTags,
+  };
+
+  return (
+    <SubtitleDataContext.Provider value={data}>
+      <SubtitleSelectionContext.Provider value={selection}>
+        <SubtitleActionsContext.Provider value={actions}>
+          <RealSubtitleEditor t={props.t} />
+        </SubtitleActionsContext.Provider>
+      </SubtitleSelectionContext.Provider>
+    </SubtitleDataContext.Provider>
+  );
+};
 
 describe("SubtitleEditor", () => {
   beforeEach(() => {

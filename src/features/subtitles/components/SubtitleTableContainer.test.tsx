@@ -1,8 +1,15 @@
-import { render, screen } from "@testing-library/react";
+import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
+import {
+  SubtitleActionsContextType,
+  SubtitleDataContextType,
+} from "@features/subtitles/context/SubtitleContext.types";
+import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { SubtitleFile, ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
+import { ReactElement } from "react";
 
-import { SubtitleTableContainer, SubtitleTableContainerProps } from "./SubtitleTableContainer";
+import { SubtitleTableContainer } from "./SubtitleTableContainer";
 
 jest.mock("lucide-react", () => ({
   AlertTriangle: () => null,
@@ -51,33 +58,65 @@ describe("SubtitleTableContainer", () => {
     items,
   });
 
-  const createProps = (
-    activeFile: SubtitleFile,
-    overrides: Partial<SubtitleTableContainerProps> = {}
-  ): SubtitleTableContainerProps => ({
+  const setStatusSort = jest.fn();
+
+  const createData = (
+    activeFile: SubtitleFile | null,
+    overrides: Partial<SubtitleDataContextType> = {}
+  ): SubtitleDataContextType => ({
+    files: activeFile ? [activeFile] : [],
+    activeFileId: activeFile?.id ?? null,
     activeFile,
-    statusSort: null,
-    selectedItemId: null,
-    selectedItemIds: [],
-    anchorItemId: null,
-    handleExport: jest.fn(),
-    handleClearAllTags: jest.fn(),
-    setSelectedItemId: jest.fn(),
-    setSelectedItemIds: jest.fn(),
-    setAnchorItemId: jest.fn(),
-    isAssFile: false,
+    activeItem: null,
+    encoding: "utf-8",
     validationConfig,
-    t: translations.ru,
-    onRowMouseDown: jest.fn(),
-    onRowMouseEnter: jest.fn(),
-    onToggleStatus: jest.fn(),
-    onConfirmRow: jest.fn(),
-    onIgnoreRow: jest.fn(),
+    statusSort: null,
+    availableStyles: [],
+    availableActors: [],
+    availableEffects: [],
+    isAssFile: false,
+    fileErrorMsg: "",
+    fileWarningModal: null,
+    isUploading: false,
     ...overrides,
   });
 
+  const createActions = (): SubtitleActionsContextType => ({
+    setFiles: jest.fn(),
+    setEncoding: jest.fn(),
+    setValidationConfig: jest.fn(),
+    setStatusSort,
+    setFileErrorMsg: jest.fn(),
+    setFileWarningModal: jest.fn(),
+    setIsUploading: jest.fn(),
+    handleUploadFiles: jest.fn(),
+    handleDeleteFile: jest.fn(),
+    handleSwitchFile: jest.fn(),
+    handleClearAllFiles: jest.fn(),
+    handleToggleStatus: jest.fn(),
+    handleConfirmRow: jest.fn(),
+    handleIgnoreRow: jest.fn(),
+    handleSaveEditor: jest.fn(),
+    handleClearTags: jest.fn(),
+  });
+
+  const renderContainer = (
+    activeFile: SubtitleFile | null,
+    dataOverrides: Partial<SubtitleDataContextType> = {}
+  ): ReactElement => (
+    <SubtitleDataContext.Provider value={createData(activeFile, dataOverrides)}>
+      <SubtitleActionsContext.Provider value={createActions()}>
+        <SubtitleTableContainer handleExport={jest.fn()} t={translations.ru} />
+      </SubtitleActionsContext.Provider>
+    </SubtitleDataContext.Provider>
+  );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   it("computes columnVisibility based on file items and passes it down", () => {
-    render(<SubtitleTableContainer {...createProps(createMockFile("file-1"))} />);
+    render(renderContainer(createMockFile("file-1")));
 
     expect(screen.getByTestId("has-start-time").textContent).toBe("true");
     expect(screen.getByTestId("has-style").textContent).toBe("true");
@@ -87,7 +126,7 @@ describe("SubtitleTableContainer", () => {
   it("recomputes columnVisibility when actor/style appears in the same file", () => {
     const file = createMockFile("file-1");
 
-    const { rerender } = render(<SubtitleTableContainer {...createProps(file)} />);
+    const { rerender } = render(renderContainer(file));
 
     expect(screen.getByTestId("has-actor").textContent).toBe("false");
 
@@ -98,7 +137,7 @@ describe("SubtitleTableContainer", () => {
       },
     ]);
 
-    rerender(<SubtitleTableContainer {...createProps(updatedFile)} />);
+    rerender(renderContainer(updatedFile));
 
     expect(screen.getByTestId("has-actor").textContent).toBe("true");
   });
@@ -120,13 +159,26 @@ describe("SubtitleTableContainer", () => {
       },
     ]);
 
-    const { rerender } = render(<SubtitleTableContainer {...createProps(file1)} />);
+    const { rerender } = render(renderContainer(file1));
     expect(screen.getByTestId("has-actor").textContent).toBe("false");
 
-    rerender(<SubtitleTableContainer {...createProps(file2, { isAssFile: true })} />);
+    rerender(renderContainer(file2, { isAssFile: true }));
     expect(screen.getByTestId("has-actor").textContent).toBe("true");
 
-    rerender(<SubtitleTableContainer {...createProps(file1)} />);
+    rerender(renderContainer(file1));
     expect(screen.getByTestId("has-actor").textContent).toBe("false");
+  });
+
+  it("renders the status filter bar and resets sorting through actions", () => {
+    render(
+      renderContainer(createMockFile("file-1"), {
+        statusSort: "suspected",
+      })
+    );
+
+    const resetButton = screen.getByRole("button", { name: translations.ru.reset });
+    fireEvent.click(resetButton);
+
+    expect(setStatusSort).toHaveBeenCalledWith(null);
   });
 });

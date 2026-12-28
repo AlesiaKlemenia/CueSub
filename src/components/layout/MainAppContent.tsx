@@ -5,7 +5,8 @@ import { Footer } from "@components/layout/Footer";
 import { LandingView } from "@components/layout/LandingView";
 import { AppSidebar } from "@components/Sidebar/AppSidebar";
 import { SIDEBAR_WIDTH } from "@constants";
-import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
 import { useAppLayoutState } from "@hooks/useAppLayoutState";
 import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
@@ -13,7 +14,8 @@ import { UploadCloud } from "lucide-react";
 import { FC, useCallback } from "react";
 
 export const MainAppContent: FC = () => {
-  const { files, setFiles, activeFile, validationConfig, handleUploadFiles } = useSubtitles();
+  const { files, activeFile, validationConfig } = useSubtitleData();
+  const { setFiles, handleUploadFiles } = useSubtitleActions();
 
   const layout = useAppLayoutState();
   const {
@@ -75,7 +77,9 @@ export const MainAppContent: FC = () => {
         lang={lang}
         onToggleLang={handleToggleLang}
         t={t}
-        exportHook={exportHook}
+        onExport={exportHook.handleExport}
+        onExportAss={exportHook.handleExportAss}
+        onExportCombined={exportHook.handleExportCombined}
       />
 
       {files.length === 0 ? (

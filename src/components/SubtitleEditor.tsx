@@ -1,18 +1,13 @@
 import { EDITOR_DEBOUNCE_MS } from "@constants";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
+import { useSubtitleSelection } from "@features/subtitles/context/SubtitleSelectionContext";
 import { SubtitleEditorPatch, SubtitleItem } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
-import { FC, useCallback, useEffect, useId, useRef, useState } from "react";
+import { FC, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 interface SubtitleEditorProps {
-  item: SubtitleItem | null;
-  onSave: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
-  onClearTags: () => void;
-  availableStyles: string[];
-  availableActors: string[];
-  availableEffects: string[];
-  isAssFile: boolean;
-  hasSelectedItems: boolean;
   t: TranslationSchema;
 }
 
@@ -67,17 +62,18 @@ function isTimecodeField(field: EditorField): field is "startTime" | "endTime" {
   return field === "startTime" || field === "endTime";
 }
 
-export const SubtitleEditor: FC<SubtitleEditorProps> = ({
-  item,
-  onSave,
-  onClearTags,
-  availableStyles,
-  availableActors,
-  availableEffects,
-  isAssFile,
-  hasSelectedItems,
-  t,
-}) => {
+export const SubtitleEditor: FC<SubtitleEditorProps> = memo(({ t }) => {
+  const { activeFile, availableStyles, availableActors, availableEffects, isAssFile } =
+    useSubtitleData();
+  const { selectedItemId, selectedItemIds } = useSubtitleSelection();
+  const { handleSaveEditor, handleClearTags } = useSubtitleActions();
+
+  const item = useMemo(
+    () => activeFile?.items.find((i) => i.id === selectedItemId) ?? null,
+    [activeFile, selectedItemId]
+  );
+  const hasSelectedItems = selectedItemIds.length > 0;
+
   const [draft, setDraft] = useState<EditorDraft>(() => getDraftFromItem(item));
 
   const idPrefix = useId();
@@ -97,13 +93,13 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
   const sourceItemIdRef = useRef<string | null>(item?.id ?? null);
   const pendingRef = useRef<SubtitleEditorPatch>({});
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onSaveRef = useRef(onSave);
+  const onSaveRef = useRef(handleSaveEditor);
   const contentRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Keep latest values in refs without writing them during render.
   useEffect(() => {
     latestItemRef.current = item;
-    onSaveRef.current = onSave;
+    onSaveRef.current = handleSaveEditor;
   });
 
   const flushPending = useCallback((): void => {
@@ -444,7 +440,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
         <div className="flex gap-2 flex-shrink-0 mt-3 xl:mt-0 justify-end items-center">
           <button
             type="button"
-            onClick={onClearTags}
+            onClick={handleClearTags}
             disabled={!item && !hasSelectedItems}
             className="bg-surface-variant border border-outline-variant px-4 py-1.5 font-label-caps text-label-caps text-on-surface hover:bg-outline-variant transition-colors flex items-center gap-1.5 rounded disabled:opacity-40 disabled:cursor-not-allowed font-bold"
             title={t.clearTagsBtn}
@@ -456,4 +452,6 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = ({
       </div>
     </section>
   );
-};
+});
+
+SubtitleEditor.displayName = "SubtitleEditor";
