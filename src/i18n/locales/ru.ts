@@ -34,6 +34,7 @@ export const ru = {
   confirmClearAll: "Вы действительно хотите удалить все файлы из сессии?",
   cancel: "Отмена",
   delete: "Удалить",
+  ok: "ОК",
 
   // Landing Page
   dragDropTitle: "Перетащите субтитры сюда",
@@ -123,6 +124,7 @@ export const ru = {
   reasonComment: "Строка является комментарием (Comment)",
   reasonTags: "Содержит теги",
   signText: "Надпись",
+  toggleSignStatus: "Переключить статус надписи",
 };
 
 export type TranslationSchema = typeof ru;

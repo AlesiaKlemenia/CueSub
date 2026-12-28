@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { translations } from "@utils/i18n";
 
 import { ConfirmModal } from "./ConfirmModal";
 
@@ -21,6 +22,7 @@ describe("ConfirmModal", () => {
         onClose={onClose}
         onConfirm={onConfirm}
         message="Are you sure?"
+        t={translations.en}
       />
     );
     expect(screen.queryByText("Are you sure?")).not.toBeInTheDocument();
@@ -36,6 +38,7 @@ describe("ConfirmModal", () => {
         message="Are you sure you want to proceed?"
         confirmText="Yes, Proceed"
         cancelText="No, Go Back"
+        t={translations.en}
       />
     );
 
@@ -53,6 +56,7 @@ describe("ConfirmModal", () => {
         onConfirm={onConfirm}
         message="Proceed?"
         cancelText="Cancel"
+        t={translations.en}
       />
     );
 
@@ -69,11 +73,29 @@ describe("ConfirmModal", () => {
         onConfirm={onConfirm}
         message="Proceed?"
         confirmText="Confirm"
+        t={translations.en}
       />
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("uses localized default button labels from t", () => {
+    render(
+      <ConfirmModal
+        isOpen={true}
+        onClose={onClose}
+        onConfirm={onConfirm}
+        title="Delete?"
+        message="Proceed?"
+        t={translations.ru}
+      />
+    );
+
+    expect(screen.getByRole("button", { name: translations.ru.ok })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: translations.ru.cancel })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: translations.ru.close })).toBeInTheDocument();
   });
 });

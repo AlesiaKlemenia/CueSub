@@ -43,7 +43,7 @@ export interface UseSubtitleFilesReturn {
 export function useSubtitleFiles(
   validationConfig: ValidationRulesConfig,
   onResetSelection: () => void,
-  t?: TranslationSchema
+  t: TranslationSchema
 ): UseSubtitleFilesReturn {
   const [fileWarningModal, setFileWarningModal] = useState<{
     isOpen: boolean;

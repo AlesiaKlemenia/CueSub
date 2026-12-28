@@ -1,10 +1,14 @@
+import { I18nProvider } from "@i18n/I18nProvider";
 import { act, renderHook } from "@testing-library/react";
 import { createElement, ReactElement, ReactNode, StrictMode } from "react";
 
 import { useAppLayoutState } from "./useAppLayoutState";
 
+const I18nWrapper = ({ children }: { children: ReactNode }): ReactElement =>
+  createElement(I18nProvider, null, children);
+
 const StrictModeWrapper = ({ children }: { children: ReactNode }): ReactElement =>
-  createElement(StrictMode, null, children);
+  createElement(I18nProvider, null, createElement(StrictMode, null, children));
 
 describe("useAppLayoutState", () => {
   beforeEach(() => {
@@ -16,13 +20,13 @@ describe("useAppLayoutState", () => {
 
   test("should initialize lang from localStorage if present", () => {
     localStorage.setItem("cuesub_lang", "ru");
-    const { result } = renderHook(() => useAppLayoutState());
+    const { result } = renderHook(() => useAppLayoutState(), { wrapper: I18nWrapper });
     expect(result.current.lang).toBe("ru");
   });
 
   test("should toggle lang and persist to localStorage", () => {
     localStorage.setItem("cuesub_lang", "en");
-    const { result } = renderHook(() => useAppLayoutState());
+    const { result } = renderHook(() => useAppLayoutState(), { wrapper: I18nWrapper });
     expect(result.current.lang).toBe("en");
 
     act(() => {
@@ -64,7 +68,7 @@ describe("useAppLayoutState", () => {
   test("synchronizes documentElement lang and dark class with state", () => {
     localStorage.setItem("cuesub_lang", "ru");
     localStorage.setItem("cuesub_dark_mode", "false");
-    const { result } = renderHook(() => useAppLayoutState());
+    const { result } = renderHook(() => useAppLayoutState(), { wrapper: I18nWrapper });
 
     expect(result.current.lang).toBe("ru");
     expect(result.current.darkMode).toBe(false);

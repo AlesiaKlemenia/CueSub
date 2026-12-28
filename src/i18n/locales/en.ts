@@ -36,6 +36,7 @@ export const en: TranslationSchema = {
   confirmClearAll: "Are you sure you want to delete all files in the session?",
   cancel: "Cancel",
   delete: "Delete",
+  ok: "OK",
 
   // Landing Page
   dragDropTitle: "Drag & Drop Subtitles",
@@ -125,4 +126,5 @@ export const en: TranslationSchema = {
   reasonComment: "Line is a comment (Comment)",
   reasonTags: "Contains tags",
   signText: "Sign",
+  toggleSignStatus: "Toggle sign status",
 };

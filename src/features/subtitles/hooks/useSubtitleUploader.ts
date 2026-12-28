@@ -6,7 +6,7 @@ import {
   SupportedEncoding,
   ValidationRulesConfig,
 } from "@types";
-import { detectSystemLanguage, translations, TranslationSchema } from "@utils/i18n";
+import { TranslationSchema } from "@utils/i18n";
 import { generateId } from "@utils/idGenerator";
 import { parseASSWithWarnings, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
@@ -24,7 +24,7 @@ export interface UseSubtitleUploaderParams {
   >;
   setIsUploading: (val: boolean) => void;
   onResetSelection: () => void;
-  t?: TranslationSchema;
+  t: TranslationSchema;
 }
 
 export interface UseSubtitleUploaderReturn {
@@ -98,9 +98,8 @@ export function useSubtitleUploader({
   setFileWarningModal,
   setIsUploading,
   onResetSelection,
-  t: customT,
+  t,
 }: UseSubtitleUploaderParams): UseSubtitleUploaderReturn {
-  const t = customT ?? translations[detectSystemLanguage()];
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { renderHook, waitFor } from "@testing-library/react";
+import { translations } from "@utils/i18n";
 
 import { useSubtitleUploader } from "./useSubtitleUploader";
 
@@ -27,6 +28,7 @@ describe("useSubtitleUploader encoding auto-detection", () => {
         setFileErrorMsg,
         setIsUploading,
         onResetSelection,
+        t: translations.en,
       })
     );
 

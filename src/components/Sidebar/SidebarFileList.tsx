@@ -150,6 +150,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
         cancelText={t.cancel}
         closeLabel={t.close}
         isDestructive={true}
+        t={t}
       />
 
       <ConfirmModal
@@ -162,6 +163,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
         cancelText={t.cancel}
         closeLabel={t.close}
         isDestructive={true}
+        t={t}
       />
     </>
   );

@@ -42,7 +42,9 @@ export function buildSubtitleColumns({
     minSize: 40,
     maxSize: 40,
     enableResizing: false,
-    cell: ({ row }) => <TableCheckboxCell item={row.original} onToggleStatus={onToggleStatus} />,
+    cell: ({ row }) => (
+      <TableCheckboxCell item={row.original} onToggleStatus={onToggleStatus} t={t} />
+    ),
   });
 
   if (columnVisibility.hasStartTime) {

@@ -51,7 +51,7 @@ export const AppModals: FC<AppModalsProps> = ({
         onClose={() => setFileWarningModal(null)}
         title={fileWarningModal?.title ?? t.warningNonStandardAssTitle}
         message={fileWarningModal?.message ?? ""}
-        closeLabel={t.gotIt ?? "Got it"}
+        closeLabel={t.gotIt}
         t={t}
       />
 

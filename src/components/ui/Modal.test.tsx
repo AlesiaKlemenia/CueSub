@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { translations } from "@utils/i18n";
 
 import { Modal } from "./Modal";
 
@@ -9,7 +10,7 @@ jest.mock("lucide-react", () => ({
 describe("Modal", () => {
   it("renders with dialog role, aria-modal, and aria-labelledby", () => {
     render(
-      <Modal isOpen={true} onClose={jest.fn()} title="Settings Dialog">
+      <Modal isOpen={true} onClose={jest.fn()} title="Settings Dialog" t={translations.en}>
         <div>Modal Content</div>
       </Modal>
     );
@@ -25,7 +26,7 @@ describe("Modal", () => {
 
   it("does not render when isOpen is false", () => {
     render(
-      <Modal isOpen={false} onClose={jest.fn()} title="Closed Dialog">
+      <Modal isOpen={false} onClose={jest.fn()} title="Closed Dialog" t={translations.en}>
         <div>Modal Content</div>
       </Modal>
     );
@@ -36,7 +37,7 @@ describe("Modal", () => {
   it("calls onClose when Escape key is pressed", () => {
     const handleClose = jest.fn();
     render(
-      <Modal isOpen={true} onClose={handleClose} title="Dialog">
+      <Modal isOpen={true} onClose={handleClose} title="Dialog" t={translations.en}>
         <div>Modal Content</div>
       </Modal>
     );
@@ -51,6 +52,7 @@ describe("Modal", () => {
         isOpen={true}
         onClose={jest.fn()}
         title="Trap Test"
+        t={translations.en}
         footer={
           <div>
             <button>Cancel</button>
@@ -84,7 +86,13 @@ describe("Modal", () => {
 
   it("uses closeLabel or t.close as aria-label for the close button", () => {
     const { rerender } = render(
-      <Modal isOpen={true} onClose={jest.fn()} title="Test" closeLabel="Закрыть окно">
+      <Modal
+        isOpen={true}
+        onClose={jest.fn()}
+        title="Test"
+        closeLabel="Закрыть окно"
+        t={translations.ru}
+      >
         <div>Content</div>
       </Modal>
     );
@@ -92,16 +100,11 @@ describe("Modal", () => {
     expect(screen.getByRole("button", { name: "Закрыть окно" })).toBeInTheDocument();
 
     rerender(
-      <Modal
-        isOpen={true}
-        onClose={jest.fn()}
-        title="Test"
-        t={{ close: "Закрыть" } as unknown as import("@utils/i18n").TranslationSchema}
-      >
+      <Modal isOpen={true} onClose={jest.fn()} title="Test" t={translations.ru}>
         <div>Content</div>
       </Modal>
     );
 
-    expect(screen.getByRole("button", { name: "Закрыть" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: translations.ru.close })).toBeInTheDocument();
   });
 });

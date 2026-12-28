@@ -1,5 +1,5 @@
 import { SubtitleEditorPatch, SubtitleItem, ValidationRulesConfig } from "@types";
-import { detectSystemLanguage, translations, TranslationSchema } from "@utils/i18n";
+import { translations, TranslationSchema } from "@utils/i18n";
 import { useCallback, useEffect, useRef } from "react";
 
 import { SubtitleContextType } from "../context/SubtitleContext.types";
@@ -24,7 +24,7 @@ export const revalidateItems = (
 };
 
 export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextType => {
-  const t = customT ?? translations[detectSystemLanguage()];
+  const t = customT ?? translations.en;
   const { validationConfig, setValidationConfig } = useValidationRules();
 
   const prevConfigRef = useRef<ValidationRulesConfig>(validationConfig);

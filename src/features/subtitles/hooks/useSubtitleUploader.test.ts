@@ -1,5 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { ValidationRulesConfig } from "@types";
+import { translations } from "@utils/i18n";
 
 import { useSubtitleUploader } from "./useSubtitleUploader";
 
@@ -28,6 +29,7 @@ describe("useSubtitleUploader batch processing", () => {
         setFileErrorMsg,
         setIsUploading,
         onResetSelection,
+        t: translations.en,
       })
     );
 
@@ -80,6 +82,7 @@ describe("useSubtitleUploader batch processing", () => {
         setFileErrorMsg,
         setIsUploading,
         onResetSelection,
+        t: translations.en,
       })
     );
 
@@ -127,6 +130,7 @@ describe("useSubtitleUploader batch processing", () => {
         setFileErrorMsg,
         setIsUploading,
         onResetSelection,
+        t: translations.en,
       })
     );
 
@@ -247,6 +251,7 @@ describe("useSubtitleUploader batch processing", () => {
         setFileWarningModal,
         setIsUploading,
         onResetSelection,
+        t: translations.en,
       })
     );
 

@@ -11,7 +11,7 @@ export interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   closeLabel?: string;
-  t?: TranslationSchema;
+  t: TranslationSchema;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -142,7 +142,7 @@ export const Modal: FC<ModalProps> = ({
             <button
               ref={closeButtonRef}
               onClick={onClose}
-              aria-label={closeLabel ?? t?.close ?? "Close"}
+              aria-label={closeLabel ?? t.close}
               className="text-on-surface-variant hover:text-on-surface transition-colors p-1 hover:bg-surface-container-high rounded"
             >
               <X size={18} />
