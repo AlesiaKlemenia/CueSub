@@ -3,8 +3,8 @@ import { FC } from "react";
 export interface KbdShortcutProps {
   shortcut: string;
   label: string;
-  className?: string;
-  labelClassName?: string;
+  className?: string | undefined;
+  labelClassName?: string | undefined;
 }
 
 export const KbdShortcut: FC<KbdShortcutProps> = ({

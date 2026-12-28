@@ -5,7 +5,7 @@ import { FC } from "react";
 interface WarningModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm?: () => void;
+  onConfirm?: (() => void) | undefined;
   title?: string;
   message: string;
   confirmText?: string;

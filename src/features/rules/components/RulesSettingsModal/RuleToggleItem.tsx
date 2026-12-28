@@ -60,7 +60,9 @@ export const RuleToggleItem: FC<RuleToggleItemProps> = ({
           disabled={disabled}
           disabledTitle={disabledTitle}
           ariaLabel={title}
-          onChange={() => onChange?.()}
+          onChange={() => {
+            onChange?.();
+          }}
         />
       </div>
     </div>

@@ -3,7 +3,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { FC } from "react";
 
 interface HeaderBrandProps {
-  activeFileName?: string | null;
+  activeFileName?: string | null | undefined;
   isSidebarVisible: boolean;
   onToggleSidebar: () => void;
   t: TranslationSchema;

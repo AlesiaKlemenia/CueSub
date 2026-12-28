@@ -14,7 +14,7 @@ export interface SidebarProps {
   onDeleteFile: (id: string) => void;
   onClearAllFiles: () => void;
   onOpenSettings: () => void;
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
   isDraggingGlobal: boolean;
   encoding: SupportedEncoding;
   onEncodingChange: (enc: SupportedEncoding) => void;

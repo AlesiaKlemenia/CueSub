@@ -7,7 +7,7 @@ export interface ToggleSwitchProps extends Omit<
   checked: boolean;
   onChange?: (checked: boolean) => void;
   disabled?: boolean;
-  disabledTitle?: string;
+  disabledTitle?: string | undefined;
   label?: string;
   ariaLabel?: string;
   size?: "sm" | "md";

@@ -5,8 +5,8 @@ import { FC, useEffect, useRef, useState } from "react";
 export interface HeaderActionsProps {
   hasItems: boolean;
   onExport: () => void;
-  onExportAss?: () => void;
-  onExportCombined?: () => void;
+  onExportAss?: (() => void) | undefined;
+  onExportCombined?: (() => void) | undefined;
   lang: Language;
   onToggleLang: () => void;
   darkMode: boolean;

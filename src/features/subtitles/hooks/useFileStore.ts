@@ -114,7 +114,7 @@ type FileStoreAction =
   | {
       type: "SET_ENCODING";
       encoding: SupportedEncoding;
-      validationConfig?: ValidationRulesConfig;
+      validationConfig?: ValidationRulesConfig | undefined;
     };
 
 const INITIAL_FILE_STORE_STATE: FileStoreState = {
