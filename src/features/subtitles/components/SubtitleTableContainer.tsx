@@ -2,7 +2,7 @@ import { StatusSort, SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@
 import { TranslationSchema } from "@utils/i18n";
 import { Dispatch, FC, MouseEvent, SetStateAction, useMemo } from "react";
 
-import { ColumnVisibility } from "./SubtitleTable/subtitleColumns";
+import { computeColumnVisibility } from "./SubtitleTable/subtitleColumns";
 import { SubtitleTable } from "./SubtitleTable/SubtitleTable";
 
 export interface SubtitleTableContainerProps {
@@ -16,12 +16,13 @@ export interface SubtitleTableContainerProps {
   handleClearAllTags: () => void;
   setSelectedItemId: (id: string | null) => void;
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
+  setAnchorItemId: Dispatch<SetStateAction<string | null>>;
   isAssFile: boolean;
   validationConfig: ValidationRulesConfig;
   t: TranslationSchema;
-  onRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
-  onRowMouseEnter: (item: SubtitleItem) => void;
-  onToggleStatus: (id: string, isShift?: boolean) => void;
+  onRowMouseDown: (item: SubtitleItem, e: MouseEvent, visibleItems?: SubtitleItem[]) => void;
+  onRowMouseEnter: (item: SubtitleItem, visibleItems?: SubtitleItem[]) => void;
+  onToggleStatus: (id: string, isShift?: boolean, visibleItems?: SubtitleItem[]) => void;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
 }
@@ -37,6 +38,7 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
   handleClearAllTags,
   setSelectedItemId,
   setSelectedItemIds,
+  setAnchorItemId,
   isAssFile,
   validationConfig,
   t,
@@ -48,25 +50,7 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
 }) => {
   const activeItems = activeFile?.items;
 
-  // Compute column visibility flags once per file (keyed by activeFile.id)
-  // to prevent expensive O(n * k) recomputations on every subtitle row edit
-  const columnVisibility = useMemo<ColumnVisibility>(() => {
-    const rawItems = activeFile?.items ?? [];
-    const hasValue = (key: keyof SubtitleItem): boolean =>
-      rawItems.some(
-        (item) => item[key] !== undefined && item[key] !== null && String(item[key]).trim() !== ""
-      );
-
-    return {
-      hasStartTime: hasValue("startTime"),
-      hasEndTime: hasValue("endTime"),
-      hasStyle: hasValue("style"),
-      hasActor: hasValue("actor"),
-      hasEffect: hasValue("effect"),
-      hasContent: hasValue("content"),
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeFile?.id]);
+  const columnVisibility = useMemo(() => computeColumnVisibility(activeItems ?? []), [activeItems]);
 
   const sortedItems = useMemo(() => {
     if (!activeItems) return [];
@@ -103,6 +87,7 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
         </div>
       )}
       <SubtitleTable
+        activeFileId={activeFile.id}
         items={sortedItems}
         activeId={selectedItemId}
         selectedIds={selectedItemIds}
@@ -111,6 +96,7 @@ export const SubtitleTableContainer: FC<SubtitleTableContainerProps> = ({
         handleClearAllTags={handleClearAllTags}
         setSelectedItemId={setSelectedItemId}
         setSelectedItemIds={setSelectedItemIds}
+        setAnchorItemId={setAnchorItemId}
         onRowMouseDown={onRowMouseDown}
         onRowMouseEnter={onRowMouseEnter}
         onToggleStatus={onToggleStatus}

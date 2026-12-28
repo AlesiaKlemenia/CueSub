@@ -29,6 +29,7 @@ export const AppWorkspace: FC<AppWorkspaceProps> = ({ sidebarVisible, t, handleE
     setStatusSort,
     setSelectedItemId,
     setSelectedItemIds,
+    setAnchorItemId,
     handleSaveEditor,
     handleClearTags,
     handleDeleteFile,
@@ -118,6 +119,7 @@ export const AppWorkspace: FC<AppWorkspaceProps> = ({ sidebarVisible, t, handleE
           handleClearAllTags={handleClearTags}
           setSelectedItemId={setSelectedItemId}
           setSelectedItemIds={setSelectedItemIds}
+          setAnchorItemId={setAnchorItemId}
           isAssFile={isAssFile}
           validationConfig={validationConfig}
           t={t}

@@ -46,6 +46,16 @@ describe("AppHeader", () => {
   const onToggleTheme = jest.fn();
   const onToggleSidebar = jest.fn();
   const onToggleLang = jest.fn();
+  const exportHook = {
+    warningOpen: false,
+    pendingExportAction: null,
+    handleClearTags: jest.fn(),
+    handleExport: jest.fn(),
+    handleExportAss: jest.fn(),
+    handleExportCombined: jest.fn(),
+    handleConfirmExport: jest.fn(),
+    handleCancelExport: jest.fn(),
+  };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -59,7 +69,7 @@ describe("AppHeader", () => {
     });
   });
 
-  it("renders active file name and stats from SubtitleContext", () => {
+  const renderHeader = (): void => {
     render(
       <AppHeader
         darkMode={false}
@@ -69,29 +79,43 @@ describe("AppHeader", () => {
         lang="ru"
         onToggleLang={onToggleLang}
         t={translations.ru}
+        exportHook={exportHook}
       />
     );
+  };
+
+  it("renders active file name and stats from SubtitleContext", () => {
+    renderHeader();
 
     expect(screen.getByText("demo.ass")).toBeInTheDocument();
     expect(screen.getByText(/Всего: 1/i)).toBeInTheDocument();
   });
 
   it("calls setStatusSort when clicking status sort button", () => {
-    render(
-      <AppHeader
-        darkMode={false}
-        onToggleTheme={onToggleTheme}
-        isSidebarVisible={true}
-        onToggleSidebar={onToggleSidebar}
-        lang="ru"
-        onToggleLang={onToggleLang}
-        t={translations.ru}
-      />
-    );
+    renderHeader();
 
     const signsBtn = screen.getByRole("button", { name: /Надписи: 1/i });
     fireEvent.click(signsBtn);
 
     expect(setStatusSort).toHaveBeenCalledTimes(1);
+  });
+
+  it("delegates export actions to the provided exportHook instead of creating its own", () => {
+    renderHeader();
+
+    fireEvent.click(screen.getByRole("button", { name: "Экспортировать" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Экспортировать субтитры в VTT" }));
+
+    expect(exportHook.handleExport).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Экспортировать" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Экспортировать надписи в ASS" }));
+
+    expect(exportHook.handleExportAss).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Экспортировать" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Комбинированный экспорт" }));
+
+    expect(exportHook.handleExportCombined).toHaveBeenCalledTimes(1);
   });
 });

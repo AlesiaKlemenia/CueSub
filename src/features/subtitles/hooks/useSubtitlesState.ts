@@ -65,6 +65,7 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     isMouseSelecting,
     setSelectedItemId,
     setSelectedItemIds,
+    setAnchorItemId,
     setIsMouseSelecting,
   } = rowSelectionState;
 
@@ -99,8 +100,8 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
   }, [validationConfig, setFiles]);
 
   const onToggleStatus = useCallback(
-    (id: string, isShift?: boolean): void => {
-      handleToggleStatus(id, selectedItemIds, isShift);
+    (id: string, isShift?: boolean, visibleItems?: SubtitleItem[]): void => {
+      handleToggleStatus(id, selectedItemIds, isShift, visibleItems);
     },
     [handleToggleStatus, selectedItemIds]
   );
@@ -177,5 +178,6 @@ export const useSubtitlesState = (customT?: TranslationSchema): SubtitleContextT
     handleClearTags,
     setSelectedItemId,
     setSelectedItemIds,
+    setAnchorItemId,
   };
 };

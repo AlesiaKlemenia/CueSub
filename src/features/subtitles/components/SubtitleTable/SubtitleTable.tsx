@@ -1,4 +1,9 @@
-import { ESTIMATED_ROW_HEIGHT, OVERSCAN_COUNT, SEARCH_DEBOUNCE_MS } from "@constants";
+import {
+  ESTIMATED_ROW_HEIGHT,
+  OVERSCAN_COUNT,
+  SEARCH_DEBOUNCE_MS,
+  TABLE_SCROLL_MARGIN_TOP,
+} from "@constants";
 import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import {
   Cell,
@@ -15,9 +20,10 @@ import { SubtitleItem, ValidationRulesConfig } from "@types";
 import { TranslationSchema } from "@utils/i18n";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import {
+  CSSProperties,
   Dispatch,
   FC,
-  memo,
+  JSX,
   MouseEvent,
   SetStateAction,
   useCallback,
@@ -30,6 +36,7 @@ import {
 import { buildSubtitleColumns, ColumnVisibility } from "./subtitleColumns";
 
 interface SubtitleTableProps {
+  activeFileId: string;
   items: SubtitleItem[];
   activeId: string | null;
   selectedIds: string[];
@@ -38,122 +45,125 @@ interface SubtitleTableProps {
   handleClearAllTags: () => void;
   setSelectedItemId: (id: string | null) => void;
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
+  setAnchorItemId: Dispatch<SetStateAction<string | null>>;
   onRowMouseDown: (item: SubtitleItem, e: MouseEvent, visibleItems?: SubtitleItem[]) => void;
   onRowMouseEnter: (item: SubtitleItem, visibleItems?: SubtitleItem[]) => void;
-  onToggleStatus: (id: string, isShift?: boolean) => void;
+  onToggleStatus: (id: string, isShift?: boolean, visibleItems?: SubtitleItem[]) => void;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
-  columnVisibility?: ColumnVisibility;
+  columnVisibility: ColumnVisibility;
   isAssFile: boolean;
   validationConfig: ValidationRulesConfig;
   t: TranslationSchema;
 }
 
-interface MemoizedTableRowProps {
+interface VirtualTableRowProps {
   itemId: string;
   itemStatus: string;
   isSelected: boolean;
   cells: Cell<SubtitleItem, unknown>[];
-  style: React.CSSProperties;
+  style: CSSProperties;
   virtualRowIndex: number;
   measureRef: (node: Element | null) => void;
 }
 
-const MemoizedTableRow = memo(
-  ({
-    itemId,
-    itemStatus,
-    isSelected,
-    cells,
-    style,
-    virtualRowIndex,
-    measureRef,
-  }: MemoizedTableRowProps) => {
-    let rowClass =
-      "group transition-colors duration-150 cursor-pointer flex w-full min-w-full items-stretch border-b border-outline-variant/20 ";
+/**
+ * Intentionally not wrapped in `memo`: `cells`, `style` and `measureRef` are recreated
+ * on every table render, so memoization would never bail out. The virtualizer already
+ * limits the number of mounted rows.
+ */
+const VirtualTableRow = ({
+  itemId,
+  itemStatus,
+  isSelected,
+  cells,
+  style,
+  virtualRowIndex,
+  measureRef,
+}: VirtualTableRowProps): JSX.Element => {
+  let rowClass =
+    "group transition-colors duration-150 cursor-pointer flex w-full min-w-full items-stretch border-b border-outline-variant/20 ";
 
-    if (isSelected) {
-      if (itemStatus === "confirmed_sign") {
-        rowClass += "selected-row-confirmed ";
-      } else if (itemStatus === "suspected") {
-        rowClass += "selected-row-suspected ";
-      } else {
-        rowClass += "selected-row ";
-      }
+  if (isSelected) {
+    if (itemStatus === "confirmed_sign") {
+      rowClass += "selected-row-confirmed ";
+    } else if (itemStatus === "suspected") {
+      rowClass += "selected-row-suspected ";
     } else {
-      if (itemStatus === "confirmed_sign") {
-        rowClass +=
-          "bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-500/20 ";
-      } else if (itemStatus === "suspected") {
-        rowClass +=
-          "bg-orange-500/10 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 hover:bg-orange-500/20 ";
-      } else if (itemStatus === "ignored") {
-        rowClass +=
-          "bg-surface-container/70 text-on-surface-variant hover:bg-surface-container-high ";
-      } else {
-        rowClass += "text-on-background hover:bg-surface-container-high ";
-      }
+      rowClass += "selected-row ";
     }
-
-    return (
-      <tr
-        ref={measureRef}
-        data-index={virtualRowIndex}
-        data-id={itemId}
-        className={rowClass}
-        style={{ ...style, scrollMarginTop: "40px" }}
-      >
-        {cells.map((cell: Cell<SubtitleItem, unknown>, cellIndex: number) => {
-          const isFluid = cell.column.id === "content";
-          const isSelectCol = cell.column.id === "select";
-          let cellClass = "py-2 align-middle flex items-center min-h-[40px] ";
-
-          if (isSelectCol) {
-            cellClass += "px-2 justify-center flex-none ";
-          } else if (isFluid) {
-            cellClass += "px-cell-padding-x flex-1 min-w-0 overflow-hidden break-words ";
-          } else {
-            cellClass +=
-              "px-cell-padding-x flex-none overflow-hidden text-ellipsis whitespace-nowrap ";
-          }
-
-          if (cellIndex === 0) {
-            if (isSelected) {
-              cellClass += "shadow-[inset_4px_0_0_0_var(--color-primary)] ";
-            } else if (itemStatus === "confirmed_sign") {
-              cellClass += "shadow-[inset_4px_0_0_0_var(--color-sign-indicator)] ";
-            } else if (itemStatus === "suspected") {
-              cellClass += "shadow-[inset_4px_0_0_0_var(--color-suspected-indicator)] ";
-            }
-          }
-
-          return (
-            <td
-              key={cell.id}
-              style={{
-                width: isFluid ? undefined : cell.column.getSize(),
-                minWidth: isFluid ? 150 : cell.column.getSize(),
-              }}
-              className={cellClass}
-            >
-              {cell.column.id === "content" ? (
-                <span className="font-body-md text-body-md whitespace-pre-wrap break-words w-full">
-                  {cell.getValue() as string}
-                </span>
-              ) : (
-                flexRender(cell.column.columnDef.cell, cell.getContext())
-              )}
-            </td>
-          );
-        })}
-      </tr>
-    );
+  } else {
+    if (itemStatus === "confirmed_sign") {
+      rowClass +=
+        "bg-red-500/10 dark:bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-500/20 ";
+    } else if (itemStatus === "suspected") {
+      rowClass +=
+        "bg-orange-500/10 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 hover:bg-orange-500/20 ";
+    } else if (itemStatus === "ignored") {
+      rowClass +=
+        "bg-surface-container/70 text-on-surface-variant hover:bg-surface-container-high ";
+    } else {
+      rowClass += "text-on-background hover:bg-surface-container-high ";
+    }
   }
-);
 
-MemoizedTableRow.displayName = "MemoizedTableRow";
+  return (
+    <tr
+      ref={measureRef}
+      data-index={virtualRowIndex}
+      data-id={itemId}
+      className={rowClass}
+      style={{ ...style, scrollMarginTop: TABLE_SCROLL_MARGIN_TOP }}
+    >
+      {cells.map((cell: Cell<SubtitleItem, unknown>, cellIndex: number) => {
+        const isFluid = cell.column.id === "content";
+        const isSelectCol = cell.column.id === "select";
+        let cellClass = "py-2 align-middle flex items-center min-h-[40px] ";
+
+        if (isSelectCol) {
+          cellClass += "px-2 justify-center flex-none ";
+        } else if (isFluid) {
+          cellClass += "px-cell-padding-x flex-1 min-w-0 overflow-hidden break-words ";
+        } else {
+          cellClass +=
+            "px-cell-padding-x flex-none overflow-hidden text-ellipsis whitespace-nowrap ";
+        }
+
+        if (cellIndex === 0) {
+          if (isSelected) {
+            cellClass += "shadow-[inset_4px_0_0_0_var(--color-primary)] ";
+          } else if (itemStatus === "confirmed_sign") {
+            cellClass += "shadow-[inset_4px_0_0_0_var(--color-sign-indicator)] ";
+          } else if (itemStatus === "suspected") {
+            cellClass += "shadow-[inset_4px_0_0_0_var(--color-suspected-indicator)] ";
+          }
+        }
+
+        return (
+          <td
+            key={cell.id}
+            style={{
+              width: isFluid ? undefined : cell.column.getSize(),
+              minWidth: isFluid ? 150 : cell.column.getSize(),
+            }}
+            className={cellClass}
+          >
+            {cell.column.id === "content" ? (
+              <span className="font-body-md text-body-md whitespace-pre-wrap break-words w-full">
+                {cell.getValue() as string}
+              </span>
+            ) : (
+              flexRender(cell.column.columnDef.cell, cell.getContext())
+            )}
+          </td>
+        );
+      })}
+    </tr>
+  );
+};
 
 export const SubtitleTable: FC<SubtitleTableProps> = ({
+  activeFileId,
   items,
   activeId,
   selectedIds,
@@ -162,12 +172,13 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
   handleClearAllTags,
   setSelectedItemId,
   setSelectedItemIds,
+  setAnchorItemId,
   onRowMouseDown,
   onRowMouseEnter,
   onToggleStatus,
   onConfirmRow,
   onIgnoreRow,
-  columnVisibility: columnVisibilityProp,
+  columnVisibility,
   isAssFile,
   validationConfig,
   t,
@@ -184,63 +195,41 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
     return () => clearTimeout(timer);
   }, [globalFilter]);
 
-  // Scroll to active row — only if not already visible
+  // Search from one file must not apply to another file
+  useEffect(() => {
+    setGlobalFilter("");
+    setDebouncedFilter("");
+  }, [activeFileId]);
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!activeId || !scrollContainerRef.current) return;
-    const rowEl = scrollContainerRef.current.querySelector(`tr[data-id="${activeId}"]`);
-    if (!rowEl) return;
+  const visibleItemsRef = useRef<SubtitleItem[]>([]);
 
-    const container = scrollContainerRef.current;
-    const containerRect = container.getBoundingClientRect();
-    const rowRect = rowEl.getBoundingClientRect();
-
-    // Only scroll if the row is not fully visible
-    const isVisible =
-      rowRect.top >= containerRect.top + 40 && rowRect.bottom <= containerRect.bottom;
-    if (!isVisible) {
-      rowEl.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-  }, [activeId]);
-
-  // Use the stable columnVisibility computed at the container level (keyed by file ID)
-  // or fallback to computing it if not provided (e.g. in isolated tests)
-  const resolvedColumnVisibility = useMemo<ColumnVisibility>(() => {
-    if (columnVisibilityProp) {
-      return columnVisibilityProp;
-    }
-    const hasValue = (key: keyof SubtitleItem): boolean =>
-      items.some(
-        (item) => item[key] !== undefined && item[key] !== null && String(item[key]).trim() !== ""
-      );
-    return {
-      hasStartTime: hasValue("startTime"),
-      hasEndTime: hasValue("endTime"),
-      hasStyle: hasValue("style"),
-      hasActor: hasValue("actor"),
-      hasEffect: hasValue("effect"),
-      hasContent: hasValue("content"),
-    };
-  }, [columnVisibilityProp, items]);
+  // Column cells receive visible rows so Shift-toggle ranges always use the visible order
+  const handleToggleStatusForColumns = useCallback(
+    (id: string, isShift?: boolean): void => {
+      onToggleStatus(id, isShift, visibleItemsRef.current);
+    },
+    [onToggleStatus]
+  );
 
   const columns = useMemo(
     () =>
       buildSubtitleColumns({
-        columnVisibility: resolvedColumnVisibility,
+        columnVisibility,
         isAssFile,
         validationConfig,
         t,
-        onToggleStatus,
+        onToggleStatus: handleToggleStatusForColumns,
         onConfirmRow,
         onIgnoreRow,
       }),
     [
-      resolvedColumnVisibility,
+      columnVisibility,
       isAssFile,
       validationConfig,
       t,
-      onToggleStatus,
+      handleToggleStatusForColumns,
       onConfirmRow,
       onIgnoreRow,
     ]
@@ -258,44 +247,13 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getRowId: (row) => row.id,
   });
 
   const rows = table.getRowModel().rows;
 
   const visibleItems = useMemo(() => rows.map((row) => row.original), [rows]);
-
-  useSubtitleHotkeys({
-    itemsList: visibleItems,
-    selectedItemId: activeId,
-    anchorItemId,
-    handleExport,
-    handleClearAllTags,
-    handleToggleStatus: onToggleStatus,
-    setSelectedItemId,
-    setSelectedItemIds,
-  });
-
-  const handleTbodyMouseDown = useCallback(
-    (e: MouseEvent<HTMLTableSectionElement>): void => {
-      const tr = (e.target as HTMLElement).closest("tr[data-id]");
-      if (!tr) return;
-      const id = tr.getAttribute("data-id");
-      const item = visibleItems.find((i) => i.id === id);
-      if (item) onRowMouseDown(item, e, visibleItems);
-    },
-    [visibleItems, onRowMouseDown]
-  );
-
-  const handleTbodyMouseOver = useCallback(
-    (e: MouseEvent<HTMLTableSectionElement>): void => {
-      const tr = (e.target as HTMLElement).closest("tr[data-id]");
-      if (!tr) return;
-      const id = tr.getAttribute("data-id");
-      const item = visibleItems.find((i) => i.id === id);
-      if (item) onRowMouseEnter(item, visibleItems);
-    },
-    [visibleItems, onRowMouseEnter]
-  );
+  visibleItemsRef.current = visibleItems;
 
   // Virtual row rendering
   const rowVirtualizer = useVirtualizer({
@@ -304,6 +262,56 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
     estimateSize: () => ESTIMATED_ROW_HEIGHT,
     overscan: OVERSCAN_COUNT,
   });
+
+  const activeIndex = rows.findIndex((row) => row.original.id === activeId);
+  const lastScrolledActiveIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (activeIndex < 0) {
+      lastScrolledActiveIdRef.current = null;
+      return;
+    }
+    if (lastScrolledActiveIdRef.current === activeId) return;
+    lastScrolledActiveIdRef.current = activeId;
+    rowVirtualizer.scrollToIndex(activeIndex, { align: "auto" });
+  }, [activeId, activeIndex, rowVirtualizer]);
+
+  useSubtitleHotkeys({
+    itemsList: visibleItems,
+    selectedItemId: activeId,
+    anchorItemId,
+    handleExport,
+    handleClearAllTags,
+    handleToggleStatus: handleToggleStatusForColumns,
+    onConfirmRow,
+    setSelectedItemId,
+    setSelectedItemIds,
+    setAnchorItemId,
+  });
+
+  const handleTbodyMouseDown = useCallback(
+    (e: MouseEvent<HTMLTableSectionElement>): void => {
+      const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
+      if (!tr) return;
+      const index = Number(tr.dataset.index);
+      if (!Number.isInteger(index)) return;
+      const item = visibleItems[index];
+      if (item) onRowMouseDown(item, e, visibleItems);
+    },
+    [visibleItems, onRowMouseDown]
+  );
+
+  const handleTbodyMouseOver = useCallback(
+    (e: MouseEvent<HTMLTableSectionElement>): void => {
+      const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
+      if (!tr) return;
+      const index = Number(tr.dataset.index);
+      if (!Number.isInteger(index)) return;
+      const item = visibleItems[index];
+      if (item) onRowMouseEnter(item, visibleItems);
+    },
+    [visibleItems, onRowMouseEnter]
+  );
 
   const selectedIdsSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
@@ -404,7 +412,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = ({
               virtualRows.map((virtualRow) => {
                 const row: Row<SubtitleItem> = rows[virtualRow.index];
                 return (
-                  <MemoizedTableRow
+                  <VirtualTableRow
                     key={row.id}
                     virtualRowIndex={virtualRow.index}
                     measureRef={rowVirtualizer.measureElement}

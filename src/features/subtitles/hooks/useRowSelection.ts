@@ -1,6 +1,8 @@
 import { SubtitleFile, SubtitleItem } from "@types";
 import { Dispatch, MouseEvent, SetStateAction, useCallback, useEffect, useState } from "react";
 
+import { getRangeIds } from "../utils/rangeSelection";
+
 export interface UseRowSelectionStateReturn {
   selectedItemId: string | null;
   selectedItemIds: string[];
@@ -83,12 +85,8 @@ export function useRowSelectionControls(
       const itemsList = visibleItemsList || activeFile.items;
 
       if (e.shiftKey && anchorItemId) {
-        const anchorIdx = itemsList.findIndex((i) => i.id === anchorItemId);
-        const clickedIdx = itemsList.findIndex((i) => i.id === item.id);
-        if (anchorIdx !== -1 && clickedIdx !== -1) {
-          const start = Math.min(anchorIdx, clickedIdx);
-          const end = Math.max(anchorIdx, clickedIdx);
-          const newSelected = itemsList.slice(start, end + 1).map((i) => i.id);
+        const newSelected = getRangeIds(itemsList, anchorItemId, item.id);
+        if (newSelected.length > 0) {
           setSelectedItemIds(newSelected);
           setSelectedItemId(item.id);
         }
@@ -129,13 +127,9 @@ export function useRowSelectionControls(
       if (!isMouseSelecting || !anchorItemId || !activeFile) return;
 
       const itemsList = visibleItemsList || activeFile.items;
-      const anchorIdx = itemsList.findIndex((i) => i.id === anchorItemId);
-      const enteredIdx = itemsList.findIndex((i) => i.id === item.id);
+      const newSelected = getRangeIds(itemsList, anchorItemId, item.id);
 
-      if (anchorIdx !== -1 && enteredIdx !== -1) {
-        const start = Math.min(anchorIdx, enteredIdx);
-        const end = Math.max(anchorIdx, enteredIdx);
-        const newSelected = itemsList.slice(start, end + 1).map((i) => i.id);
+      if (newSelected.length > 0) {
         setSelectedItemIds(newSelected);
         setSelectedItemId(item.id);
       }

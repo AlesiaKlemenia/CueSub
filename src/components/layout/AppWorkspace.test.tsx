@@ -43,6 +43,7 @@ describe("AppWorkspace", () => {
       setStatusSort: jest.fn(),
       setSelectedItemId: jest.fn(),
       setSelectedItemIds: jest.fn(),
+      setAnchorItemId: jest.fn(),
       handleSaveEditor: jest.fn(),
       handleClearTags: jest.fn(),
       handleDeleteFile: jest.fn(),

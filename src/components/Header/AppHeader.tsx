@@ -12,7 +12,7 @@ export interface AppHeaderProps {
   lang: Language;
   onToggleLang: () => void;
   t: TranslationSchema;
-  exportHook?: ReturnType<typeof useSubtitleExport>;
+  exportHook: ReturnType<typeof useSubtitleExport>;
 }
 
 export const AppHeader: FC<AppHeaderProps> = ({
@@ -25,11 +25,7 @@ export const AppHeader: FC<AppHeaderProps> = ({
   t,
   exportHook,
 }) => {
-  const { activeFile, statusSort, setStatusSort, setFiles, validationConfig } = useSubtitles();
-
-  const internalExportHook = useSubtitleExport(activeFile, setFiles, validationConfig);
-
-  const exportActions = exportHook ?? internalExportHook;
+  const { activeFile, statusSort, setStatusSort } = useSubtitles();
 
   const handleSortChange = useCallback(
     (status: "confirmed_sign" | "suspected") => {
@@ -42,9 +38,9 @@ export const AppHeader: FC<AppHeaderProps> = ({
     <Header
       activeFileName={activeFile ? activeFile.name : null}
       items={activeFile ? activeFile.items : []}
-      onExport={exportActions.handleExport}
-      onExportAss={exportActions.handleExportAss}
-      onExportCombined={exportActions.handleExportCombined}
+      onExport={exportHook.handleExport}
+      onExportAss={exportHook.handleExportAss}
+      onExportCombined={exportHook.handleExportCombined}
       darkMode={darkMode}
       onToggleTheme={onToggleTheme}
       activeSort={statusSort}

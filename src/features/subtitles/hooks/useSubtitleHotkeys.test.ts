@@ -1,7 +1,7 @@
 import { fireEvent, renderHook } from "@testing-library/react";
 import { SubtitleItem } from "@types";
 
-import { useSubtitleHotkeys } from "./useSubtitleHotkeys";
+import { useSubtitleHotkeys, UseSubtitleHotkeysParams } from "./useSubtitleHotkeys";
 
 describe("useSubtitleHotkeys", () => {
   const mockItems: SubtitleItem[] = [
@@ -26,74 +26,258 @@ describe("useSubtitleHotkeys", () => {
       actor: "",
       effect: "",
       content: "Second line",
+      status: "suspected",
+      manualDecision: "none",
+    },
+    {
+      id: "3",
+      index: 3,
+      startTime: "00:00:03.000",
+      endTime: "00:00:04.000",
+      style: "Default",
+      actor: "",
+      effect: "",
+      content: "Third line",
       status: "normal",
       manualDecision: "none",
     },
   ];
 
-  it("should trigger export on Ctrl+E when no modal is open", () => {
-    const handleExport = jest.fn();
-    const handleClearAllTags = jest.fn();
-    const handleToggleStatus = jest.fn();
-    const setSelectedItemId = jest.fn();
-    const setSelectedItemIds = jest.fn();
+  const createParams = (
+    overrides: Partial<UseSubtitleHotkeysParams> = {}
+  ): UseSubtitleHotkeysParams & {
+    handleExport: jest.Mock;
+    handleClearAllTags: jest.Mock;
+    handleToggleStatus: jest.Mock;
+    onConfirmRow: jest.Mock;
+    setSelectedItemId: jest.Mock;
+    setSelectedItemIds: jest.Mock;
+    setAnchorItemId: jest.Mock;
+  } =>
+    ({
+      itemsList: mockItems,
+      selectedItemId: "1",
+      anchorItemId: "1",
+      handleExport: jest.fn(),
+      handleClearAllTags: jest.fn(),
+      handleToggleStatus: jest.fn(),
+      onConfirmRow: jest.fn(),
+      setSelectedItemId: jest.fn(),
+      setSelectedItemIds: jest.fn(),
+      setAnchorItemId: jest.fn(),
+      ...overrides,
+    }) as UseSubtitleHotkeysParams & {
+      handleExport: jest.Mock;
+      handleClearAllTags: jest.Mock;
+      handleToggleStatus: jest.Mock;
+      onConfirmRow: jest.Mock;
+      setSelectedItemId: jest.Mock;
+      setSelectedItemIds: jest.Mock;
+      setAnchorItemId: jest.Mock;
+    };
 
-    renderHook(() =>
-      useSubtitleHotkeys({
-        itemsList: mockItems,
-        selectedItemId: "1",
-        anchorItemId: "1",
-        handleExport,
-        handleClearAllTags,
-        handleToggleStatus,
-        setSelectedItemId,
-        setSelectedItemIds,
-      })
-    );
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("should trigger export on Ctrl+E when no modal is open", () => {
+    const params = createParams();
+
+    renderHook(() => useSubtitleHotkeys(params));
 
     fireEvent.keyDown(window, { key: "e", code: "KeyE", ctrlKey: true });
-    expect(handleExport).toHaveBeenCalledTimes(1);
+    expect(params.handleExport).toHaveBeenCalledTimes(1);
+  });
+
+  it("triggers clear tags on Ctrl+Alt+T and Cmd+Alt+T, but not on Ctrl+Shift+T", () => {
+    const params = createParams();
+
+    renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", ctrlKey: true, shiftKey: true });
+    expect(params.handleClearAllTags).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", ctrlKey: true, altKey: true });
+    expect(params.handleClearAllTags).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", metaKey: true, altKey: true });
+    expect(params.handleClearAllTags).toHaveBeenCalledTimes(2);
+  });
+
+  it("confirms a suspected item on Enter and ignores Enter for other statuses", () => {
+    const suspectedParams = createParams({ selectedItemId: "2", anchorItemId: "2" });
+    const { unmount } = renderHook(() => useSubtitleHotkeys(suspectedParams));
+
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(suspectedParams.onConfirmRow).toHaveBeenCalledWith("2");
+    unmount();
+
+    const normalParams = createParams({ selectedItemId: "1", anchorItemId: "1" });
+    renderHook(() => useSubtitleHotkeys(normalParams));
+
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(normalParams.onConfirmRow).not.toHaveBeenCalled();
   });
 
   it("should NOT trigger export or other hotkeys when a modal dialog is open", () => {
-    const handleExport = jest.fn();
-    const handleClearAllTags = jest.fn();
-    const handleToggleStatus = jest.fn();
-    const setSelectedItemId = jest.fn();
-    const setSelectedItemIds = jest.fn();
+    const params = createParams({ selectedItemId: "2", anchorItemId: "2" });
 
     // Create a mock modal dialog element in document.body
     const modalElement = document.createElement("div");
     modalElement.setAttribute("role", "dialog");
     document.body.appendChild(modalElement);
 
-    try {
-      renderHook(() =>
-        useSubtitleHotkeys({
-          itemsList: mockItems,
-          selectedItemId: "1",
-          anchorItemId: "1",
-          handleExport,
-          handleClearAllTags,
-          handleToggleStatus,
-          setSelectedItemId,
-          setSelectedItemIds,
-        })
-      );
+    renderHook(() => useSubtitleHotkeys(params));
 
-      // Try triggering Ctrl+E
-      fireEvent.keyDown(window, { key: "e", code: "KeyE", ctrlKey: true });
-      expect(handleExport).not.toHaveBeenCalled();
+    // Try triggering Ctrl+E
+    fireEvent.keyDown(window, { key: "e", code: "KeyE", ctrlKey: true });
+    expect(params.handleExport).not.toHaveBeenCalled();
 
-      // Try triggering Space (toggle status)
-      fireEvent.keyDown(window, { key: " " });
-      expect(handleToggleStatus).not.toHaveBeenCalled();
+    // Try triggering Ctrl+Alt+T
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", ctrlKey: true, altKey: true });
+    expect(params.handleClearAllTags).not.toHaveBeenCalled();
 
-      // Try triggering ArrowDown
-      fireEvent.keyDown(window, { key: "ArrowDown" });
-      expect(setSelectedItemId).not.toHaveBeenCalled();
-    } finally {
-      document.body.removeChild(modalElement);
-    }
+    // Try triggering Space (toggle status)
+    fireEvent.keyDown(window, { key: " " });
+    expect(params.handleToggleStatus).not.toHaveBeenCalled();
+
+    // Try triggering ArrowDown
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    expect(params.setSelectedItemId).not.toHaveBeenCalled();
+
+    // Try triggering Enter
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(params.onConfirmRow).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["input", () => document.createElement("input")],
+    ["textarea", () => document.createElement("textarea")],
+    [
+      "contenteditable",
+      () => {
+        const div = document.createElement("div");
+        div.setAttribute("contenteditable", "true");
+        div.tabIndex = 0;
+        return div;
+      },
+    ],
+  ])("ignores hotkeys when focus is inside a %s element", (_name, createElement) => {
+    const element = createElement();
+    document.body.appendChild(element);
+    element.focus();
+
+    const params = createParams({ selectedItemId: "2", anchorItemId: "2" });
+    renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: "e", code: "KeyE", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "t", code: "KeyT", ctrlKey: true, altKey: true });
+    fireEvent.keyDown(window, { key: " " });
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    fireEvent.keyDown(window, { key: "Enter" });
+
+    expect(params.handleExport).not.toHaveBeenCalled();
+    expect(params.handleClearAllTags).not.toHaveBeenCalled();
+    expect(params.handleToggleStatus).not.toHaveBeenCalled();
+    expect(params.setSelectedItemId).not.toHaveBeenCalled();
+    expect(params.onConfirmRow).not.toHaveBeenCalled();
+  });
+
+  it("does not re-subscribe the window listener when params or itemsList change", () => {
+    const addEventListenerSpy = jest.spyOn(window, "addEventListener");
+    const removeEventListenerSpy = jest.spyOn(window, "removeEventListener");
+
+    const initialParams = createParams();
+    const { rerender, unmount } = renderHook(({ params }) => useSubtitleHotkeys(params), {
+      initialProps: { params: initialParams },
+    });
+
+    const keydownSubscriptions = (): number =>
+      addEventListenerSpy.mock.calls.filter(([type]) => type === "keydown").length;
+
+    expect(keydownSubscriptions()).toBe(1);
+
+    rerender({ params: createParams({ itemsList: [...mockItems] }) });
+    rerender({ params: createParams({ selectedItemId: "2", anchorItemId: "2" }) });
+
+    expect(keydownSubscriptions()).toBe(1);
+
+    unmount();
+    expect(removeEventListenerSpy.mock.calls.filter(([type]) => type === "keydown")).toHaveLength(
+      1
+    );
+
+    addEventListenerSpy.mockRestore();
+    removeEventListenerSpy.mockRestore();
+  });
+
+  it("selects range with Shift+Arrow and keeps the original anchor while extending", () => {
+    let params = createParams({ selectedItemId: "1", anchorItemId: "1" });
+    const { rerender } = renderHook(({ p }) => useSubtitleHotkeys(p), {
+      initialProps: { p: params },
+    });
+
+    fireEvent.keyDown(window, { key: "ArrowDown", shiftKey: true });
+    expect(params.setSelectedItemIds).toHaveBeenLastCalledWith(["1", "2"]);
+    expect(params.setSelectedItemId).toHaveBeenLastCalledWith("2");
+    expect(params.setAnchorItemId).toHaveBeenLastCalledWith("1");
+
+    params = { ...params, selectedItemId: "2", anchorItemId: "1" };
+    rerender({ p: params });
+
+    fireEvent.keyDown(window, { key: "ArrowDown", shiftKey: true });
+    expect(params.setSelectedItemIds).toHaveBeenLastCalledWith(["1", "2", "3"]);
+    expect(params.setSelectedItemId).toHaveBeenLastCalledWith("3");
+    expect(params.setAnchorItemId).toHaveBeenLastCalledWith("1");
+  });
+
+  it("navigates over the visible items order and uses selected row as anchor if anchor is hidden", () => {
+    const visibleItems = [mockItems[2], mockItems[0]]; // [3, 1]
+    const params = createParams({
+      itemsList: visibleItems,
+      selectedItemId: "3",
+      anchorItemId: "3",
+    });
+
+    const { unmount } = renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    expect(params.setSelectedItemId).toHaveBeenCalledWith("1");
+    expect(params.setSelectedItemIds).toHaveBeenCalledWith(["1"]);
+    expect(params.setAnchorItemId).toHaveBeenCalledWith("1");
+    unmount();
+
+    const hiddenAnchorParams = createParams({
+      itemsList: visibleItems,
+      selectedItemId: "3",
+      anchorItemId: "hidden-id",
+    });
+    const { unmount: unmountSecond } = renderHook(() => useSubtitleHotkeys(hiddenAnchorParams));
+
+    fireEvent.keyDown(window, { key: "ArrowDown", shiftKey: true });
+    expect(hiddenAnchorParams.setSelectedItemIds).toHaveBeenCalledWith(["3", "1"]);
+    expect(hiddenAnchorParams.setSelectedItemId).toHaveBeenCalledWith("1");
+    expect(hiddenAnchorParams.setAnchorItemId).toHaveBeenCalledWith("3");
+    unmountSecond();
+  });
+
+  it("toggles the selected row status on Space", () => {
+    const params = createParams({ selectedItemId: "2", anchorItemId: "2" });
+
+    renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: " " });
+    expect(params.handleToggleStatus).toHaveBeenCalledWith("2");
+  });
+
+  it("selects the first visible row on ArrowDown when nothing is selected", () => {
+    const params = createParams({ selectedItemId: null, anchorItemId: null });
+
+    renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    expect(params.setSelectedItemId).toHaveBeenCalledWith("1");
+    expect(params.setSelectedItemIds).toHaveBeenCalledWith(["1"]);
+    expect(params.setAnchorItemId).toHaveBeenCalledWith("1");
   });
 });

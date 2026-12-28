@@ -46,7 +46,7 @@ export interface SubtitleContextType {
   handleClearAllFiles: () => void;
   handleRowMouseDown: (item: SubtitleItem, e: MouseEvent) => void;
   handleRowMouseEnter: (item: SubtitleItem) => void;
-  handleToggleStatus: (id: string, isShift?: boolean) => void;
+  handleToggleStatus: (id: string, isShift?: boolean, visibleItems?: SubtitleItem[]) => void;
   handleConfirmRow: (id: string) => void;
   handleIgnoreRow: (id: string) => void;
   handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
@@ -54,4 +54,5 @@ export interface SubtitleContextType {
   handleClearTags: () => void;
   setSelectedItemId: (id: string | null) => void;
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
+  setAnchorItemId: Dispatch<SetStateAction<string | null>>;
 }

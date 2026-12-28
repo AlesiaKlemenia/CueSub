@@ -2,6 +2,7 @@ import {
   StatusSort,
   SubtitleEditorPatch,
   SubtitleFile,
+  SubtitleItem,
   SupportedEncoding,
   ValidationRulesConfig,
 } from "@types";
@@ -33,7 +34,12 @@ export interface UseSubtitleFilesReturn {
   handleDeleteFile: (id: string) => void;
   handleSwitchFile: (id: string) => void;
   handleClearAllFiles: () => void;
-  handleToggleStatus: (id: string, selectedItemIds: string[], isShift?: boolean) => void;
+  handleToggleStatus: (
+    id: string,
+    selectedItemIds: string[],
+    isShift?: boolean,
+    visibleItems?: SubtitleItem[]
+  ) => void;
   handleConfirmRow: (id: string, selectedItemIds: string[]) => void;
   handleIgnoreRow: (id: string, selectedItemIds: string[]) => void;
   handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;

@@ -2,6 +2,7 @@ import { SubtitleEditorPatch, SubtitleFile, SubtitleItem, ValidationRulesConfig 
 import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
 
 import { clearTagsInItems } from "../utils/clearTags";
+import { getRangeIds } from "../utils/rangeSelection";
 import { resolveStatus, transitionStatus } from "../utils/statusFsm";
 
 export interface UseSubtitleItemsManagerParams {
@@ -11,7 +12,12 @@ export interface UseSubtitleItemsManagerParams {
 }
 
 export interface UseSubtitleItemsManagerReturn {
-  handleToggleStatus: (id: string, selectedItemIds: string[], isShift?: boolean) => void;
+  handleToggleStatus: (
+    id: string,
+    selectedItemIds: string[],
+    isShift?: boolean,
+    visibleItems?: SubtitleItem[]
+  ) => void;
   handleConfirmRow: (id: string, selectedItemIds: string[]) => void;
   handleIgnoreRow: (id: string, selectedItemIds: string[]) => void;
   handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
@@ -50,14 +56,13 @@ export function useSubtitleItemsManager({
   }, [activeFileId]);
 
   const handleToggleStatus = useCallback(
-    (id: string, selectedItemIds: string[], isShift?: boolean) => {
+    (id: string, selectedItemIds: string[], isShift?: boolean, visibleItems?: SubtitleItem[]) => {
       if (!activeFileId) return;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
           if (file.id !== activeFileId) return file;
 
-          const currentIndex = file.items.findIndex((item) => item.id === id);
-          const targetItem = file.items[currentIndex];
+          const targetItem = file.items.find((item) => item.id === id);
           if (!targetItem) return file;
 
           const isTargetSelected = selectedItemIds.includes(id);
@@ -65,18 +70,12 @@ export function useSubtitleItemsManager({
 
           if (isTargetSelected && selectedItemIds.length > 1) {
             targetIds = selectedItemIds;
+          } else if (isShift && lastToggledIdRef.current) {
+            const rangeSource = visibleItems ?? file.items;
+            const rangeIds = getRangeIds(rangeSource, lastToggledIdRef.current, id);
+            targetIds = rangeIds.length > 0 ? rangeIds : [id];
           } else {
-            const lastIndex = lastToggledIdRef.current
-              ? file.items.findIndex((item) => item.id === lastToggledIdRef.current)
-              : -1;
-
-            if (isShift && lastIndex !== -1 && currentIndex !== lastIndex) {
-              const start = Math.min(currentIndex, lastIndex);
-              const end = Math.max(currentIndex, lastIndex);
-              targetIds = file.items.slice(start, end + 1).map((item) => item.id);
-            } else {
-              targetIds = [id];
-            }
+            targetIds = [id];
           }
 
           const targetIdSet = new Set(targetIds);

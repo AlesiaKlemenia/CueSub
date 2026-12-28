@@ -280,30 +280,81 @@ describe("useSubtitleItemsManager", () => {
     });
   });
 
-  // Characterization (этап 0): фиксирует текущий баг — Shift-диапазон тоггла считается
-  // по порядку file.items, а не по видимым после поиска/сортировки строкам, и задевает
-  // скрытые фильтром строки. Этап 5 перепишет тест под диапазон по visibleItems.
-  it("characterization: Shift-toggle range is computed in file order and touches hidden rows", () => {
-    const items = [
-      createMockItem("A", "Alpha"),
-      createMockItem("B", "Beta"),
-      createMockItem("C", "Gamma"),
-    ];
-    const { result, getFiles } = setup(items);
+  describe("Shift-toggle range uses visible rows", () => {
+    it("toggles only visible rows in visible order and does not touch filtered-out rows", () => {
+      const items = [
+        createMockItem("A", "Alpha"),
+        createMockItem("B", "Beta"),
+        createMockItem("C", "Gamma"),
+      ];
+      const { result, getFiles } = setup(items);
 
-    // Видимый список после поиска/фильтра: [C, A], скрытая строка B в него не входит.
-    act(() => {
-      result.current.handleToggleStatus("C", ["C"]);
-    });
-    act(() => {
-      result.current.handleToggleStatus("A", ["C"], true);
+      // Visible list after search/filter: [C, A], hidden row B is not part of it.
+      const visibleItems = [items[2], items[0]];
+
+      act(() => {
+        result.current.handleToggleStatus("C", ["C"]);
+      });
+      act(() => {
+        result.current.handleToggleStatus("A", ["C"], true, visibleItems);
+      });
+
+      expect(getFiles()[0].items.map((item) => item.id)).toEqual(["A", "B", "C"]);
+      expect(getFiles()[0].items.map((item) => item.status)).toEqual([
+        "confirmed_sign",
+        "normal",
+        "ignored",
+      ]);
     });
 
-    expect(getFiles()[0].items.map((item) => item.id)).toEqual(["A", "B", "C"]);
-    expect(getFiles()[0].items.map((item) => item.status)).toEqual([
-      "confirmed_sign",
-      "confirmed_sign",
-      "ignored",
-    ]);
+    it("respects sorted visible order instead of file order", () => {
+      const items = [
+        createMockItem("A", "Alpha"),
+        createMockItem("B", "Beta"),
+        createMockItem("C", "Gamma"),
+      ];
+      const { result, getFiles } = setup(items);
+
+      // Sorted descending: [C, B, A]. Toggle A, then Shift-toggle C → all visible rows.
+      const visibleItems = [items[2], items[1], items[0]];
+
+      act(() => {
+        result.current.handleToggleStatus("A", ["A"], false, visibleItems);
+      });
+      act(() => {
+        result.current.handleToggleStatus("C", ["A"], true, visibleItems);
+      });
+
+      expect(getFiles()[0].items.map((item) => item.status)).toEqual([
+        "ignored",
+        "confirmed_sign",
+        "confirmed_sign",
+      ]);
+    });
+
+    it("falls back to the target row when the previous toggle anchor is filtered out", () => {
+      const items = [
+        createMockItem("A", "Alpha"),
+        createMockItem("B", "Beta"),
+        createMockItem("C", "Gamma"),
+      ];
+      const { result, getFiles } = setup(items);
+
+      // First toggle C, then filter it out so only [A, B] are visible.
+      const visibleItems = [items[0], items[1]];
+
+      act(() => {
+        result.current.handleToggleStatus("C", ["C"]);
+      });
+      act(() => {
+        result.current.handleToggleStatus("B", ["C"], true, visibleItems);
+      });
+
+      expect(getFiles()[0].items.map((item) => item.status)).toEqual([
+        "normal",
+        "confirmed_sign",
+        "confirmed_sign",
+      ]);
+    });
   });
 });
