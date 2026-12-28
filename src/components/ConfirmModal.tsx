@@ -1,6 +1,6 @@
 import { Modal } from "@components/ui/Modal";
-import { TranslationSchema } from "@utils/i18n";
-import { FC, ReactNode } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC, type ReactNode } from "react";
 
 export interface ConfirmModalProps {
   isOpen: boolean;

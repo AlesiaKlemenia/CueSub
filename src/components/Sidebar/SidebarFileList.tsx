@@ -1,9 +1,9 @@
 import { ConfirmModal } from "@components/ConfirmModal";
-import { SubtitleFile, SupportedEncoding } from "@types";
+import { type SubtitleFile, type SupportedEncoding } from "@types";
 import { isSupportedEncoding } from "@utils/encoding";
-import { TranslationSchema } from "@utils/i18n";
+import { type TranslationSchema } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
-import { ChangeEvent, FC, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, type FC, useMemo, useRef, useState } from "react";
 
 interface SidebarFileListProps {
   files: SubtitleFile[];

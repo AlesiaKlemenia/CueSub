@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
-import { SubtitleFile } from "@types";
-import { createElement, ReactElement, ReactNode, StrictMode } from "react";
+import { type SubtitleFile } from "@types";
+import { createElement, type ReactElement, type ReactNode, StrictMode } from "react";
 
 import { reencodeActiveFile, useFileStore } from "./useFileStore";
 

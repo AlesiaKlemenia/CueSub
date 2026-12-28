@@ -1,7 +1,7 @@
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
-import { TranslationSchema } from "@utils/i18n";
-import { FC, memo, useCallback, useMemo } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC, memo, useCallback, useMemo } from "react";
 
 import { computeColumnVisibility } from "./SubtitleTable/subtitleColumns";
 import { SubtitleTable } from "./SubtitleTable/SubtitleTable";

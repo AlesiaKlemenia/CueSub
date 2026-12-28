@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleFile } from "@types";
+import { type SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 
-import { Sidebar, SidebarProps } from "./Sidebar";
+import { Sidebar, type SidebarProps } from "./Sidebar";
 
 jest.mock("lucide-react", () => ({
   FileText: () => <span data-testid="file-text-icon" />,

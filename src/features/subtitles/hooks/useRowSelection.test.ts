@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
-import { SubtitleFile, SubtitleItem } from "@types";
-import { MouseEvent } from "react";
+import { type SubtitleFile, type SubtitleItem } from "@types";
+import { type MouseEvent } from "react";
 
 import { useRowSelection } from "./useRowSelection";
 

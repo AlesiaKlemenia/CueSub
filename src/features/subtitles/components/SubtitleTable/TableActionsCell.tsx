@@ -1,8 +1,8 @@
-import { SubtitleItem, ValidationRulesConfig } from "@types";
-import { TranslationSchema } from "@utils/i18n";
+import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
 import { getValidationReasons } from "@utils/validation";
 import { AlertTriangle, CheckCircle, EyeOff, XCircle } from "lucide-react";
-import { FC, memo } from "react";
+import { type FC, memo } from "react";
 
 interface TableActionsCellProps {
   item: SubtitleItem;

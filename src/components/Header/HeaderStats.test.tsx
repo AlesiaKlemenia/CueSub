@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleItem } from "@types";
+import { type SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 
 import { HeaderStats } from "./HeaderStats";

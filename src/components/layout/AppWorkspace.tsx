@@ -4,8 +4,8 @@ import { SIDEBAR_WIDTH } from "@constants";
 import { SubtitleTableContainer } from "@features/subtitles/components/SubtitleTableContainer";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
-import { TranslationSchema } from "@utils/i18n";
-import { FC } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC } from "react";
 
 export interface AppWorkspaceProps {
   sidebarVisible: boolean;

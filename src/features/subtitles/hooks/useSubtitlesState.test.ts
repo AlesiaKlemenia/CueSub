@@ -1,5 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
-import { ManualDecision, SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
+import {
+  type ManualDecision,
+  type SubtitleFile,
+  type SubtitleItem,
+  type ValidationRulesConfig,
+} from "@types";
 
 import { revalidateItems, useSubtitlesState } from "./useSubtitlesState";
 

@@ -1,7 +1,7 @@
 import { fireEvent, renderHook } from "@testing-library/react";
-import { SubtitleItem } from "@types";
+import { type SubtitleItem } from "@types";
 
-import { useSubtitleHotkeys, UseSubtitleHotkeysParams } from "./useSubtitleHotkeys";
+import { useSubtitleHotkeys, type UseSubtitleHotkeysParams } from "./useSubtitleHotkeys";
 
 describe("useSubtitleHotkeys", () => {
   const mockItems: SubtitleItem[] = [

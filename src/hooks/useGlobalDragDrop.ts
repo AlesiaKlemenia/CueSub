@@ -1,4 +1,4 @@
-import { DragEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type DragEvent, useCallback, useEffect, useRef, useState } from "react";
 
 export interface UseGlobalDragDropReturn {
   isDraggingGlobal: boolean;

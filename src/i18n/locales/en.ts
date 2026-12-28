@@ -1,4 +1,4 @@
-import { TranslationSchema } from "./ru";
+import { type TranslationSchema } from "./ru";
 
 export const en: TranslationSchema = {
   // Header

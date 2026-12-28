@@ -1,13 +1,13 @@
 import {
-  StatusSort,
-  SubtitleEditorPatch,
-  SubtitleFile,
-  SubtitleItem,
-  SupportedEncoding,
-  ValidationRulesConfig,
+  type StatusSort,
+  type SubtitleEditorPatch,
+  type SubtitleFile,
+  type SubtitleItem,
+  type SupportedEncoding,
+  type ValidationRulesConfig,
 } from "@types";
-import { TranslationSchema } from "@utils/i18n";
-import { Dispatch, SetStateAction, useState } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type Dispatch, type SetStateAction, useState } from "react";
 
 import { useFileStore } from "./useFileStore";
 import { useSubtitleItemsManager } from "./useSubtitleItemsManager";

@@ -9,25 +9,25 @@ import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext
 import { useSubtitleSelection } from "@features/subtitles/context/SubtitleSelectionContext";
 import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import {
-  Cell,
+  type Cell,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getSortedRowModel,
-  Row,
-  SortingState,
+  type Row,
+  type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { SubtitleItem } from "@types";
-import { TranslationSchema } from "@utils/i18n";
+import { type SubtitleItem } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import {
-  CSSProperties,
-  FC,
-  JSX,
+  type CSSProperties,
+  type FC,
+  type JSX,
   memo,
-  MouseEvent,
+  type MouseEvent,
   useCallback,
   useEffect,
   useMemo,
@@ -35,7 +35,7 @@ import {
   useState,
 } from "react";
 
-import { buildSubtitleColumns, ColumnVisibility } from "./subtitleColumns";
+import { buildSubtitleColumns, type ColumnVisibility } from "./subtitleColumns";
 
 interface SubtitleTableProps {
   items: SubtitleItem[];

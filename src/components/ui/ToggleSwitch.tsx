@@ -1,4 +1,4 @@
-import { FC, InputHTMLAttributes } from "react";
+import { type FC, type InputHTMLAttributes } from "react";
 
 export interface ToggleSwitchProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,

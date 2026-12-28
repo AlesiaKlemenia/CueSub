@@ -1,6 +1,6 @@
 import { DEFAULT_VALIDATION_CONFIG } from "@constants";
 import { act, renderHook } from "@testing-library/react";
-import { ManualDecision, SubtitleFile, SubtitleItem } from "@types";
+import { type ManualDecision, type SubtitleFile, type SubtitleItem } from "@types";
 
 import { useSubtitleItemsManager } from "./useSubtitleItemsManager";
 

@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import { Language, TranslationSchema } from "./index";
+import { type Language, type TranslationSchema } from "./index";
 
 export interface I18nContextValue {
   lang: Language;

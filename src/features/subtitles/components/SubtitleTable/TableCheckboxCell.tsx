@@ -1,6 +1,6 @@
-import { SubtitleItem } from "@types";
-import { TranslationSchema } from "@utils/i18n";
-import { ChangeEvent, FC, memo, MouseEvent as ReactMouseEvent, useRef } from "react";
+import { type SubtitleItem } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
+import { type ChangeEvent, type FC, memo, type MouseEvent as ReactMouseEvent, useRef } from "react";
 
 interface TableCheckboxCellProps {
   item: SubtitleItem;

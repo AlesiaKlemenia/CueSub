@@ -1,6 +1,6 @@
 import { Modal } from "@components/ui/Modal";
-import { TranslationSchema } from "@utils/i18n";
-import { FC } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC } from "react";
 
 interface WarningModalProps {
   isOpen: boolean;

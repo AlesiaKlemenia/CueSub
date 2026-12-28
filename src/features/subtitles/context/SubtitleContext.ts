@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { useSubtitleActions } from "./SubtitleActionsContext";
-import { SubtitleContextType } from "./SubtitleContext.types";
+import { type SubtitleContextType } from "./SubtitleContext.types";
 import { useSubtitleData } from "./SubtitleDataContext";
 import { useSubtitleSelection } from "./SubtitleSelectionContext";
 

@@ -1,8 +1,8 @@
 import { Sidebar } from "@components/Sidebar/Sidebar";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
-import { TranslationSchema } from "@utils/i18n";
-import { FC, memo } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC, memo } from "react";
 
 export interface AppSidebarProps {
   width: number;

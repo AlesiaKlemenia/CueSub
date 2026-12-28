@@ -1,4 +1,4 @@
-import { SubtitleItem } from "@types";
+import { type SubtitleItem } from "@types";
 
 /** Replaces line breaks and commas that would break ASS dialogue field parsing. */
 function sanitizeAssField(value: string): string {

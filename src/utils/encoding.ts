@@ -1,4 +1,4 @@
-import { SupportedEncoding } from "@types";
+import { type SupportedEncoding } from "@types";
 
 export const SUPPORTED_ENCODINGS: readonly SupportedEncoding[] = ["utf-8", "windows-1251"];
 

@@ -1,6 +1,6 @@
 import { useSubtitleStateSlices } from "@features/subtitles/hooks/useSubtitlesState";
 import { useI18n } from "@i18n/I18nContext";
-import { FC, ReactNode } from "react";
+import { type FC, type ReactNode } from "react";
 
 import { SubtitleActionsContext } from "./SubtitleActionsContext";
 import { SubtitleDataContext } from "./SubtitleDataContext";

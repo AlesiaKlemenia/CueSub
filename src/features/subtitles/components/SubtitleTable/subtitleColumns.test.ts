@@ -1,4 +1,4 @@
-import { SubtitleItem } from "@types";
+import { type SubtitleItem } from "@types";
 
 import { computeColumnVisibility } from "./subtitleColumns";
 

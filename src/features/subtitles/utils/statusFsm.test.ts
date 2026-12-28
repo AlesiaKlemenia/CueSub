@@ -1,4 +1,9 @@
-import { ManualDecision, SubtitleItem, SubtitleStatus, ValidationRulesConfig } from "@types";
+import {
+  type ManualDecision,
+  type SubtitleItem,
+  type SubtitleStatus,
+  type ValidationRulesConfig,
+} from "@types";
 
 import { resolveStatus, transitionStatus } from "./statusFsm";
 

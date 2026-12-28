@@ -1,6 +1,6 @@
-import { StatusSort, SubtitleItem } from "@types";
-import { TranslationSchema } from "@utils/i18n";
-import { FC, useMemo } from "react";
+import { type StatusSort, type SubtitleItem } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC, useMemo } from "react";
 
 interface HeaderStatsProps {
   items: SubtitleItem[];

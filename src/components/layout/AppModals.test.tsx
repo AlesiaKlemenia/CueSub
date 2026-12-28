@@ -1,11 +1,11 @@
 import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
 import {
-  SubtitleActionsContextType,
-  SubtitleDataContextType,
+  type SubtitleActionsContextType,
+  type SubtitleDataContextType,
 } from "@features/subtitles/context/SubtitleContext.types";
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { render, screen } from "@testing-library/react";
-import { ValidationRulesConfig } from "@types";
+import { type ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 
 import { AppModals } from "./AppModals";

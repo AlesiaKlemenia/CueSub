@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import { SubtitleActionsContextType } from "./SubtitleContext.types";
+import { type SubtitleActionsContextType } from "./SubtitleContext.types";
 
 export const SubtitleActionsContext = createContext<SubtitleActionsContextType | undefined>(
   undefined

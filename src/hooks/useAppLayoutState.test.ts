@@ -1,6 +1,6 @@
 import { I18nProvider } from "@i18n/I18nProvider";
 import { act, renderHook } from "@testing-library/react";
-import { createElement, ReactElement, ReactNode, StrictMode } from "react";
+import { createElement, type ReactElement, type ReactNode, StrictMode } from "react";
 
 import { useAppLayoutState } from "./useAppLayoutState";
 

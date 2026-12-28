@@ -1,7 +1,7 @@
 import { MainAppContent } from "@components/layout/MainAppContent";
 import { SubtitleProvider } from "@features/subtitles/context";
 import { I18nProvider } from "@i18n/I18nProvider";
-import { JSX } from "react";
+import { type JSX } from "react";
 
 const App = (): JSX.Element => {
   return (

@@ -1,6 +1,6 @@
 import { useI18n } from "@i18n/I18nContext";
-import { Language, TranslationSchema } from "@utils/i18n";
-import { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
+import { type Language, type TranslationSchema } from "@utils/i18n";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useState } from "react";
 
 export interface UseAppLayoutStateReturn {
   lang: Language;

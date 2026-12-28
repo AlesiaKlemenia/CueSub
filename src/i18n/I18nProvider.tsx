@@ -1,8 +1,8 @@
-import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type FC, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 import type { I18nContextValue } from "./I18nContext";
 import { I18nContext } from "./I18nContext";
-import { detectSystemLanguage, Language, translations } from "./index";
+import { detectSystemLanguage, type Language, translations } from "./index";
 
 export interface I18nProviderProps {
   children: ReactNode;

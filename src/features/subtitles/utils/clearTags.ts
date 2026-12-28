@@ -1,4 +1,4 @@
-import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { type SubtitleItem, type ValidationRulesConfig } from "@types";
 import { stripTags } from "@utils/validation";
 
 import { resolveStatus } from "./statusFsm";

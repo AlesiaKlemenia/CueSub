@@ -1,6 +1,6 @@
-import { Language, TranslationSchema } from "@utils/i18n";
+import { type Language, type TranslationSchema } from "@utils/i18n";
 import { ChevronDown, FileCode, FileSpreadsheet, Globe, Layers, Moon, Sun } from "lucide-react";
-import { FC, useEffect, useRef, useState } from "react";
+import { type FC, useEffect, useRef, useState } from "react";
 
 export interface HeaderActionsProps {
   hasItems: boolean;

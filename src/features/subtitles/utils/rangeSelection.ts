@@ -1,4 +1,4 @@
-import { SubtitleItem } from "@types";
+import { type SubtitleItem } from "@types";
 
 /**
  * Returns ids of the items between `anchorId` and `targetId` (inclusive),

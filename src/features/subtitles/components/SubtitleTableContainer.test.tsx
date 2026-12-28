@@ -1,13 +1,13 @@
 import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
 import {
-  SubtitleActionsContextType,
-  SubtitleDataContextType,
+  type SubtitleActionsContextType,
+  type SubtitleDataContextType,
 } from "@features/subtitles/context/SubtitleContext.types";
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleFile, ValidationRulesConfig } from "@types";
+import { type SubtitleFile, type ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
-import { ReactElement } from "react";
+import { type ReactElement } from "react";
 
 import { SubtitleTableContainer } from "./SubtitleTableContainer";
 

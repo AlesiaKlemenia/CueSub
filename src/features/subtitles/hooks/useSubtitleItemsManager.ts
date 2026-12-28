@@ -1,5 +1,10 @@
-import { SubtitleEditorPatch, SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
-import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
+import {
+  type SubtitleEditorPatch,
+  type SubtitleFile,
+  type SubtitleItem,
+  type ValidationRulesConfig,
+} from "@types";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef } from "react";
 
 import { clearTagsInItems } from "../utils/clearTags";
 import { getRangeIds } from "../utils/rangeSelection";

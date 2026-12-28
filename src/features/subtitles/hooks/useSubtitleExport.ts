@@ -1,6 +1,6 @@
-import { SubtitleFile, ValidationRulesConfig } from "@types";
+import { type SubtitleFile, type ValidationRulesConfig } from "@types";
 import { stripTags } from "@utils/validation";
-import { Dispatch, SetStateAction, useCallback, useState } from "react";
+import { type Dispatch, type SetStateAction, useCallback, useState } from "react";
 
 import { serializeToASS } from "../utils/assSerializer";
 import { clearTagsInItems } from "../utils/clearTags";

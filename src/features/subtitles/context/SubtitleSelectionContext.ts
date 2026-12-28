@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import { SubtitleSelectionContextType } from "./SubtitleContext.types";
+import { type SubtitleSelectionContextType } from "./SubtitleContext.types";
 
 export const SubtitleSelectionContext = createContext<SubtitleSelectionContextType | undefined>(
   undefined

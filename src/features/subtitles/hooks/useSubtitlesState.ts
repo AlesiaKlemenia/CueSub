@@ -1,12 +1,12 @@
-import { SubtitleItem, ValidationRulesConfig } from "@types";
-import { translations, TranslationSchema } from "@utils/i18n";
+import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { translations, type TranslationSchema } from "@utils/i18n";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import {
-  SubtitleActionsContextType,
-  SubtitleContextType,
-  SubtitleDataContextType,
-  SubtitleSelectionContextType,
+  type SubtitleActionsContextType,
+  type SubtitleContextType,
+  type SubtitleDataContextType,
+  type SubtitleSelectionContextType,
 } from "../context/SubtitleContext.types";
 import { resolveStatus } from "../utils/statusFsm";
 import { useRowSelectionControls, useRowSelectionState } from "./useRowSelection";

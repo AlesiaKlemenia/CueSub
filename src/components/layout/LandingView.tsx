@@ -1,9 +1,9 @@
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { isSupportedEncoding } from "@utils/encoding";
-import { TranslationSchema } from "@utils/i18n";
+import { type TranslationSchema } from "@utils/i18n";
 import { Loader2, UploadCloud } from "lucide-react";
-import { FC, KeyboardEvent, useId, useRef } from "react";
+import { type FC, type KeyboardEvent, useId, useRef } from "react";
 
 import { KbdShortcutBar } from "@/components/ui/KbdShortcutBar";
 

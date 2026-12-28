@@ -1,6 +1,6 @@
-import { TranslationSchema } from "@utils/i18n";
+import { type TranslationSchema } from "@utils/i18n";
 import { X } from "lucide-react";
-import { FC, ReactNode, useEffect, useId, useRef } from "react";
+import { type FC, type ReactNode, useEffect, useId, useRef } from "react";
 
 export interface ModalProps {
   isOpen: boolean;

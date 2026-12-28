@@ -2,10 +2,10 @@ import { EDITOR_DEBOUNCE_MS } from "@constants";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { useSubtitleSelection } from "@features/subtitles/context/SubtitleSelectionContext";
-import { SubtitleEditorPatch, SubtitleItem } from "@types";
-import { TranslationSchema } from "@utils/i18n";
+import { type SubtitleEditorPatch, type SubtitleItem } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
 import { Sparkles } from "lucide-react";
-import { FC, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type FC, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 interface SubtitleEditorProps {
   t: TranslationSchema;

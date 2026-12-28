@@ -1,8 +1,8 @@
 import { Header } from "@components/Header/Header";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
-import { Language, TranslationSchema } from "@utils/i18n";
-import { FC, memo, useCallback } from "react";
+import { type Language, type TranslationSchema } from "@utils/i18n";
+import { type FC, memo, useCallback } from "react";
 
 export interface AppHeaderProps {
   darkMode: boolean;

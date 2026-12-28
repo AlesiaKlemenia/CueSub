@@ -1,4 +1,4 @@
-import { RuleStatus, SubtitleItem, ValidationRulesConfig } from "@types";
+import { type RuleStatus, type SubtitleItem, type ValidationRulesConfig } from "@types";
 
 /** Item fields required to evaluate validation rules. */
 type RuleCheckItem = Omit<SubtitleItem, "status" | "manualDecision">;

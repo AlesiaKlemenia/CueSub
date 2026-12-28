@@ -1,11 +1,11 @@
 import { I18nProvider } from "@i18n/I18nProvider";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { SubtitleFile, SubtitleItem } from "@types";
-import { FC, MouseEvent, ReactNode } from "react";
+import { type SubtitleFile, type SubtitleItem } from "@types";
+import { type FC, type MouseEvent, type ReactNode } from "react";
 
 import { useSubtitleActions } from "./SubtitleActionsContext";
 import { useSubtitles } from "./SubtitleContext";
-import { SubtitleDataContextType } from "./SubtitleContext.types";
+import { type SubtitleDataContextType } from "./SubtitleContext.types";
 import { useSubtitleData } from "./SubtitleDataContext";
 import { SubtitleProvider } from "./SubtitleProvider";
 import { useSubtitleSelection } from "./SubtitleSelectionContext";

@@ -1,12 +1,12 @@
 import {
-  StatusSort,
-  SubtitleEditorPatch,
-  SubtitleFile,
-  SubtitleItem,
-  SupportedEncoding,
-  ValidationRulesConfig,
+  type StatusSort,
+  type SubtitleEditorPatch,
+  type SubtitleFile,
+  type SubtitleItem,
+  type SupportedEncoding,
+  type ValidationRulesConfig,
 } from "@types";
-import { Dispatch, MouseEvent, SetStateAction } from "react";
+import { type Dispatch, type MouseEvent, type SetStateAction } from "react";
 
 export interface SubtitleDataContextType {
   files: SubtitleFile[];

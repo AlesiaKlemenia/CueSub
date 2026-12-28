@@ -1,16 +1,16 @@
 import {
-  StatusSort,
-  SubtitleFile,
-  SubtitleItem,
-  SupportedEncoding,
-  ValidationRulesConfig,
+  type StatusSort,
+  type SubtitleFile,
+  type SubtitleItem,
+  type SupportedEncoding,
+  type ValidationRulesConfig,
 } from "@types";
 import { getExtension } from "@utils/fileExtension";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
 import {
-  Dispatch,
-  SetStateAction,
+  type Dispatch,
+  type SetStateAction,
   useCallback,
   useEffect,
   useMemo,

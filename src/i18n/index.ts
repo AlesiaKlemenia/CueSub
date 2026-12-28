@@ -1,5 +1,5 @@
 import { en } from "./locales/en";
-import { ru, TranslationSchema } from "./locales/ru";
+import { ru, type TranslationSchema } from "./locales/ru";
 
 export type Language = "ru" | "en";
 

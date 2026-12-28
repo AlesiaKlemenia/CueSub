@@ -1,8 +1,8 @@
-import { renderHook, RenderHookResult, waitFor } from "@testing-library/react";
-import { ValidationRulesConfig } from "@types";
+import { renderHook, type RenderHookResult, waitFor } from "@testing-library/react";
+import { type ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 
-import { useSubtitleUploader, UseSubtitleUploaderReturn } from "./useSubtitleUploader";
+import { useSubtitleUploader, type UseSubtitleUploaderReturn } from "./useSubtitleUploader";
 
 const defaultValidationConfig: ValidationRulesConfig = {
   uppercaseOnly: true,

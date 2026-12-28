@@ -1,16 +1,16 @@
 import { EDITOR_DEBOUNCE_MS } from "@constants";
 import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
 import {
-  SubtitleActionsContextType,
-  SubtitleDataContextType,
-  SubtitleSelectionContextType,
+  type SubtitleActionsContextType,
+  type SubtitleDataContextType,
+  type SubtitleSelectionContextType,
 } from "@features/subtitles/context/SubtitleContext.types";
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { SubtitleSelectionContext } from "@features/subtitles/context/SubtitleSelectionContext";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleEditorPatch, SubtitleFile, SubtitleItem } from "@types";
-import { translations, TranslationSchema } from "@utils/i18n";
-import { FC, StrictMode } from "react";
+import { type SubtitleEditorPatch, type SubtitleFile, type SubtitleItem } from "@types";
+import { translations, type TranslationSchema } from "@utils/i18n";
+import { type FC, StrictMode } from "react";
 
 import { SubtitleEditor as RealSubtitleEditor } from "./SubtitleEditor";
 

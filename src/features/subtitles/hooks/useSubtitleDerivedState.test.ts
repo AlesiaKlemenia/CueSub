@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { SubtitleFile } from "@types";
+import { type SubtitleFile } from "@types";
 
 import { useSubtitleDerivedState } from "./useSubtitleDerivedState";
 

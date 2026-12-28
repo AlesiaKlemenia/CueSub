@@ -1,6 +1,6 @@
-import { SubtitleFile, SupportedEncoding } from "@types";
-import { TranslationSchema } from "@utils/i18n";
-import { FC, useEffect } from "react";
+import { type SubtitleFile, type SupportedEncoding } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC, useEffect } from "react";
 
 import { SidebarFileList } from "./SidebarFileList";
 import { SidebarFooter } from "./SidebarFooter";

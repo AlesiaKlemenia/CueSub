@@ -11,7 +11,7 @@ import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
 import { useAppLayoutState } from "@hooks/useAppLayoutState";
 import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
 import { UploadCloud } from "lucide-react";
-import { FC, useCallback } from "react";
+import { type FC, useCallback } from "react";
 
 export const MainAppContent: FC = () => {
   const { files, activeFile, validationConfig } = useSubtitleData();

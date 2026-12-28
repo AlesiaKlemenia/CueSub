@@ -1,5 +1,5 @@
-import { SubtitleItem } from "@types";
-import { Dispatch, SetStateAction, useEffect, useRef } from "react";
+import { type SubtitleItem } from "@types";
+import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
 
 import { getRangeIds } from "../utils/rangeSelection";
 

@@ -1,18 +1,18 @@
 import { MAX_FILE_SIZE, SUPPORTED_EXTENSIONS } from "@constants";
 import {
-  StatusSort,
-  SubtitleFile,
-  SubtitleItem,
-  SupportedEncoding,
-  ValidationRulesConfig,
+  type StatusSort,
+  type SubtitleFile,
+  type SubtitleItem,
+  type SupportedEncoding,
+  type ValidationRulesConfig,
 } from "@types";
 import { decodeBuffer } from "@utils/encoding";
 import { getExtension } from "@utils/fileExtension";
-import { TranslationSchema } from "@utils/i18n";
+import { type TranslationSchema } from "@utils/i18n";
 import { generateId } from "@utils/idGenerator";
 import { parseASSWithWarnings, parseSRT, parseVTT } from "@utils/subtitleParsers";
 import { calculateStatus } from "@utils/validation";
-import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef } from "react";
 
 export { decodeBuffer } from "@utils/encoding";
 

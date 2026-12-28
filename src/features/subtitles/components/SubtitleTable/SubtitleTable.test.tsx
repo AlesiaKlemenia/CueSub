@@ -1,18 +1,18 @@
 import { SEARCH_DEBOUNCE_MS } from "@constants";
 import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
 import {
-  SubtitleActionsContextType,
-  SubtitleDataContextType,
-  SubtitleSelectionContextType,
+  type SubtitleActionsContextType,
+  type SubtitleDataContextType,
+  type SubtitleSelectionContextType,
 } from "@features/subtitles/context/SubtitleContext.types";
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { SubtitleSelectionContext } from "@features/subtitles/context/SubtitleSelectionContext";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { type SubtitleItem, type ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
-import { MouseEvent, ReactElement } from "react";
+import { type MouseEvent, type ReactElement } from "react";
 
-import { ColumnVisibility } from "./subtitleColumns";
+import { type ColumnVisibility } from "./subtitleColumns";
 import { SubtitleTable } from "./SubtitleTable";
 
 const mockScrollToIndex = jest.fn();

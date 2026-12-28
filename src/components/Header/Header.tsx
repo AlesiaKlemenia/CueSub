@@ -1,6 +1,6 @@
-import { StatusSort, SubtitleItem } from "@types";
-import { Language, TranslationSchema } from "@utils/i18n";
-import { FC } from "react";
+import { type StatusSort, type SubtitleItem } from "@types";
+import { type Language, type TranslationSchema } from "@utils/i18n";
+import { type FC } from "react";
 
 import { HeaderActions } from "./HeaderActions";
 import { HeaderBrand } from "./HeaderBrand";

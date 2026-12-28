@@ -1,4 +1,4 @@
-import { SubtitleFile, SubtitleItem } from "@types";
+import { type SubtitleFile, type SubtitleItem } from "@types";
 import { getExtension } from "@utils/fileExtension";
 import { useMemo } from "react";
 

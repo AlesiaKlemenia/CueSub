@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { type SubtitleItem, type ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 
 import { TableActionsCell } from "./TableActionsCell";
