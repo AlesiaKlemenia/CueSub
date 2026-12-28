@@ -14,11 +14,10 @@ export const HeaderStats: FC<HeaderStatsProps> = ({ items, activeSort, onSortCha
   const { confirmed, suspected } = useMemo(() => {
     let conf = 0;
     let susp = 0;
-    for (let i = 0; i < items.length; i++) {
-      const status = items[i].status;
-      if (status === "confirmed_sign") {
+    for (const item of items) {
+      if (item.status === "confirmed_sign") {
         conf++;
-      } else if (status === "suspected") {
+      } else if (item.status === "suspected") {
         susp++;
       }
     }

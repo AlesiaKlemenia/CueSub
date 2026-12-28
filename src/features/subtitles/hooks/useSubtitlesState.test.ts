@@ -32,7 +32,7 @@ describe("revalidateItems", () => {
     };
 
     const revalidated = revalidateItems(items, config);
-    expect(revalidated[0].status).toBe("normal");
+    expect(revalidated[0]!.status).toBe("normal");
   });
 
   test("recalculates normal items when rules now flag them", () => {
@@ -44,7 +44,7 @@ describe("revalidateItems", () => {
     };
 
     const revalidated = revalidateItems(items, config);
-    expect(revalidated[0].status).toBe("suspected");
+    expect(revalidated[0]!.status).toBe("suspected");
   });
 
   test("preserves confirmed_sign manual decision regardless of rules engine calculation", () => {
@@ -62,8 +62,8 @@ describe("revalidateItems", () => {
     };
 
     const revalidated = revalidateItems(items, config);
-    expect(revalidated[0].status).toBe("confirmed_sign");
-    expect(revalidated[0].manualDecision).toBe("confirmed_sign");
+    expect(revalidated[0]!.status).toBe("confirmed_sign");
+    expect(revalidated[0]!.manualDecision).toBe("confirmed_sign");
   });
 
   test("preserves ignored manual decision even if rules would flag the item", () => {
@@ -82,8 +82,8 @@ describe("revalidateItems", () => {
     };
 
     const revalidated = revalidateItems(items, config);
-    expect(revalidated[0].status).toBe("ignored");
-    expect(revalidated[0].manualDecision).toBe("ignored");
+    expect(revalidated[0]!.status).toBe("ignored");
+    expect(revalidated[0]!.manualDecision).toBe("ignored");
   });
 
   test("returns the same item reference when status does not change", () => {
@@ -127,7 +127,7 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
     });
 
     expect(result.current.files).toHaveLength(1);
-    expect(result.current.files[0].id).toBe("file-2");
+    expect(result.current.files[0]!.id).toBe("file-2");
   });
 
   it("persists manual decisions when switching files", () => {
@@ -150,8 +150,8 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
     });
 
     expect(result.current.activeFileId).toBe("file-2");
-    expect(result.current.files[0].items[0].status).toBe("confirmed_sign");
-    expect(result.current.files[0].items[0].manualDecision).toBe("confirmed_sign");
+    expect(result.current.files[0]!.items[0]!.status).toBe("confirmed_sign");
+    expect(result.current.files[0]!.items[0]!.manualDecision).toBe("confirmed_sign");
   });
 
   it("keeps manual mark after switching files and changing rules", () => {
@@ -168,7 +168,7 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
     act(() => {
       result.current.handleToggleStatus("item-file-1-1");
     });
-    expect(result.current.activeFile?.items[0].status).toBe("confirmed_sign");
+    expect(result.current.activeFile!.items[0]!.status).toBe("confirmed_sign");
 
     act(() => {
       result.current.handleSwitchFile("file-2");
@@ -187,15 +187,15 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
       });
     });
 
-    expect(result.current.activeFile?.items[0].status).toBe("confirmed_sign");
-    expect(result.current.activeFile?.items[0].manualDecision).toBe("confirmed_sign");
+    expect(result.current.activeFile!.items[0]!.status).toBe("confirmed_sign");
+    expect(result.current.activeFile!.items[0]!.manualDecision).toBe("confirmed_sign");
   });
 
   it("keeps ignored decision after changing rules", () => {
     const { result } = renderHook(() => useSubtitlesState());
     const file = createMockFile("file-1", "file1.srt");
     file.items[0] = {
-      ...file.items[0],
+      ...file.items[0]!,
       content: "HELLO WORLD",
       status: "suspected",
       manualDecision: "none" as ManualDecision,
@@ -209,7 +209,7 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
     act(() => {
       result.current.handleIgnoreRow("item-file-1-1");
     });
-    expect(result.current.activeFile?.items[0].status).toBe("ignored");
+    expect(result.current.activeFile!.items[0]!.status).toBe("ignored");
 
     act(() => {
       result.current.setValidationConfig({
@@ -219,8 +219,8 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
       });
     });
 
-    expect(result.current.activeFile?.items[0].status).toBe("ignored");
-    expect(result.current.activeFile?.items[0].manualDecision).toBe("ignored");
+    expect(result.current.activeFile!.items[0]!.status).toBe("ignored");
+    expect(result.current.activeFile!.items[0]!.manualDecision).toBe("ignored");
   });
 
   it("handleSaveEditor changes only the source item even when multiple rows are selected", () => {
@@ -248,8 +248,8 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
       result.current.handleSaveEditor("item-1", { content: "changed" });
     });
 
-    expect(result.current.activeFile?.items[0].content).toBe("changed");
-    expect(result.current.activeFile?.items[1].content).toBe("world");
+    expect(result.current.activeFile!.items[0]!.content).toBe("changed");
+    expect(result.current.activeFile!.items[1]!.content).toBe("world");
   });
 
   it("handleClearTags clears tags only on selected items", () => {
@@ -337,7 +337,7 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
     });
 
     expect(result.current.activeFile).toBe(before);
-    expect(result.current.activeFile?.items[0].content).toBe("<i>One</i>");
+    expect(result.current.activeFile!.items[0]!.content).toBe("<i>One</i>");
   });
 
   it("should clear all files and reset activeFileId on handleClearAllFiles", () => {

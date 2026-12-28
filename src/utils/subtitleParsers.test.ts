@@ -56,17 +56,17 @@ SIGNAL LOST. RECONNECTING.
 `;
     const result = parseSRT(srtData);
     expect(result).toHaveLength(2);
-    expect(result[0].index).toBe(1);
-    expect(result[0].startTime).toBe("00:00:02.040");
-    expect(result[0].endTime).toBe("00:00:04.120");
-    expect(result[0].content).toBe("Welcome to the grid of the future.");
-    expect(result[0].style).toBe("");
-    expect(result[0].actor).toBe("");
+    expect(result[0]!.index).toBe(1);
+    expect(result[0]!.startTime).toBe("00:00:02.040");
+    expect(result[0]!.endTime).toBe("00:00:04.120");
+    expect(result[0]!.content).toBe("Welcome to the grid of the future.");
+    expect(result[0]!.style).toBe("");
+    expect(result[0]!.actor).toBe("");
 
-    expect(result[1].index).toBe(2);
-    expect(result[1].startTime).toBe("00:00:05.000");
-    expect(result[1].endTime).toBe("00:00:07.220");
-    expect(result[1].content).toBe("SIGNAL LOST. RECONNECTING.");
+    expect(result[1]!.index).toBe(2);
+    expect(result[1]!.startTime).toBe("00:00:05.000");
+    expect(result[1]!.endTime).toBe("00:00:07.220");
+    expect(result[1]!.content).toBe("SIGNAL LOST. RECONNECTING.");
   });
 });
 
@@ -87,15 +87,15 @@ Another subtitle line.
 `;
     const result = parseVTT(vttData);
     expect(result).toHaveLength(2);
-    expect(result[0].index).toBe(1);
-    expect(result[0].startTime).toBe("00:00:02.040");
-    expect(result[0].endTime).toBe("00:00:04.120");
-    expect(result[0].content).toBe("Welcome to the VTT format.");
+    expect(result[0]!.index).toBe(1);
+    expect(result[0]!.startTime).toBe("00:00:02.040");
+    expect(result[0]!.endTime).toBe("00:00:04.120");
+    expect(result[0]!.content).toBe("Welcome to the VTT format.");
 
-    expect(result[1].index).toBe(2);
-    expect(result[1].startTime).toBe("00:00:05.000");
-    expect(result[1].endTime).toBe("00:00:07.220");
-    expect(result[1].content).toBe("Another subtitle line.");
+    expect(result[1]!.index).toBe(2);
+    expect(result[1]!.startTime).toBe("00:00:05.000");
+    expect(result[1]!.endTime).toBe("00:00:07.220");
+    expect(result[1]!.content).toBe("Another subtitle line.");
   });
 });
 
@@ -116,21 +116,21 @@ Dialogue: 0,0:01:25.00,0:01:28.10,Signs,Signboard,0000,0000,0000,Banner, {\\an8}
 `;
     const result = parseASS(assData);
     expect(result).toHaveLength(2);
-    expect(result[0].index).toBe(1);
-    expect(result[0].startTime).toBe("00:01:20.150");
-    expect(result[0].endTime).toBe("00:01:23.500");
-    expect(result[0].style).toBe("Default");
-    expect(result[0].actor).toBe("Narrator");
-    expect(result[0].effect).toBe("");
-    expect(result[0].content).toBe("Hello, world!");
+    expect(result[0]!.index).toBe(1);
+    expect(result[0]!.startTime).toBe("00:01:20.150");
+    expect(result[0]!.endTime).toBe("00:01:23.500");
+    expect(result[0]!.style).toBe("Default");
+    expect(result[0]!.actor).toBe("Narrator");
+    expect(result[0]!.effect).toBe("");
+    expect(result[0]!.content).toBe("Hello, world!");
 
-    expect(result[1].index).toBe(2);
-    expect(result[1].startTime).toBe("00:01:25.000");
-    expect(result[1].endTime).toBe("00:01:28.100");
-    expect(result[1].style).toBe("Signs");
-    expect(result[1].actor).toBe("Signboard");
-    expect(result[1].effect).toBe("Banner");
-    expect(result[1].content).toBe(" {\\an8}WARNING: HIGH VOLTAGE");
+    expect(result[1]!.index).toBe(2);
+    expect(result[1]!.startTime).toBe("00:01:25.000");
+    expect(result[1]!.endTime).toBe("00:01:28.100");
+    expect(result[1]!.style).toBe("Signs");
+    expect(result[1]!.actor).toBe("Signboard");
+    expect(result[1]!.effect).toBe("Banner");
+    expect(result[1]!.content).toBe(" {\\an8}WARNING: HIGH VOLTAGE");
   });
 
   test("should parse Comment lines in ASS files and preserve them", () => {
@@ -141,9 +141,9 @@ Comment: 0,0:01:24.00,0:01:25.00,Default,Editor,0000,0000,0000,,This line is a c
 `;
     const result = parseASS(assWithComments);
     expect(result).toHaveLength(2);
-    expect(result[1].index).toBe(2);
-    expect(result[1].content).toBe("This line is a comment");
-    expect(result[1].effect).toBe("[Comment]");
+    expect(result[1]!.index).toBe(2);
+    expect(result[1]!.content).toBe("This line is a comment");
+    expect(result[1]!.effect).toBe("[Comment]");
   });
 
   test("should warn and use default v4+ column mapping when Format: line is missing in [Events]", () => {
@@ -156,12 +156,12 @@ Dialogue: 0,0:01:10.00,0:01:15.00,Default,Actor1,0000,0000,0000,Effect1,Text wit
 
     expect(result.warnings).toContain("invalid_format");
     expect(result.items).toHaveLength(1);
-    expect(result.items[0].startTime).toBe("00:01:10.000");
-    expect(result.items[0].endTime).toBe("00:01:15.000");
-    expect(result.items[0].style).toBe("Default");
-    expect(result.items[0].actor).toBe("Actor1");
-    expect(result.items[0].effect).toBe("Effect1");
-    expect(result.items[0].content).toBe("Text without format");
+    expect(result.items[0]!.startTime).toBe("00:01:10.000");
+    expect(result.items[0]!.endTime).toBe("00:01:15.000");
+    expect(result.items[0]!.style).toBe("Default");
+    expect(result.items[0]!.actor).toBe("Actor1");
+    expect(result.items[0]!.effect).toBe("Effect1");
+    expect(result.items[0]!.content).toBe("Text without format");
 
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining(
@@ -197,12 +197,12 @@ Dialogue: 0:01:10.00,0:01:15.00,Minimal dialogue, with comma
 
     expect(result.warnings).not.toContain("invalid_format");
     expect(result.items).toHaveLength(1);
-    expect(result.items[0].startTime).toBe("00:01:10.000");
-    expect(result.items[0].endTime).toBe("00:01:15.000");
-    expect(result.items[0].style).toBe("");
-    expect(result.items[0].actor).toBe("");
-    expect(result.items[0].effect).toBe("");
-    expect(result.items[0].content).toBe("Minimal dialogue, with comma");
+    expect(result.items[0]!.startTime).toBe("00:01:10.000");
+    expect(result.items[0]!.endTime).toBe("00:01:15.000");
+    expect(result.items[0]!.style).toBe("");
+    expect(result.items[0]!.actor).toBe("");
+    expect(result.items[0]!.effect).toBe("");
+    expect(result.items[0]!.content).toBe("Minimal dialogue, with comma");
   });
 
   test("should warn when [Events] section is completely missing", () => {

@@ -405,10 +405,10 @@ describe("SubtitleEditor", () => {
     // [0] Style, [1] Actor, [2] Effect
     expect(selects).toHaveLength(3);
 
-    const actorSelect = selects[1];
+    const actorSelect = selects[1]!;
     fireEvent.change(actorSelect, { target: { value: "Actor 2" } });
 
-    const effectSelect = selects[2];
+    const effectSelect = selects[2]!;
     fireEvent.change(effectSelect, { target: { value: "Banner" } });
 
     act(() => {

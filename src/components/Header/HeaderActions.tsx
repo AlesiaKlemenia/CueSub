@@ -85,17 +85,17 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
       e.preventDefault();
       const nextIndex =
         currentIndex === -1 || currentIndex === itemsArray.length - 1 ? 0 : currentIndex + 1;
-      itemsArray[nextIndex].focus();
+      itemsArray[nextIndex]?.focus();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       const prevIndex = currentIndex <= 0 ? itemsArray.length - 1 : currentIndex - 1;
-      itemsArray[prevIndex].focus();
+      itemsArray[prevIndex]?.focus();
     } else if (e.key === "Home") {
       e.preventDefault();
-      itemsArray[0].focus();
+      itemsArray[0]?.focus();
     } else if (e.key === "End") {
       e.preventDefault();
-      itemsArray[itemsArray.length - 1].focus();
+      itemsArray[itemsArray.length - 1]?.focus();
     }
   };
 

@@ -417,7 +417,8 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
             >
               {virtualRows.length > 0 ? (
                 virtualRows.map((virtualRow) => {
-                  const row: Row<SubtitleItem> = rows[virtualRow.index];
+                  const row: Row<SubtitleItem> | undefined = rows[virtualRow.index];
+                  if (!row) return null;
                   return (
                     <VirtualTableRow
                       key={row.id}

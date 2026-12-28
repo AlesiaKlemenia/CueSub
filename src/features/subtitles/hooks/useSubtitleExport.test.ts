@@ -68,7 +68,7 @@ describe("useSubtitleExport", () => {
       files = typeof updater === "function" ? updater(files) : updater;
     });
     const { result } = renderHook(() =>
-      useSubtitleExport(files[0], setFiles, mockValidationConfig)
+      useSubtitleExport(files[0]!, setFiles, mockValidationConfig)
     );
 
     return {
@@ -99,12 +99,12 @@ describe("useSubtitleExport", () => {
         result.current.handleClearTags(["1"]);
       });
 
-      expect(getFiles()[0].items[0].content).toBe("Tag 1");
-      expect(getFiles()[0].items[0].status).toBe("normal");
-      expect(getFiles()[0].items[0].manualDecision).toBe("none");
-      expect(getFiles()[0].items[1].content).toBe("<b>Tag 2</b>");
-      expect(getFiles()[0].items[1].status).toBe("ignored");
-      expect(getFiles()[0].items[1].manualDecision).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.content).toBe("Tag 1");
+      expect(getFiles()[0]!.items[0]!.status).toBe("normal");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("none");
+      expect(getFiles()[0]!.items[1]!.content).toBe("<b>Tag 2</b>");
+      expect(getFiles()[0]!.items[1]!.status).toBe("ignored");
+      expect(getFiles()[0]!.items[1]!.manualDecision).toBe("ignored");
     });
 
     it("does nothing when target list is empty", () => {
@@ -160,7 +160,7 @@ describe("useSubtitleExport", () => {
 
       expect(downloadBlobSpy).toHaveBeenCalledWith(expect.any(Blob), "test_subs.vtt");
       expect(setFiles).not.toHaveBeenCalled();
-      expect(file.items[1].status).toBe("suspected");
+      expect(file.items[1]!.status).toBe("suspected");
     });
   });
 
@@ -191,10 +191,10 @@ describe("useSubtitleExport", () => {
       });
 
       expect(setFiles).toHaveBeenCalled();
-      expect(getFiles()[0].items[1].status).toBe("confirmed_sign");
-      expect(getFiles()[0].items[1].manualDecision).toBe("confirmed_sign");
-      expect(getFiles()[0].items[0].status).toBe("normal");
-      expect(getFiles()[0].items[0].manualDecision).toBe("none");
+      expect(getFiles()[0]!.items[1]!.status).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[1]!.manualDecision).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.status).toBe("normal");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("none");
       expect(result.current.warningOpen).toBe(false);
       expect(result.current.pendingExportAction).toBeNull();
       expect(downloadBlobSpy).toHaveBeenCalledTimes(1);
@@ -211,9 +211,9 @@ describe("useSubtitleExport", () => {
         result.current.handleConfirmExport();
       });
 
-      const revalidated = revalidateItems(getFiles()[0].items, mockValidationConfig);
-      expect(revalidated[1].status).toBe("confirmed_sign");
-      expect(revalidated[1].manualDecision).toBe("confirmed_sign");
+      const revalidated = revalidateItems(getFiles()[0]!.items, mockValidationConfig);
+      expect(revalidated[1]!.status).toBe("confirmed_sign");
+      expect(revalidated[1]!.manualDecision).toBe("confirmed_sign");
 
       const vtt = await readBlob(downloadBlobSpy.mock.calls[0][0] as Blob);
       expect(vtt).toContain("Normal line");
@@ -306,8 +306,8 @@ describe("useSubtitleExport", () => {
       expect(downloadBlobSpy).toHaveBeenNthCalledWith(1, expect.any(Blob), "test_subs.vtt");
       expect(downloadBlobSpy).toHaveBeenNthCalledWith(2, expect.any(Blob), "test_signs.ass");
       expect(setFiles).toHaveBeenCalledTimes(1);
-      expect(getFiles()[0].items[1].status).toBe("confirmed_sign");
-      expect(getFiles()[0].items[1].manualDecision).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[1]!.status).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[1]!.manualDecision).toBe("confirmed_sign");
 
       const vtt = await readBlob(downloadBlobSpy.mock.calls[0][0] as Blob);
       const ass = await readBlob(downloadBlobSpy.mock.calls[1][0] as Blob);

@@ -32,17 +32,19 @@ export function tryNormalizeTime(timeStr: string): string | null {
       return null;
     }
 
-    const secondsWithMs = parts[parts.length - 1];
+    const secondsWithMs = parts[parts.length - 1] ?? "";
     const secParts = secondsWithMs.split(/[.,]/);
     if (secParts.length > 2) {
       console.warn(`[Timecode] Unrecognized timecode format: "${timeStr}"`);
       return null;
     }
 
-    const numericParts = [...parts.slice(0, -1), secParts[0]];
+    const secondsRaw = secParts[0] ?? "";
+    const fractionRaw = secParts[1];
+    const numericParts = [...parts.slice(0, -1), secondsRaw];
     if (
       numericParts.some((part) => !/^\d+$/.test(part)) ||
-      (secParts.length === 2 && !/^\d+$/.test(secParts[1]))
+      (fractionRaw !== undefined && !/^\d+$/.test(fractionRaw))
     ) {
       console.warn(`[Timecode] Unrecognized timecode format: "${timeStr}"`);
       return null;
@@ -50,13 +52,13 @@ export function tryNormalizeTime(timeStr: string): string | null {
 
     let hours = "00";
     let minutes = "00";
-    let seconds = secParts[0];
+    let seconds = secondsRaw;
 
     if (parts.length === 3) {
-      hours = parts[0];
-      minutes = parts[1];
+      hours = parts[0] ?? "00";
+      minutes = parts[1] ?? "00";
     } else if (parts.length === 2) {
-      minutes = parts[0];
+      minutes = parts[0] ?? "00";
     }
 
     hours = hours.padStart(2, "0");
@@ -64,8 +66,8 @@ export function tryNormalizeTime(timeStr: string): string | null {
     seconds = seconds.padStart(2, "0");
 
     let ms = "000";
-    if (secParts.length === 2) {
-      ms = secParts[1];
+    if (fractionRaw !== undefined) {
+      ms = fractionRaw;
       if (ms.length === 2) {
         // e.g. .15 in ASS centiseconds is 150ms
         ms = ms + "0";
@@ -110,8 +112,9 @@ export function parseSRT(content: string): SubtitleItem[] {
       // First line might be the index
       let lineIndex = 0;
       let rawIndex = indexCounter;
-      if (/^\d+$/.test(lines[0])) {
-        rawIndex = parseInt(lines[0], 10);
+      const firstLine = lines[0] ?? "";
+      if (/^\d+$/.test(firstLine)) {
+        rawIndex = parseInt(firstLine, 10);
         lineIndex = 1;
       }
 
@@ -124,8 +127,8 @@ export function parseSRT(content: string): SubtitleItem[] {
       const timeParts = timingLine.split("-->").map((p) => p.trim());
       if (timeParts.length < 2) continue;
 
-      const startTime = normalizeTime(timeParts[0]);
-      const endTime = normalizeTime(timeParts[1]);
+      const startTime = normalizeTime(timeParts[0] ?? "");
+      const endTime = normalizeTime(timeParts[1] ?? "");
 
       // Subtitle text is the remaining lines
       const subtitleText = lines.slice(lineIndex + 1).join("\n");
@@ -162,7 +165,7 @@ export function parseVTT(content: string): SubtitleItem[] {
     if (lines.length === 0) return items;
 
     // Check header
-    if (!lines[0].trim().startsWith("WEBVTT")) {
+    if (!(lines[0] ?? "").trim().startsWith("WEBVTT")) {
       console.warn("VTT file does not start with WEBVTT signature");
     }
 
@@ -170,7 +173,7 @@ export function parseVTT(content: string): SubtitleItem[] {
     let indexCounter = 1;
 
     while (i < lines.length) {
-      const line = lines[i].trim();
+      const line = (lines[i] ?? "").trim();
       if (!line) {
         i++;
         continue;
@@ -178,7 +181,7 @@ export function parseVTT(content: string): SubtitleItem[] {
 
       // If it's a metadata block (like NOTE or Style block), skip it
       if (line.startsWith("NOTE") || line.startsWith("STYLE") || line.startsWith("REGION")) {
-        while (i < lines.length && lines[i].trim() !== "") {
+        while (i < lines.length && (lines[i] ?? "").trim() !== "") {
           i++;
         }
         i++;
@@ -189,11 +192,12 @@ export function parseVTT(content: string): SubtitleItem[] {
       let timingLine = "";
       let rawIndex = indexCounter;
 
+      const nextLine = lines[i + 1];
       if (line.includes("-->")) {
         timingLine = line;
-      } else if (i + 1 < lines.length && lines[i + 1].trim().includes("-->")) {
+      } else if (nextLine !== undefined && nextLine.trim().includes("-->")) {
         // The current line is an identifier
-        timingLine = lines[i + 1].trim();
+        timingLine = nextLine.trim();
         const possibleIndex = parseInt(line, 10);
         if (!isNaN(possibleIndex)) {
           rawIndex = possibleIndex;
@@ -205,8 +209,8 @@ export function parseVTT(content: string): SubtitleItem[] {
         const timeParts = timingLine.split("-->").map((p) => p.trim());
         if (timeParts.length >= 2) {
           // Normalize VTT timings which may include settings e.g. "00:00.000 --> 00:02.000 align:middle"
-          const startPart = timeParts[0];
-          const endPart = timeParts[1].split(/\s+/)[0]; // strip VTT layout settings
+          const startPart = timeParts[0] ?? "";
+          const endPart = (timeParts[1] ?? "").split(/\s+/)[0] ?? ""; // strip VTT layout settings
 
           const startTime = normalizeTime(startPart);
           const endTime = normalizeTime(endPart);
@@ -214,8 +218,10 @@ export function parseVTT(content: string): SubtitleItem[] {
           // Read subtitle text lines until empty line
           i++;
           const textLines: string[] = [];
-          while (i < lines.length && lines[i].trim() !== "") {
-            textLines.push(lines[i].trim());
+          while (i < lines.length) {
+            const textLine = (lines[i] ?? "").trim();
+            if (!textLine) break;
+            textLines.push(textLine);
             i++;
           }
 
@@ -278,8 +284,8 @@ export function parseASSWithWarnings(content: string, fileName?: string): ParseA
       console.warn(message);
     };
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
       if (!line) continue;
 
       // Check section header
@@ -373,7 +379,7 @@ export function parseASSWithWarnings(content: string, fileName?: string): ParseA
         }
 
         const fieldAt = (index: number): string =>
-          index >= 0 && index < fields.length ? fields[index] : "";
+          index >= 0 && index < fields.length ? (fields[index] ?? "") : "";
 
         const rawStart = fieldAt(startTimeIdx) || "0:00:00.00";
         const rawEnd = fieldAt(endTimeIdx) || "0:00:00.00";

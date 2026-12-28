@@ -232,7 +232,7 @@ describe("useSubtitleHotkeys", () => {
   });
 
   it("navigates over the visible items order and uses selected row as anchor if anchor is hidden", () => {
-    const visibleItems = [mockItems[2], mockItems[0]]; // [3, 1]
+    const visibleItems = [mockItems[2]!, mockItems[0]!]; // [3, 1]
     const params = createParams({
       itemsList: visibleItems,
       selectedItemId: "3",

@@ -39,9 +39,9 @@ describe("useFileStore - reencodeActiveFile", () => {
       sovetRomantica: false,
     });
 
-    expect(updatedFiles[0].encoding).toBe("utf-8");
-    expect(updatedFiles[0].items).toHaveLength(1);
-    expect(updatedFiles[0].items[0].content).toBe("Тестовая строка");
+    expect(updatedFiles[0]!.encoding).toBe("utf-8");
+    expect(updatedFiles[0]!.items).toHaveLength(1);
+    expect(updatedFiles[0]!.items[0]!.content).toBe("Тестовая строка");
   });
 
   it("should return unchanged files if activeFileId is null or not found", () => {
@@ -51,7 +51,7 @@ describe("useFileStore - reencodeActiveFile", () => {
     expect(resultNull).toBe(initialFiles);
 
     const resultNotFound = reencodeActiveFile(initialFiles, "file-2", "windows-1251");
-    expect(resultNotFound[0].encoding).toBe("utf-8");
+    expect(resultNotFound[0]!.encoding).toBe("utf-8");
   });
 
   it("should keep the file encoding unchanged if rawBuffer is missing", () => {
@@ -60,9 +60,9 @@ describe("useFileStore - reencodeActiveFile", () => {
 
     const result = reencodeActiveFile(initialFiles, "file-1", "windows-1251");
 
-    expect(result[0]).toBe(initialFiles[0]);
-    expect(result[0].encoding).toBe("utf-8");
-    expect(result[0].items).toEqual([]);
+    expect(result[0]!).toBe(initialFiles[0]);
+    expect(result[0]!.encoding).toBe("utf-8");
+    expect(result[0]!.items).toEqual([]);
     expect(warnSpy).toHaveBeenCalledTimes(1);
     warnSpy.mockRestore();
   });
@@ -104,8 +104,8 @@ describe("useFileStore - setEncoding hook behavior", () => {
     });
 
     expect(result.current.encoding).toBe("windows-1251");
-    expect(result.current.files[0].encoding).toBe("windows-1251");
-    expect(result.current.files[0].items.length).toBe(1);
+    expect(result.current.files[0]!.encoding).toBe("windows-1251");
+    expect(result.current.files[0]!.items.length).toBe(1);
     expect(onResetSelection).toHaveBeenCalledTimes(1);
   });
 
@@ -166,7 +166,7 @@ describe("useFileStore - setEncoding hook behavior", () => {
     });
 
     expect(result.current.encoding).toBe("utf-8");
-    expect(result.current.files[0].encoding).toBe("utf-8");
+    expect(result.current.files[0]!.encoding).toBe("utf-8");
     expect(onResetSelection).not.toHaveBeenCalled();
     warnSpy.mockRestore();
   });

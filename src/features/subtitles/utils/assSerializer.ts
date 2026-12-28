@@ -21,15 +21,18 @@ export function formatTimecodeToASS(timeStr: string): string {
       return "0:00:00.00";
     }
 
-    const hours = parseInt(parts[0], 10) || 0;
-    const minutes = (parseInt(parts[1], 10) || 0).toString().padStart(2, "0");
+    const [hoursPart = "", minutesPart = "", secondsPart = ""] = parts;
+    const hours = parseInt(hoursPart, 10) || 0;
+    const minutes = (parseInt(minutesPart, 10) || 0).toString().padStart(2, "0");
 
-    const secParts = parts[2].split(".");
-    const seconds = (parseInt(secParts[0], 10) || 0).toString().padStart(2, "0");
+    const secParts = secondsPart.split(".");
+    const secPart = secParts[0] ?? "";
+    const msPart = secParts[1] ?? "";
+    const seconds = (parseInt(secPart, 10) || 0).toString().padStart(2, "0");
 
     let ms = 0;
     if (secParts.length > 1) {
-      const msStr = secParts[1].padEnd(3, "0").slice(0, 3);
+      const msStr = msPart.padEnd(3, "0").slice(0, 3);
       ms = parseInt(msStr, 10) || 0;
     }
 

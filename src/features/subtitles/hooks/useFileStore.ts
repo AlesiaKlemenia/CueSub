@@ -163,7 +163,8 @@ export function subtitleReducer(state: FileStoreState, action: FileStoreAction):
         };
       }
 
-      const nextActiveFileId = nextFiles.length > 0 ? nextFiles[nextFiles.length - 1].id : null;
+      const lastFile = nextFiles[nextFiles.length - 1];
+      const nextActiveFileId = lastFile ? lastFile.id : null;
       return {
         ...state,
         files: nextFiles,

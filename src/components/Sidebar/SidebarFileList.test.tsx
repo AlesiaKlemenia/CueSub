@@ -53,7 +53,7 @@ describe("SidebarFileList", () => {
     );
 
     const deleteButtons = screen.getAllByTitle(translations.ru.removeFile);
-    fireEvent.click(deleteButtons[0]);
+    fireEvent.click(deleteButtons[0]!);
 
     // Modal is opened
     expect(screen.getByText(translations.ru.confirmDeleteFile)).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("SidebarFileList", () => {
     );
 
     const deleteButtons = screen.getAllByTitle(translations.ru.removeFile);
-    fireEvent.click(deleteButtons[0]);
+    fireEvent.click(deleteButtons[0]!);
 
     expect(screen.getByText(translations.ru.confirmDeleteFile)).toBeInTheDocument();
 
@@ -113,7 +113,7 @@ describe("SidebarFileList", () => {
     fireEvent.click(fileButton);
     expect(mockOnSwitchFile).toHaveBeenCalledWith("file-1");
 
-    const deleteButton = screen.getAllByRole("button", { name: translations.ru.removeFile })[0];
+    const deleteButton = screen.getAllByRole("button", { name: translations.ru.removeFile })[0]!;
     expect(deleteButton.className).toContain("focus-visible:opacity-100");
     expect(deleteButton.className).toContain("md:opacity-0");
     expect(deleteButton.className).toContain("md:group-hover:opacity-100");
@@ -172,7 +172,7 @@ describe("SidebarFileList", () => {
       name: new RegExp(translations.ru.clearAllFiles, "i"),
     });
     // The button inside the modal footer
-    fireEvent.click(confirmButtons[confirmButtons.length - 1]);
+    fireEvent.click(confirmButtons[confirmButtons.length - 1]!);
 
     expect(mockOnClearAllFiles).toHaveBeenCalledTimes(1);
   });

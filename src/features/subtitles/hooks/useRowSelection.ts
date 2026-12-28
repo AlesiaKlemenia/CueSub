@@ -95,7 +95,7 @@ export function useRowSelectionControls(
           const newSelected = selectedItemIds.filter((id) => id !== item.id);
           setSelectedItemIds(newSelected);
           if (selectedItemId === item.id) {
-            setSelectedItemId(newSelected.length > 0 ? newSelected[newSelected.length - 1] : null);
+            setSelectedItemId(newSelected.at(-1) ?? null);
           }
         } else {
           const newSelected = [...selectedItemIds, item.id];

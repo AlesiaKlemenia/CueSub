@@ -29,7 +29,7 @@ describe("getRangeIds", () => {
 
   it("uses the passed list order (visible rows) and excludes hidden rows", () => {
     // Simulates search/filter result: [d, b], while file order also contains a and c.
-    const visibleItems = [items[3], items[1]];
+    const visibleItems = [items[3]!, items[1]!];
     expect(getRangeIds(visibleItems, "d", "b")).toEqual(["d", "b"]);
   });
 });

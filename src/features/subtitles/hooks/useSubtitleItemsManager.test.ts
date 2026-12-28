@@ -70,9 +70,9 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleToggleStatus("1", ["1"]);
       });
 
-      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
-      expect(getFiles()[0].items[0].manualDecision).toBe("confirmed_sign");
-      expect(getFiles()[0].items[1].status).toBe("normal");
+      expect(getFiles()[0]!.items[0]!.status).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[1]!.status).toBe("normal");
     });
 
     it("handleToggleStatus transitions confirmed_sign to ignored", () => {
@@ -84,8 +84,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleToggleStatus("1", ["1"]);
       });
 
-      expect(getFiles()[0].items[0].status).toBe("ignored");
-      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.status).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("ignored");
     });
 
     it("handleToggleStatus transitions ignored back to confirmed_sign", () => {
@@ -97,8 +97,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleToggleStatus("1", ["1"]);
       });
 
-      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
-      expect(getFiles()[0].items[0].manualDecision).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.status).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("confirmed_sign");
     });
 
     it("handleConfirmRow updates suspected item to confirmed_sign", () => {
@@ -108,8 +108,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleConfirmRow("1", ["1"]);
       });
 
-      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
-      expect(getFiles()[0].items[0].manualDecision).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.status).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("confirmed_sign");
     });
 
     it("handleConfirmRow moves rule-based confirmed_sign to ignored (unmark)", () => {
@@ -121,8 +121,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleConfirmRow("1", ["1"]);
       });
 
-      expect(getFiles()[0].items[0].status).toBe("ignored");
-      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.status).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("ignored");
     });
 
     it("handleIgnoreRow updates confirmed_sign to ignored", () => {
@@ -134,8 +134,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleIgnoreRow("1", ["1"]);
       });
 
-      expect(getFiles()[0].items[0].status).toBe("ignored");
-      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.status).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("ignored");
     });
   });
 
@@ -150,8 +150,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleSaveEditor("1", { content: "NEW SIGN TEXT" });
       });
 
-      expect(getFiles()[0].items[0].content).toBe("NEW SIGN TEXT");
-      expect(getFiles()[0].items[1].content).toBe("World");
+      expect(getFiles()[0]!.items[0]!.content).toBe("NEW SIGN TEXT");
+      expect(getFiles()[0]!.items[1]!.content).toBe("World");
     });
 
     it("resets manual decision and recalculates status when content changes", () => {
@@ -163,8 +163,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleSaveEditor("1", { content: "UPPERCASE CONTENT" });
       });
 
-      expect(getFiles()[0].items[0].status).toBe("suspected");
-      expect(getFiles()[0].items[0].manualDecision).toBe("none");
+      expect(getFiles()[0]!.items[0]!.status).toBe("suspected");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("none");
     });
 
     it("resets manual decision when style changes to a sign style", () => {
@@ -176,8 +176,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleSaveEditor("1", { style: "Signs" });
       });
 
-      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
-      expect(getFiles()[0].items[0].manualDecision).toBe("none");
+      expect(getFiles()[0]!.items[0]!.status).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("none");
     });
 
     it("keeps manual decision when only time fields change", () => {
@@ -192,10 +192,10 @@ describe("useSubtitleItemsManager", () => {
         });
       });
 
-      expect(getFiles()[0].items[0].startTime).toBe("00:02:00.000");
-      expect(getFiles()[0].items[0].endTime).toBe("00:02:05.000");
-      expect(getFiles()[0].items[0].status).toBe("ignored");
-      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.startTime).toBe("00:02:00.000");
+      expect(getFiles()[0]!.items[0]!.endTime).toBe("00:02:05.000");
+      expect(getFiles()[0]!.items[0]!.status).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("ignored");
     });
 
     it("does not revert status changed externally before the debounced save arrives", () => {
@@ -204,10 +204,10 @@ describe("useSubtitleItemsManager", () => {
       // External status change happened while the editor was still pending its patch
       setFiles((prev: SubtitleFile[]) => [
         {
-          ...prev[0],
+          ...prev[0]!,
           items: [
             {
-              ...prev[0].items[0],
+              ...prev[0]!.items[0]!,
               status: "confirmed_sign",
               manualDecision: "confirmed_sign",
             },
@@ -219,9 +219,9 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleSaveEditor("1", { startTime: "00:09:00.000" });
       });
 
-      expect(getFiles()[0].items[0].startTime).toBe("00:09:00.000");
-      expect(getFiles()[0].items[0].status).toBe("confirmed_sign");
-      expect(getFiles()[0].items[0].manualDecision).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.startTime).toBe("00:09:00.000");
+      expect(getFiles()[0]!.items[0]!.status).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("confirmed_sign");
     });
 
     it("returns the same file reference when patch does not change anything", () => {
@@ -248,12 +248,12 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleClearTags(["1"]);
       });
 
-      expect(getFiles()[0].items[0].content).toBe("Tag 1");
-      expect(getFiles()[0].items[0].status).toBe("normal");
-      expect(getFiles()[0].items[0].manualDecision).toBe("none");
-      expect(getFiles()[0].items[1].content).toBe("<b>Tag 2</b>");
-      expect(getFiles()[0].items[1].status).toBe("ignored");
-      expect(getFiles()[0].items[1].manualDecision).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.content).toBe("Tag 1");
+      expect(getFiles()[0]!.items[0]!.status).toBe("normal");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("none");
+      expect(getFiles()[0]!.items[1]!.content).toBe("<b>Tag 2</b>");
+      expect(getFiles()[0]!.items[1]!.status).toBe("ignored");
+      expect(getFiles()[0]!.items[1]!.manualDecision).toBe("ignored");
     });
 
     it("does nothing for an empty target list", () => {
@@ -275,8 +275,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleClearTags(["1"]);
       });
 
-      expect(getFiles()[0].items[0].status).toBe("ignored");
-      expect(getFiles()[0].items[0].manualDecision).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.status).toBe("ignored");
+      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("ignored");
     });
   });
 
@@ -290,7 +290,7 @@ describe("useSubtitleItemsManager", () => {
       const { result, getFiles } = setup(items);
 
       // Visible list after search/filter: [C, A], hidden row B is not part of it.
-      const visibleItems = [items[2], items[0]];
+      const visibleItems = [items[2]!, items[0]!];
 
       act(() => {
         result.current.handleToggleStatus("C", ["C"]);
@@ -299,8 +299,8 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleToggleStatus("A", ["C"], true, visibleItems);
       });
 
-      expect(getFiles()[0].items.map((item) => item.id)).toEqual(["A", "B", "C"]);
-      expect(getFiles()[0].items.map((item) => item.status)).toEqual([
+      expect(getFiles()[0]!.items.map((item) => item.id)).toEqual(["A", "B", "C"]);
+      expect(getFiles()[0]!.items.map((item) => item.status)).toEqual([
         "confirmed_sign",
         "normal",
         "ignored",
@@ -316,7 +316,7 @@ describe("useSubtitleItemsManager", () => {
       const { result, getFiles } = setup(items);
 
       // Sorted descending: [C, B, A]. Toggle A, then Shift-toggle C → all visible rows.
-      const visibleItems = [items[2], items[1], items[0]];
+      const visibleItems = [items[2]!, items[1]!, items[0]!];
 
       act(() => {
         result.current.handleToggleStatus("A", ["A"], false, visibleItems);
@@ -325,7 +325,7 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleToggleStatus("C", ["A"], true, visibleItems);
       });
 
-      expect(getFiles()[0].items.map((item) => item.status)).toEqual([
+      expect(getFiles()[0]!.items.map((item) => item.status)).toEqual([
         "ignored",
         "confirmed_sign",
         "confirmed_sign",
@@ -341,7 +341,7 @@ describe("useSubtitleItemsManager", () => {
       const { result, getFiles } = setup(items);
 
       // First toggle C, then filter it out so only [A, B] are visible.
-      const visibleItems = [items[0], items[1]];
+      const visibleItems = [items[0]!, items[1]!];
 
       act(() => {
         result.current.handleToggleStatus("C", ["C"]);
@@ -350,7 +350,7 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleToggleStatus("B", ["C"], true, visibleItems);
       });
 
-      expect(getFiles()[0].items.map((item) => item.status)).toEqual([
+      expect(getFiles()[0]!.items.map((item) => item.status)).toEqual([
         "normal",
         "confirmed_sign",
         "confirmed_sign",

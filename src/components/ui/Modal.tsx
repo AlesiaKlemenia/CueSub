@@ -75,6 +75,10 @@ export const Modal: FC<ModalProps> = ({
 
         const firstElement = focusableElements[0];
         const lastElement = focusableElements[focusableElements.length - 1];
+        if (!firstElement || !lastElement) {
+          e.preventDefault();
+          return;
+        }
 
         if (e.shiftKey) {
           if (

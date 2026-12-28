@@ -202,9 +202,10 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
           });
         }
 
-        if (newFiles.length > 0) {
+        const firstNewFile = newFiles[0];
+        if (firstNewFile) {
           setFiles((prev) => [...prev, ...newFiles]);
-          setActiveFileId(newFiles[0].id);
+          setActiveFileId(firstNewFile.id);
           onResetSelection();
           setStatusSort(null);
         }

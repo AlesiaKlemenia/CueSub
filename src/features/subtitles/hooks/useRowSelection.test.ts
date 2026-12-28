@@ -55,7 +55,7 @@ describe("useRowSelection", () => {
     const { result } = renderHook(() => useRowSelection(mockFile));
 
     act(() => {
-      result.current.handleRowMouseDown(mockItems[0], { button: 0 } as MouseEvent);
+      result.current.handleRowMouseDown(mockItems[0]!, { button: 0 } as MouseEvent);
     });
 
     expect(result.current.selectedItemId).toBe("1");
@@ -67,17 +67,21 @@ describe("useRowSelection", () => {
     const { result } = renderHook(() => useRowSelection(mockFile));
 
     // Reverse sorted visible items order: [3, 2, 1]
-    const visibleItems = [mockItems[2], mockItems[1], mockItems[0]];
+    const visibleItems = [mockItems[2]!, mockItems[1]!, mockItems[0]!];
 
     // Click item 3 first
     act(() => {
-      result.current.handleRowMouseDown(visibleItems[0], { button: 0 } as MouseEvent, visibleItems);
+      result.current.handleRowMouseDown(
+        visibleItems[0]!,
+        { button: 0 } as MouseEvent,
+        visibleItems
+      );
     });
 
     // Shift-click item 2 (next in visible order)
     act(() => {
       result.current.handleRowMouseDown(
-        visibleItems[1],
+        visibleItems[1]!,
         { button: 0, shiftKey: true } as MouseEvent,
         visibleItems
       );
@@ -90,14 +94,18 @@ describe("useRowSelection", () => {
   it("selects only visible rows with Shift-click after filtering out a middle row", () => {
     const { result } = renderHook(() => useRowSelection(mockFile));
     // Visible rows after search/filter: [3, 1] (row 2 is hidden).
-    const visibleItems = [mockItems[2], mockItems[0]];
+    const visibleItems = [mockItems[2]!, mockItems[0]!];
 
     act(() => {
-      result.current.handleRowMouseDown(visibleItems[0], { button: 0 } as MouseEvent, visibleItems);
+      result.current.handleRowMouseDown(
+        visibleItems[0]!,
+        { button: 0 } as MouseEvent,
+        visibleItems
+      );
     });
     act(() => {
       result.current.handleRowMouseDown(
-        visibleItems[1],
+        visibleItems[1]!,
         { button: 0, shiftKey: true } as MouseEvent,
         visibleItems
       );
@@ -109,15 +117,15 @@ describe("useRowSelection", () => {
 
   it("selects only the clicked row when the anchor is hidden from visible rows", () => {
     const { result } = renderHook(() => useRowSelection(mockFile));
-    const visibleItems = [mockItems[2], mockItems[0]];
+    const visibleItems = [mockItems[2]!, mockItems[0]!];
 
     act(() => {
       // First click anchors on row 2, which is then hidden by the filter.
-      result.current.handleRowMouseDown(mockItems[1], { button: 0 } as MouseEvent, mockItems);
+      result.current.handleRowMouseDown(mockItems[1]!, { button: 0 } as MouseEvent, mockItems);
     });
     act(() => {
       result.current.handleRowMouseDown(
-        visibleItems[0],
+        visibleItems[0]!,
         { button: 0, shiftKey: true } as MouseEvent,
         visibleItems
       );

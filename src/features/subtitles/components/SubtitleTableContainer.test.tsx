@@ -132,7 +132,7 @@ describe("SubtitleTableContainer", () => {
 
     const updatedFile = createMockFile("file-1", [
       {
-        ...file.items[0],
+        ...file.items[0]!,
         actor: "New Actor",
       },
     ]);

@@ -72,7 +72,7 @@ describe("Subtitle context slices", () => {
         <button
           type="button"
           onClick={() => {
-            selection.handleRowMouseDown(items[0], { button: 0 } as MouseEvent);
+            selection.handleRowMouseDown(items[0]!, { button: 0 } as MouseEvent);
           }}
         >
           select-first
@@ -80,7 +80,7 @@ describe("Subtitle context slices", () => {
         <button
           type="button"
           onClick={() => {
-            selection.handleRowMouseDown(items[1], { button: 0 } as MouseEvent);
+            selection.handleRowMouseDown(items[1]!, { button: 0 } as MouseEvent);
           }}
         >
           select-second
@@ -168,7 +168,7 @@ describe("Subtitle context slices", () => {
       result.current.actions.handleSwitchFile(mockFile.id);
     });
     act(() => {
-      result.current.selection.handleRowMouseDown(items[0], { button: 0 } as MouseEvent);
+      result.current.selection.handleRowMouseDown(items[0]!, { button: 0 } as MouseEvent);
     });
 
     expect(result.current.facade.files).toHaveLength(1);
