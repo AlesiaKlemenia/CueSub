@@ -74,6 +74,8 @@ export function useSubtitleItemsManager({
     (id: string, selectedItemIds: string[], isShift?: boolean, visibleItems?: SubtitleItem[]) => {
       const currentActiveFileId = activeFileIdRef.current;
       if (!currentActiveFileId) return;
+      // Capture before the state updater runs: React may invoke it lazily, after the ref advances.
+      const previousToggledId = lastToggledIdRef.current;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
           if (file.id !== currentActiveFileId) return file;
@@ -86,9 +88,9 @@ export function useSubtitleItemsManager({
 
           if (isTargetSelected && selectedItemIds.length > 1) {
             targetIds = selectedItemIds;
-          } else if (isShift && lastToggledIdRef.current) {
+          } else if (isShift && previousToggledId) {
             const rangeSource = visibleItems ?? file.items;
-            const rangeIds = getRangeIds(rangeSource, lastToggledIdRef.current, id);
+            const rangeIds = getRangeIds(rangeSource, previousToggledId, id);
             targetIds = rangeIds.length > 0 ? rangeIds : [id];
           } else {
             targetIds = [id];

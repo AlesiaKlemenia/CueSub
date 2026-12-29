@@ -231,6 +231,8 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       },
       onSortingChange: setSorting,
       onGlobalFilterChange: setDebouncedFilter,
+      // Pagination is not used here; disable TanStack's deferred page-index reset.
+      autoResetPageIndex: false,
       getCoreRowModel: getCoreRowModel(),
       getSortedRowModel: getSortedRowModel(),
       getFilteredRowModel: getFilteredRowModel(),
