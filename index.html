@@ -1,6 +1,25 @@
 <!doctype html>
 <html lang="en" class="dark">
   <head>
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var savedLang = localStorage.getItem("cuesub_lang");
+          if (savedLang === "ru" || savedLang === "en") {
+            root.lang = savedLang;
+          }
+          var savedTheme = localStorage.getItem("cuesub_dark_mode");
+          if (savedTheme === "false") {
+            root.classList.remove("dark");
+          } else if (savedTheme === "true") {
+            root.classList.add("dark");
+          }
+        } catch (error) {
+          // localStorage may be unavailable; keep the default lang/theme from markup
+        }
+      })();
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

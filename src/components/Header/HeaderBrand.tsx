@@ -1,9 +1,9 @@
-import { TranslationSchema } from "@utils/i18n";
+import { type TranslationSchema } from "@utils/i18n";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { FC } from "react";
+import { type FC } from "react";
 
 interface HeaderBrandProps {
-  activeFileName?: string | null;
+  activeFileName?: string | null | undefined;
   isSidebarVisible: boolean;
   onToggleSidebar: () => void;
   t: TranslationSchema;

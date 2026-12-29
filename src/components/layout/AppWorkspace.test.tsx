@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 
-import { useSubtitles } from "../../features/subtitles/context/SubtitleContext";
+import { useSubtitleActions } from "../../features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "../../features/subtitles/context/SubtitleDataContext";
 import { AppWorkspace } from "./AppWorkspace";
 
 jest.mock("@components/SubtitleEditor", () => ({
@@ -13,55 +13,27 @@ jest.mock("@features/subtitles/components/SubtitleTableContainer", () => ({
   SubtitleTableContainer: () => <div data-testid="subtitle-table-mock">Table Mock</div>,
 }));
 
-jest.mock("../../features/subtitles/context/SubtitleContext", () => ({
-  useSubtitles: jest.fn(),
+jest.mock("../../features/subtitles/context/SubtitleDataContext", () => ({
+  useSubtitleData: jest.fn(),
 }));
 
-const mockFile: SubtitleFile = {
-  id: "file-1",
-  name: "test.ass",
-  encoding: "utf-8",
-  items: [],
-};
+jest.mock("../../features/subtitles/context/SubtitleActionsContext", () => ({
+  useSubtitleActions: jest.fn(),
+}));
 
 describe("AppWorkspace", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (useSubtitles as unknown as jest.Mock).mockReturnValue({
-      activeFile: mockFile,
+    (useSubtitleData as unknown as jest.Mock).mockReturnValue({
       activeFileId: "file-1",
-      activeItem: null,
-      selectedItemId: null,
-      selectedItemIds: [],
-      anchorItemId: null,
-      isAssFile: true,
-      validationConfig: {},
-      statusSort: null,
-      availableStyles: [],
-      availableActors: [],
-      availableEffects: [],
-      setStatusSort: jest.fn(),
-      setSelectedItemId: jest.fn(),
-      setSelectedItemIds: jest.fn(),
-      handleSaveEditor: jest.fn(),
+    });
+    (useSubtitleActions as unknown as jest.Mock).mockReturnValue({
       handleDeleteFile: jest.fn(),
-      handleRowMouseDown: jest.fn(),
-      handleRowMouseEnter: jest.fn(),
-      handleToggleStatus: jest.fn(),
-      handleConfirmRow: jest.fn(),
-      handleIgnoreRow: jest.fn(),
     });
   });
 
-  it("renders SubtitleEditor and SubtitleTableContainer connected to context", () => {
-    render(
-      <AppWorkspace
-        sidebarVisible={true}
-        t={translations.ru}
-        handleExport={jest.fn()}
-        handleClearAllTags={jest.fn()}
-      />
-    );
+  it("renders SubtitleEditor and SubtitleTableContainer in the layout", () => {
+    render(<AppWorkspace sidebarVisible={true} t={translations.ru} handleExport={jest.fn()} />);
 
     expect(screen.getByTestId("subtitle-editor-mock")).toBeInTheDocument();
     expect(screen.getByTestId("subtitle-table-mock")).toBeInTheDocument();

@@ -5,16 +5,17 @@ import { Footer } from "@components/layout/Footer";
 import { LandingView } from "@components/layout/LandingView";
 import { AppSidebar } from "@components/Sidebar/AppSidebar";
 import { SIDEBAR_WIDTH } from "@constants";
-import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
 import { useAppLayoutState } from "@hooks/useAppLayoutState";
 import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
 import { UploadCloud } from "lucide-react";
-import { FC, useCallback } from "react";
+import { type FC, useCallback } from "react";
 
 export const MainAppContent: FC = () => {
-  const { files, setFiles, activeFile, selectedItemIds, validationConfig, handleUploadFiles } =
-    useSubtitles();
+  const { files, activeFile, validationConfig } = useSubtitleData();
+  const { setFiles, handleUploadFiles } = useSubtitleActions();
 
   const layout = useAppLayoutState();
   const {
@@ -29,7 +30,7 @@ export const MainAppContent: FC = () => {
     handleToggleTheme,
   } = layout;
 
-  const exportHook = useSubtitleExport(activeFile, setFiles, validationConfig, selectedItemIds);
+  const exportHook = useSubtitleExport(activeFile, setFiles, validationConfig);
 
   const { isDraggingGlobal, handleDragEnter, handleDragOver, handleDragLeave, handleDrop } =
     useGlobalDragDrop(handleUploadFiles);
@@ -76,7 +77,9 @@ export const MainAppContent: FC = () => {
         lang={lang}
         onToggleLang={handleToggleLang}
         t={t}
-        exportHook={exportHook}
+        onExport={exportHook.handleExport}
+        onExportAss={exportHook.handleExportAss}
+        onExportCombined={exportHook.handleExportCombined}
       />
 
       {files.length === 0 ? (
@@ -88,6 +91,7 @@ export const MainAppContent: FC = () => {
               width={SIDEBAR_WIDTH}
               onOpenSettings={handleOpenSettings}
               onClose={handleCloseSidebar}
+              isDraggingGlobal={isDraggingGlobal}
               t={t}
             />
           )}
@@ -96,7 +100,6 @@ export const MainAppContent: FC = () => {
             sidebarVisible={sidebarVisible}
             t={t}
             handleExport={exportHook.handleExport}
-            handleClearAllTags={exportHook.handleClearAllTags}
           />
         </div>
       )}

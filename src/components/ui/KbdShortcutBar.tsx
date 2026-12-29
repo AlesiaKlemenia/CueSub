@@ -1,6 +1,6 @@
-import { FC } from "react";
+import { type FC } from "react";
 
-import { KbdShortcut, KbdShortcutProps } from "./KbdShortcut";
+import { KbdShortcut, type KbdShortcutProps } from "./KbdShortcut";
 
 export interface KbdShortcutBarProps {
   shortcuts?: KbdShortcutProps[];

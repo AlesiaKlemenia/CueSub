@@ -1,9 +1,9 @@
 import { Modal } from "@components/ui/Modal";
 import { DEFAULT_VALIDATION_CONFIG } from "@constants";
-import { ValidationRulesConfig } from "@types";
-import { TranslationSchema } from "@utils/i18n";
+import { type ValidationRulesConfig } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
 import { RotateCcw, Settings } from "lucide-react";
-import { FC } from "react";
+import { type FC } from "react";
 
 import { RuleToggleItem } from "./RuleToggleItem";
 

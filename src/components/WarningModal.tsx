@@ -1,16 +1,16 @@
 import { Modal } from "@components/ui/Modal";
-import { TranslationSchema } from "@utils/i18n";
-import { FC } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC } from "react";
 
 interface WarningModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm?: () => void;
+  onConfirm?: (() => void) | undefined;
   title?: string;
   message: string;
   confirmText?: string;
   closeLabel?: string;
-  t?: TranslationSchema;
+  t: TranslationSchema;
 }
 
 export const WarningModal: FC<WarningModalProps> = ({
@@ -28,8 +28,7 @@ export const WarningModal: FC<WarningModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       maxWidthClassName="max-w-md"
-      title={title ?? t?.warningTitle ?? "Warning"}
-      closeLabel={t?.close ?? "Close"}
+      title={title ?? t.warningTitle}
       t={t}
       footer={
         <div className="flex justify-end gap-3">
@@ -37,14 +36,14 @@ export const WarningModal: FC<WarningModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 bg-surface-container-high text-on-surface font-label-caps text-label-caps rounded hover:bg-surface-container-highest transition-all"
           >
-            {closeLabel ?? t?.cancelExport ?? "Return to editing"}
+            {closeLabel ?? t.cancelExport}
           </button>
           {onConfirm && (
             <button
               onClick={onConfirm}
               className="px-4 py-2 bg-primary text-on-primary font-label-caps text-label-caps rounded hover:opacity-90 active:scale-95 transition-all shadow-sm"
             >
-              {confirmText ?? t?.confirmExport ?? "Export"}
+              {confirmText ?? t.confirmExport}
             </button>
           )}
         </div>

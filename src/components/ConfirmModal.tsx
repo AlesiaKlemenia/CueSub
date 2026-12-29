@@ -1,5 +1,6 @@
 import { Modal } from "@components/ui/Modal";
-import { FC, ReactNode } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC, type ReactNode } from "react";
 
 export interface ConfirmModalProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ export interface ConfirmModalProps {
   cancelText?: string;
   closeLabel?: string;
   isDestructive?: boolean;
+  t: TranslationSchema;
 }
 
 export const ConfirmModal: FC<ConfirmModalProps> = ({
@@ -19,25 +21,27 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
   onConfirm,
   title,
   message,
-  confirmText = "OK",
-  cancelText = "Cancel",
+  confirmText,
+  cancelText,
   closeLabel,
   isDestructive = false,
+  t,
 }) => {
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={title}
-      closeLabel={closeLabel}
+      closeLabel={closeLabel ?? t.close}
       maxWidthClassName="max-w-md"
+      t={t}
       footer={
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
             className="px-4 py-2 bg-surface-container-high text-on-surface font-label-caps text-label-caps rounded hover:bg-surface-container-highest transition-all"
           >
-            {cancelText}
+            {cancelText ?? t.cancel}
           </button>
           <button
             onClick={() => {
@@ -50,7 +54,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
                 : "bg-primary text-on-primary font-bold"
             }`}
           >
-            {confirmText}
+            {confirmText ?? t.ok}
           </button>
         </div>
       }

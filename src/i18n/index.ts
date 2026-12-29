@@ -1,5 +1,5 @@
 import { en } from "./locales/en";
-import { ru, TranslationSchema } from "./locales/ru";
+import { ru, type TranslationSchema } from "./locales/ru";
 
 export type Language = "ru" | "en";
 
@@ -10,10 +10,14 @@ export const translations: Record<Language, TranslationSchema> = {
 
 export type { TranslationSchema };
 
+export function isLanguage(value: unknown): value is Language {
+  return value === "ru" || value === "en";
+}
+
 export function detectSystemLanguage(): Language {
   try {
     const saved = localStorage.getItem("cuesub_lang");
-    if (saved === "ru" || saved === "en") {
+    if (isLanguage(saved)) {
       return saved;
     }
     const navLang = (

@@ -1,6 +1,6 @@
 import { ErrorBoundary } from "@components/ErrorBoundary";
 import { render, screen } from "@testing-library/react";
-import { JSX } from "react";
+import { type JSX } from "react";
 
 const CrashingComponent = (): JSX.Element => {
   throw new Error("Test render crash");

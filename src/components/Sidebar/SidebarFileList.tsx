@@ -1,8 +1,9 @@
 import { ConfirmModal } from "@components/ConfirmModal";
-import { SubtitleFile, SupportedEncoding } from "@types";
-import { TranslationSchema } from "@utils/i18n";
+import { type SubtitleFile, type SupportedEncoding } from "@types";
+import { isSupportedEncoding } from "@utils/encoding";
+import { type TranslationSchema } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
-import { ChangeEvent, FC, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, type FC, useMemo, useRef, useState } from "react";
 
 interface SidebarFileListProps {
   files: SubtitleFile[];
@@ -69,7 +70,11 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
           <span className="text-on-surface-variant text-[11px] font-label-caps">{t.encoding}</span>
           <select
             value={encoding}
-            onChange={(e) => onEncodingChange(e.target.value as SupportedEncoding)}
+            onChange={(e) => {
+              if (isSupportedEncoding(e.target.value)) {
+                onEncodingChange(e.target.value);
+              }
+            }}
             className="bg-surface-container-lowest border border-outline-variant text-on-surface text-[12px] font-mono-sm px-1.5 py-0.5 rounded focus:ring-0 focus:outline-none cursor-pointer"
           >
             <option value="utf-8">UTF-8</option>
@@ -93,11 +98,15 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
                   className={`group flex items-center justify-between rounded px-3 py-2 transition-all ${
                     isActive
                       ? "bg-surface-variant text-primary font-bold border-l-2 border-primary translate-x-1"
-                      : "text-on-surface-variant hover:bg-surface-container-high cursor-pointer"
+                      : "text-on-surface-variant hover:bg-surface-container-high"
                   }`}
-                  onClick={() => onSwitchFile(file.id)}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => onSwitchFile(file.id)}
+                    aria-current={isActive ? "true" : undefined}
+                    className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
                     <FileText
                       size={16}
                       className={`flex-shrink-0 ${isActive ? "text-primary" : "text-outline"}`}
@@ -105,13 +114,14 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
                     <span className="font-label-caps text-label-caps truncate text-left">
                       {file.name}
                     </span>
-                  </div>
+                  </button>
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       setDeleteFileTargetId(file.id);
                     }}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-on-surface-variant hover:text-error transition-all rounded hover:bg-surface-container-lowest"
+                    className="opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 p-1 text-on-surface-variant hover:text-error transition-all rounded hover:bg-surface-container-lowest"
                     title={t.removeFile}
                     aria-label={t.removeFile}
                   >
@@ -150,6 +160,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
         cancelText={t.cancel}
         closeLabel={t.close}
         isDestructive={true}
+        t={t}
       />
 
       <ConfirmModal
@@ -162,6 +173,7 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
         cancelText={t.cancel}
         closeLabel={t.close}
         isDestructive={true}
+        t={t}
       />
     </>
   );

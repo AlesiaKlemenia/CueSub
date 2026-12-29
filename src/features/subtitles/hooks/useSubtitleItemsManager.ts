@@ -1,8 +1,14 @@
-import { SubtitleFile, SubtitleItem, ValidationRulesConfig } from "@types";
-import { calculateStatus } from "@utils/validation";
-import { Dispatch, SetStateAction, useCallback, useEffect, useRef } from "react";
+import {
+  type SubtitleEditorPatch,
+  type SubtitleFile,
+  type SubtitleItem,
+  type ValidationRulesConfig,
+} from "@types";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef } from "react";
 
-import { transitionStatus } from "../utils/statusFsm";
+import { clearTagsInItems } from "../utils/clearTags";
+import { getRangeIds } from "../utils/rangeSelection";
+import { resolveStatus, transitionStatus } from "../utils/statusFsm";
 
 export interface UseSubtitleItemsManagerParams {
   activeFileId: string | null;
@@ -11,19 +17,36 @@ export interface UseSubtitleItemsManagerParams {
 }
 
 export interface UseSubtitleItemsManagerReturn {
-  handleToggleStatus: (id: string, selectedItemIds: string[], isShift?: boolean) => void;
+  handleToggleStatus: (
+    id: string,
+    selectedItemIds: string[],
+    isShift?: boolean,
+    visibleItems?: SubtitleItem[]
+  ) => void;
   handleConfirmRow: (id: string, selectedItemIds: string[]) => void;
   handleIgnoreRow: (id: string, selectedItemIds: string[]) => void;
-  handleSaveEditor: (
-    updatedItem: SubtitleItem,
-    activeItem: SubtitleItem | null,
-    selectedItemIds: string[]
-  ) => void;
+  handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
+  handleClearTags: (targetIds: string[]) => void;
 }
 
-/** Type-safe field copy helper avoiding `as any` casts */
-function copyField<T extends object, K extends keyof T>(target: T, source: T, key: K): void {
-  target[key] = source[key];
+/** Fields that affect validation rules; changing them resets a manual decision. */
+const RULE_FIELDS: ReadonlySet<keyof SubtitleEditorPatch> = new Set<keyof SubtitleEditorPatch>([
+  "style",
+  "actor",
+  "effect",
+  "content",
+]);
+
+/** Type-safe patch field assignment avoiding `any` casts */
+function assignPatchField<K extends keyof SubtitleEditorPatch>(
+  target: SubtitleItem,
+  patch: SubtitleEditorPatch,
+  key: K
+): void {
+  const value = patch[key];
+  if (value !== undefined) {
+    target[key] = value;
+  }
 }
 
 export function useSubtitleItemsManager({
@@ -32,139 +55,158 @@ export function useSubtitleItemsManager({
   validationConfig,
 }: UseSubtitleItemsManagerParams): UseSubtitleItemsManagerReturn {
   const lastToggledIdRef = useRef<string | null>(null);
+  const activeFileIdRef = useRef(activeFileId);
+  const validationConfigRef = useRef(validationConfig);
+
+  useEffect(() => {
+    activeFileIdRef.current = activeFileId;
+  }, [activeFileId]);
+
+  useEffect(() => {
+    validationConfigRef.current = validationConfig;
+  }, [validationConfig]);
 
   useEffect(() => {
     lastToggledIdRef.current = null;
   }, [activeFileId]);
 
   const handleToggleStatus = useCallback(
-    (id: string, selectedItemIds: string[], isShift?: boolean) => {
-      if (!activeFileId) return;
+    (id: string, selectedItemIds: string[], isShift?: boolean, visibleItems?: SubtitleItem[]) => {
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId) return;
+      // Capture before the state updater runs: React may invoke it lazily, after the ref advances.
+      const previousToggledId = lastToggledIdRef.current;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
+          if (file.id !== currentActiveFileId) return file;
 
-          const currentIndex = file.items.findIndex((item) => item.id === id);
-          const targetItem = file.items[currentIndex];
+          const targetItem = file.items.find((item) => item.id === id);
           if (!targetItem) return file;
 
-          const targetStatus = transitionStatus(targetItem, "TOGGLE");
-
           const isTargetSelected = selectedItemIds.includes(id);
+          let targetIds: string[];
 
           if (isTargetSelected && selectedItemIds.length > 1) {
-            const updatedItems = file.items.map((item) => {
-              if (selectedItemIds.includes(item.id)) {
-                return { ...item, status: targetStatus };
-              }
-              return item;
-            });
-            return { ...file, items: updatedItems };
-          }
-
-          const lastIndex = lastToggledIdRef.current
-            ? file.items.findIndex((item) => item.id === lastToggledIdRef.current)
-            : -1;
-
-          if (isShift && lastIndex !== -1 && currentIndex !== lastIndex) {
-            const start = Math.min(currentIndex, lastIndex);
-            const end = Math.max(currentIndex, lastIndex);
-
-            const updatedItems = file.items.map((item, idx) => {
-              if (idx >= start && idx <= end) {
-                return { ...item, status: targetStatus };
-              }
-              return item;
-            });
-
-            return { ...file, items: updatedItems };
+            targetIds = selectedItemIds;
+          } else if (isShift && previousToggledId) {
+            const rangeSource = visibleItems ?? file.items;
+            const rangeIds = getRangeIds(rangeSource, previousToggledId, id);
+            targetIds = rangeIds.length > 0 ? rangeIds : [id];
           } else {
-            const updatedItems = file.items.map((item) => {
-              if (item.id !== id) return item;
-              return { ...item, status: targetStatus };
-            });
-
-            return { ...file, items: updatedItems };
+            targetIds = [id];
           }
+
+          const targetIdSet = new Set(targetIds);
+          return {
+            ...file,
+            items: file.items.map((item) =>
+              targetIdSet.has(item.id) ? { ...item, ...transitionStatus(item, "TOGGLE") } : item
+            ),
+          };
         })
       );
       lastToggledIdRef.current = id;
     },
-    [activeFileId, setFiles]
+    [setFiles]
   );
 
   const handleConfirmRow = useCallback(
     (id: string, selectedItemIds: string[]) => {
-      if (!activeFileId) return;
-      const targets = selectedItemIds.includes(id) ? selectedItemIds : [id];
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId) return;
+      const targets = new Set(selectedItemIds.includes(id) ? selectedItemIds : [id]);
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
+          if (file.id !== currentActiveFileId) return file;
           return {
             ...file,
-            items: file.items.map((item) => {
-              if (!targets.includes(item.id)) return item;
-              return { ...item, status: transitionStatus(item, "CONFIRM", validationConfig) };
-            }),
+            items: file.items.map((item) =>
+              targets.has(item.id) ? { ...item, ...transitionStatus(item, "CONFIRM") } : item
+            ),
           };
         })
       );
     },
-    [activeFileId, setFiles, validationConfig]
+    [setFiles]
   );
 
   const handleIgnoreRow = useCallback(
     (id: string, selectedItemIds: string[]) => {
-      if (!activeFileId) return;
-      const targets = selectedItemIds.includes(id) ? selectedItemIds : [id];
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId) return;
+      const targets = new Set(selectedItemIds.includes(id) ? selectedItemIds : [id]);
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
+          if (file.id !== currentActiveFileId) return file;
           return {
             ...file,
-            items: file.items.map((item) => {
-              if (!targets.includes(item.id)) return item;
-              return { ...item, status: transitionStatus(item, "IGNORE") };
-            }),
+            items: file.items.map((item) =>
+              targets.has(item.id) ? { ...item, ...transitionStatus(item, "IGNORE") } : item
+            ),
           };
         })
       );
     },
-    [activeFileId, setFiles]
+    [setFiles]
   );
 
   const handleSaveEditor = useCallback(
-    (updatedItem: SubtitleItem, activeItem: SubtitleItem | null, selectedItemIds: string[]) => {
-      if (!activeFileId || !activeItem) return;
-
-      // Collect ALL changed fields (not just the first one)
-      const changedFields = (Object.keys(updatedItem) as Array<keyof SubtitleItem>).filter(
-        (key) => updatedItem[key] !== activeItem[key]
-      );
-
-      if (changedFields.length === 0) return;
-
+    (sourceItemId: string, patch: SubtitleEditorPatch) => {
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId) return;
+      const currentValidationConfig = validationConfigRef.current;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
-          if (file.id !== activeFileId) return file;
-          return {
-            ...file,
-            items: file.items.map((item) => {
-              if (selectedItemIds.includes(item.id)) {
-                const updated = { ...item };
-                for (const field of changedFields) {
-                  copyField(updated, updatedItem, field);
-                }
-                const freshStatus = calculateStatus(updated, validationConfig);
-                return { ...updated, status: freshStatus };
+          if (file.id !== currentActiveFileId) return file;
+
+          let changed = false;
+          const updatedItems = file.items.map((item) => {
+            if (item.id !== sourceItemId) return item;
+
+            const changedFields = (Object.keys(patch) as Array<keyof SubtitleEditorPatch>).filter(
+              (key) => patch[key] !== undefined && patch[key] !== item[key]
+            );
+            if (changedFields.length === 0) return item;
+
+            const updated: SubtitleItem = { ...item };
+            let touchesRuleField = false;
+            for (const field of changedFields) {
+              assignPatchField(updated, patch, field);
+              if (RULE_FIELDS.has(field)) {
+                touchesRuleField = true;
               }
-              return item;
-            }),
-          };
+            }
+
+            if (touchesRuleField) {
+              updated.manualDecision = "none";
+              updated.status = resolveStatus(updated, currentValidationConfig);
+            }
+
+            changed = true;
+            return updated;
+          });
+
+          return changed ? { ...file, items: updatedItems } : file;
         })
       );
     },
-    [activeFileId, setFiles, validationConfig]
+    [setFiles]
+  );
+
+  const handleClearTags = useCallback(
+    (targetIds: string[]) => {
+      const currentActiveFileId = activeFileIdRef.current;
+      if (!currentActiveFileId || targetIds.length === 0) return;
+      const currentValidationConfig = validationConfigRef.current;
+      setFiles((prevFiles) =>
+        prevFiles.map((file) => {
+          if (file.id !== currentActiveFileId) return file;
+          const updatedItems = clearTagsInItems(file.items, targetIds, currentValidationConfig);
+          return updatedItems === file.items ? file : { ...file, items: updatedItems };
+        })
+      );
+    },
+    [setFiles]
   );
 
   return {
@@ -172,5 +214,6 @@ export function useSubtitleItemsManager({
     handleConfirmRow,
     handleIgnoreRow,
     handleSaveEditor,
+    handleClearTags,
   };
 }

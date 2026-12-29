@@ -1,12 +1,12 @@
-import { Language, TranslationSchema } from "@utils/i18n";
+import { type Language, type TranslationSchema } from "@utils/i18n";
 import { ChevronDown, FileCode, FileSpreadsheet, Globe, Layers, Moon, Sun } from "lucide-react";
-import { FC, useEffect, useRef, useState } from "react";
+import { type FC, useEffect, useRef, useState } from "react";
 
 export interface HeaderActionsProps {
   hasItems: boolean;
   onExport: () => void;
-  onExportAss?: () => void;
-  onExportCombined?: () => void;
+  onExportAss?: (() => void) | undefined;
+  onExportCombined?: (() => void) | undefined;
   lang: Language;
   onToggleLang: () => void;
   darkMode: boolean;
@@ -85,17 +85,17 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
       e.preventDefault();
       const nextIndex =
         currentIndex === -1 || currentIndex === itemsArray.length - 1 ? 0 : currentIndex + 1;
-      itemsArray[nextIndex].focus();
+      itemsArray[nextIndex]?.focus();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       const prevIndex = currentIndex <= 0 ? itemsArray.length - 1 : currentIndex - 1;
-      itemsArray[prevIndex].focus();
+      itemsArray[prevIndex]?.focus();
     } else if (e.key === "Home") {
       e.preventDefault();
-      itemsArray[0].focus();
+      itemsArray[0]?.focus();
     } else if (e.key === "End") {
       e.preventDefault();
-      itemsArray[itemsArray.length - 1].focus();
+      itemsArray[itemsArray.length - 1]?.focus();
     }
   };
 

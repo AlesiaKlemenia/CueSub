@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { SubtitleFile } from "@types";
+import { type SubtitleFile } from "@types";
 
 import { useSubtitleDerivedState } from "./useSubtitleDerivedState";
 
@@ -19,6 +19,7 @@ describe("useSubtitleDerivedState", () => {
         effect: "Banner",
         content: "Hello",
         status: "normal",
+        manualDecision: "none",
       },
       {
         id: "item-2",
@@ -30,6 +31,7 @@ describe("useSubtitleDerivedState", () => {
         effect: "Banner",
         content: "Sign text",
         status: "confirmed_sign",
+        manualDecision: "none",
       },
       {
         id: "item-3",
@@ -41,6 +43,7 @@ describe("useSubtitleDerivedState", () => {
         effect: "",
         content: "Alice again",
         status: "normal",
+        manualDecision: "none",
       },
     ],
   };

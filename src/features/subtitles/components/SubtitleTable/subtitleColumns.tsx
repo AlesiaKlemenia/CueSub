@@ -1,6 +1,6 @@
-import { ColumnDef } from "@tanstack/react-table";
-import { SubtitleItem, ValidationRulesConfig } from "@types";
-import { TranslationSchema } from "@utils/i18n";
+import { type ColumnDef } from "@tanstack/react-table";
+import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
 
 import { TableActionsCell } from "./TableActionsCell";
 import { TableCheckboxCell } from "./TableCheckboxCell";
@@ -12,6 +12,44 @@ export interface ColumnVisibility {
   hasActor: boolean;
   hasEffect: boolean;
   hasContent: boolean;
+}
+
+const hasValue = (value: unknown): boolean =>
+  value !== undefined && value !== null && String(value).trim() !== "";
+
+/**
+ * Computes all column visibility flags in a single pass over the items.
+ */
+export function computeColumnVisibility(items: readonly SubtitleItem[]): ColumnVisibility {
+  const visibility: ColumnVisibility = {
+    hasStartTime: false,
+    hasEndTime: false,
+    hasStyle: false,
+    hasActor: false,
+    hasEffect: false,
+    hasContent: false,
+  };
+
+  for (const item of items) {
+    if (!visibility.hasStartTime && hasValue(item.startTime)) visibility.hasStartTime = true;
+    if (!visibility.hasEndTime && hasValue(item.endTime)) visibility.hasEndTime = true;
+    if (!visibility.hasStyle && hasValue(item.style)) visibility.hasStyle = true;
+    if (!visibility.hasActor && hasValue(item.actor)) visibility.hasActor = true;
+    if (!visibility.hasEffect && hasValue(item.effect)) visibility.hasEffect = true;
+    if (!visibility.hasContent && hasValue(item.content)) visibility.hasContent = true;
+    if (
+      visibility.hasStartTime &&
+      visibility.hasEndTime &&
+      visibility.hasStyle &&
+      visibility.hasActor &&
+      visibility.hasEffect &&
+      visibility.hasContent
+    ) {
+      break;
+    }
+  }
+
+  return visibility;
 }
 
 interface BuildColumnsParams {
@@ -42,7 +80,9 @@ export function buildSubtitleColumns({
     minSize: 40,
     maxSize: 40,
     enableResizing: false,
-    cell: ({ row }) => <TableCheckboxCell item={row.original} onToggleStatus={onToggleStatus} />,
+    cell: ({ row }) => (
+      <TableCheckboxCell item={row.original} onToggleStatus={onToggleStatus} t={t} />
+    ),
   });
 
   if (columnVisibility.hasStartTime) {
@@ -111,7 +151,7 @@ export function buildSubtitleColumns({
       header: t.content,
       size: 500,
       minSize: 150,
-      // Cell renderer intentionally omitted — MemoizedTableRow handles content rendering directly
+      // Cell renderer intentionally omitted — VirtualTableRow handles content rendering directly
     });
   }
 

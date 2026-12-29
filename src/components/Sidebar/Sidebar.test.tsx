@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleFile } from "@types";
+import { type SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 
-import { Sidebar } from "./Sidebar";
+import { Sidebar, type SidebarProps } from "./Sidebar";
 
 jest.mock("lucide-react", () => ({
   FileText: () => <span data-testid="file-text-icon" />,
@@ -33,27 +33,29 @@ describe("Sidebar", () => {
   const mockOnClose = jest.fn();
   const mockOnEncodingChange = jest.fn();
 
+  const createProps = (overrides: Partial<SidebarProps> = {}): SidebarProps => ({
+    files: mockFiles,
+    activeFileId: "file-1",
+    encoding: "utf-8",
+    onSwitchFile: mockOnSwitchFile,
+    onUploadFiles: mockOnUploadFiles,
+    onDeleteFile: mockOnDeleteFile,
+    onClearAllFiles: mockOnClearAllFiles,
+    onOpenSettings: mockOnOpenSettings,
+    onClose: mockOnClose,
+    isDraggingGlobal: false,
+    onEncodingChange: mockOnEncodingChange,
+    width: 280,
+    t: translations.ru,
+    ...overrides,
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
   it("renders backdrop and calls onClose when backdrop is clicked", () => {
-    render(
-      <Sidebar
-        files={mockFiles}
-        activeFileId="file-1"
-        encoding="utf-8"
-        onSwitchFile={mockOnSwitchFile}
-        onUploadFiles={mockOnUploadFiles}
-        onDeleteFile={mockOnDeleteFile}
-        onClearAllFiles={mockOnClearAllFiles}
-        onOpenSettings={mockOnOpenSettings}
-        onClose={mockOnClose}
-        onEncodingChange={mockOnEncodingChange}
-        width={280}
-        t={translations.ru}
-      />
-    );
+    render(<Sidebar {...createProps()} />);
 
     const backdrop = screen.getByTestId("sidebar-backdrop");
     expect(backdrop).toBeInTheDocument();
@@ -63,65 +65,54 @@ describe("Sidebar", () => {
   });
 
   it("calls onClose when Escape key is pressed", () => {
-    render(
-      <Sidebar
-        files={mockFiles}
-        activeFileId="file-1"
-        encoding="utf-8"
-        onSwitchFile={mockOnSwitchFile}
-        onUploadFiles={mockOnUploadFiles}
-        onDeleteFile={mockOnDeleteFile}
-        onClearAllFiles={mockOnClearAllFiles}
-        onOpenSettings={mockOnOpenSettings}
-        onClose={mockOnClose}
-        onEncodingChange={mockOnEncodingChange}
-        width={280}
-        t={translations.ru}
-      />
-    );
+    render(<Sidebar {...createProps()} />);
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 
-  it("handles drag enter, drag leave, and drop events on sidebar", () => {
+  it("does not call onClose on Escape when a dialog is open", () => {
     render(
-      <Sidebar
-        files={mockFiles}
-        activeFileId="file-1"
-        encoding="utf-8"
-        onSwitchFile={mockOnSwitchFile}
-        onUploadFiles={mockOnUploadFiles}
-        onDeleteFile={mockOnDeleteFile}
-        onClearAllFiles={mockOnClearAllFiles}
-        onOpenSettings={mockOnOpenSettings}
-        onClose={mockOnClose}
-        onEncodingChange={mockOnEncodingChange}
-        width={280}
-        t={translations.ru}
-      />
+      <>
+        <Sidebar {...createProps()} />
+        <div role="dialog" aria-modal="true">
+          <button>Dialog action</button>
+        </div>
+      </>
+    );
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(mockOnClose).not.toHaveBeenCalled();
+  });
+
+  it("highlights the sidebar only from the isDraggingGlobal prop", () => {
+    const { rerender } = render(<Sidebar {...createProps()} />);
+    const aside = screen.getByRole("complementary");
+    expect(aside).toHaveStyle({ width: "280px" });
+    expect(aside.className).not.toContain("ring-primary");
+
+    rerender(<Sidebar {...createProps({ isDraggingGlobal: true })} />);
+    expect(screen.getByRole("complementary").className).toContain("ring-primary");
+  });
+
+  it("does not attach its own drop handlers; drop bubbles and uploads once via the parent", () => {
+    const parentOnDrop = jest.fn((e: React.DragEvent<HTMLDivElement>) => {
+      mockOnUploadFiles(e.dataTransfer.files);
+    });
+
+    render(
+      <div onDrop={parentOnDrop}>
+        <Sidebar {...createProps()} />
+      </div>
     );
 
     const aside = screen.getByRole("complementary");
-    expect(aside).toHaveStyle({ width: "280px" });
-
-    // Drag enter
-    fireEvent.dragEnter(aside, {
-      dataTransfer: { items: [{ kind: "file" }] },
-    });
-
-    // Drag over
-    fireEvent.dragOver(aside);
-
-    // Drag leave
-    fireEvent.dragLeave(aside);
-
-    // Drop
     const file = new File(["content"], "drop.srt", { type: "text/plain" });
     fireEvent.drop(aside, {
       dataTransfer: { files: [file] },
     });
 
-    expect(mockOnUploadFiles).toHaveBeenCalled();
+    expect(parentOnDrop).toHaveBeenCalledTimes(1);
+    expect(mockOnUploadFiles).toHaveBeenCalledTimes(1);
   });
 });

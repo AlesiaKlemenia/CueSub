@@ -1,8 +1,8 @@
-import { SubtitleItem, ValidationRulesConfig } from "@types";
-import { TranslationSchema } from "@utils/i18n";
+import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
 import { getValidationReasons } from "@utils/validation";
 import { AlertTriangle, CheckCircle, EyeOff, XCircle } from "lucide-react";
-import { FC, memo } from "react";
+import { type FC, memo } from "react";
 
 interface TableActionsCellProps {
   item: SubtitleItem;
@@ -19,6 +19,7 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
 
     if (effectiveStatus === "suspected") {
       const reasons = getValidationReasons(item, validationConfig, t);
+      const reasonsText = reasons.length > 0 ? reasons.join("\n") : t.defaultValidationCheckTooltip;
       return (
         <div className="flex items-center gap-1">
           <button
@@ -49,12 +50,15 @@ export const TableActionsCell: FC<TableActionsCellProps> = memo(
           >
             <EyeOff size={15} />
           </button>
-          <div
-            className="p-1 text-tertiary cursor-help"
-            title={reasons.length > 0 ? reasons.join("\n") : t.defaultValidationCheckTooltip}
+          <span
+            role="img"
+            tabIndex={0}
+            aria-label={reasonsText}
+            title={reasonsText}
+            className="p-1 text-tertiary cursor-help rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <AlertTriangle size={15} />
-          </div>
+            <AlertTriangle size={15} aria-hidden="true" />
+          </span>
         </div>
       );
     }

@@ -2,51 +2,20 @@ import { ErrorBoundary } from "@components/ErrorBoundary";
 import { SubtitleEditor } from "@components/SubtitleEditor";
 import { SIDEBAR_WIDTH } from "@constants";
 import { SubtitleTableContainer } from "@features/subtitles/components/SubtitleTableContainer";
-import { useSubtitles } from "@features/subtitles/context/SubtitleContext";
-import { TranslationSchema } from "@utils/i18n";
-import { FC, useCallback } from "react";
+import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
+import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
+import { type TranslationSchema } from "@utils/i18n";
+import { type FC } from "react";
 
 export interface AppWorkspaceProps {
   sidebarVisible: boolean;
   t: TranslationSchema;
   handleExport: () => void;
-  handleClearAllTags: () => void;
 }
 
-export const AppWorkspace: FC<AppWorkspaceProps> = ({
-  sidebarVisible,
-  t,
-  handleExport,
-  handleClearAllTags,
-}) => {
-  const {
-    activeFile,
-    activeFileId,
-    activeItem,
-    selectedItemId,
-    selectedItemIds,
-    anchorItemId,
-    isAssFile,
-    validationConfig,
-    statusSort,
-    availableStyles,
-    availableActors,
-    availableEffects,
-    setStatusSort,
-    setSelectedItemId,
-    setSelectedItemIds,
-    handleSaveEditor,
-    handleDeleteFile,
-    handleRowMouseDown,
-    handleRowMouseEnter,
-    handleToggleStatus,
-    handleConfirmRow,
-    handleIgnoreRow,
-  } = useSubtitles();
-
-  const handleClearStatusSort = useCallback(() => {
-    setStatusSort(null);
-  }, [setStatusSort]);
+export const AppWorkspace: FC<AppWorkspaceProps> = ({ sidebarVisible, t, handleExport }) => {
+  const { activeFileId } = useSubtitleData();
+  const { handleDeleteFile } = useSubtitleActions();
 
   return (
     <ErrorBoundary
@@ -100,38 +69,8 @@ export const AppWorkspace: FC<AppWorkspaceProps> = ({
         }
         className="flex-1 flex flex-col overflow-hidden h-full ml-0 md:ml-[var(--sidebar-offset)] transition-[margin] duration-200"
       >
-        <SubtitleEditor
-          item={activeItem}
-          onSave={handleSaveEditor}
-          onClearTags={handleClearAllTags}
-          availableStyles={availableStyles}
-          availableActors={availableActors}
-          availableEffects={availableEffects}
-          isAssFile={isAssFile}
-          hasActiveFile={!!activeFileId}
-          t={t}
-        />
-
-        <SubtitleTableContainer
-          activeFile={activeFile}
-          statusSort={statusSort}
-          onClearStatusSort={handleClearStatusSort}
-          selectedItemId={selectedItemId}
-          selectedItemIds={selectedItemIds}
-          anchorItemId={anchorItemId}
-          handleExport={handleExport}
-          handleClearAllTags={handleClearAllTags}
-          setSelectedItemId={setSelectedItemId}
-          setSelectedItemIds={setSelectedItemIds}
-          isAssFile={isAssFile}
-          validationConfig={validationConfig}
-          t={t}
-          onRowMouseDown={handleRowMouseDown}
-          onRowMouseEnter={handleRowMouseEnter}
-          onToggleStatus={handleToggleStatus}
-          onConfirmRow={handleConfirmRow}
-          onIgnoreRow={handleIgnoreRow}
-        />
+        <SubtitleEditor t={t} />
+        <SubtitleTableContainer handleExport={handleExport} t={t} />
       </main>
     </ErrorBoundary>
   );

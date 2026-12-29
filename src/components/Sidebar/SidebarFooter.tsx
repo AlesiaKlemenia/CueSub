@@ -1,6 +1,6 @@
-import { TranslationSchema } from "@utils/i18n";
+import { type TranslationSchema } from "@utils/i18n";
 import { HelpCircle, Settings } from "lucide-react";
-import { FC } from "react";
+import { type FC } from "react";
 
 interface SidebarFooterProps {
   onOpenSettings: () => void;

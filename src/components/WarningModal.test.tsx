@@ -16,7 +16,14 @@ describe("WarningModal", () => {
   });
 
   test("does not render when isOpen is false", () => {
-    render(<WarningModal isOpen={false} onClose={onClose} message="Test warning message" />);
+    render(
+      <WarningModal
+        isOpen={false}
+        onClose={onClose}
+        message="Test warning message"
+        t={translations.en}
+      />
+    );
     expect(screen.queryByText("Test warning message")).not.toBeInTheDocument();
   });
 
@@ -39,7 +46,13 @@ describe("WarningModal", () => {
 
   test("calls onClose when close button is clicked", () => {
     render(
-      <WarningModal isOpen={true} onClose={onClose} message="Warning text" closeLabel="Dismiss" />
+      <WarningModal
+        isOpen={true}
+        onClose={onClose}
+        message="Warning text"
+        closeLabel="Dismiss"
+        t={translations.en}
+      />
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
@@ -55,11 +68,28 @@ describe("WarningModal", () => {
         message="Proceed with warning?"
         confirmText="Proceed"
         closeLabel="Cancel"
+        t={translations.en}
       />
     );
 
     expect(screen.getByRole("button", { name: "Proceed" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Proceed" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  test("falls back to localized texts from t", () => {
+    render(
+      <WarningModal
+        isOpen={true}
+        onClose={onClose}
+        onConfirm={onConfirm}
+        message="Text"
+        t={translations.ru}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: translations.ru.warningTitle })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: translations.ru.cancelExport })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: translations.ru.confirmExport })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
-import { detectSystemLanguage, Language, translations, TranslationSchema } from "@utils/i18n";
-import { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
+import { useI18n } from "@i18n/I18nContext";
+import { type Language, type TranslationSchema } from "@utils/i18n";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useState } from "react";
 
 export interface UseAppLayoutStateReturn {
   lang: Language;
@@ -14,7 +15,7 @@ export interface UseAppLayoutStateReturn {
 }
 
 export function useAppLayoutState(): UseAppLayoutStateReturn {
-  const [lang, setLang] = useState<Language>(() => detectSystemLanguage());
+  const { lang, t, toggleLang: handleToggleLang } = useI18n();
   const [darkMode, setDarkMode] = useState(() => {
     try {
       const saved = localStorage.getItem("cuesub_dark_mode");
@@ -27,33 +28,16 @@ export function useAppLayoutState(): UseAppLayoutStateReturn {
   const [sidebarVisible, setSidebarVisible] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const t = translations[lang];
-
-  const handleToggleLang = useCallback(() => {
-    setLang((prevLang) => {
-      const nextLang = prevLang === "ru" ? "en" : "ru";
-      try {
-        localStorage.setItem("cuesub_lang", nextLang);
-      } catch (e) {
-        console.error(e);
-      }
-      return nextLang;
-    });
-  }, []);
-
   const handleToggleTheme = useCallback(() => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("cuesub_dark_mode", String(next));
-      } catch (e) {
-        console.error(e);
-      }
-      return next;
-    });
+    setDarkMode((prev) => !prev);
   }, []);
 
   useEffect(() => {
+    try {
+      localStorage.setItem("cuesub_dark_mode", String(darkMode));
+    } catch (e) {
+      console.error(e);
+    }
     const root = window.document.documentElement;
     if (darkMode) {
       root.classList.add("dark");

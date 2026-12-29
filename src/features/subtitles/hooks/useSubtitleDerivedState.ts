@@ -1,4 +1,5 @@
-import { SubtitleFile, SubtitleItem } from "@types";
+import { type SubtitleFile, type SubtitleItem } from "@types";
+import { getExtension } from "@utils/fileExtension";
 import { useMemo } from "react";
 
 export interface UseSubtitleDerivedStateReturn {
@@ -8,6 +9,11 @@ export interface UseSubtitleDerivedStateReturn {
   availableEffects: string[];
   isAssFile: boolean;
 }
+
+const isNonEmptyString = (value: string): value is string => Boolean(value);
+
+const collectUniqueValues = (values: string[]): string[] =>
+  Array.from(new Set(values.filter(isNonEmptyString)));
 
 export function useSubtitleDerivedState(
   activeFile: SubtitleFile | null,
@@ -20,24 +26,21 @@ export function useSubtitleDerivedState(
 
   const availableStyles = useMemo(() => {
     if (!activeFile) return [];
-    const styles = activeFile.items.map((i) => i.style).filter(Boolean) as string[];
-    return Array.from(new Set(styles));
+    return collectUniqueValues(activeFile.items.map((i) => i.style));
   }, [activeFile]);
 
   const availableActors = useMemo(() => {
     if (!activeFile) return [];
-    const actors = activeFile.items.map((i) => i.actor).filter(Boolean) as string[];
-    return Array.from(new Set(actors));
+    return collectUniqueValues(activeFile.items.map((i) => i.actor));
   }, [activeFile]);
 
   const availableEffects = useMemo(() => {
     if (!activeFile) return [];
-    const effects = activeFile.items.map((i) => i.effect).filter(Boolean) as string[];
-    return Array.from(new Set(effects));
+    return collectUniqueValues(activeFile.items.map((i) => i.effect));
   }, [activeFile]);
 
   const isAssFile = useMemo(
-    () => activeFile?.name.toLowerCase().endsWith(".ass") || false,
+    () => (activeFile ? getExtension(activeFile.name) === ".ass" : false),
     [activeFile]
   );
 

@@ -1,6 +1,6 @@
-import { TranslationSchema } from "@utils/i18n";
+import { type TranslationSchema } from "@utils/i18n";
 import { X } from "lucide-react";
-import { FC, ReactNode, useEffect, useId, useRef } from "react";
+import { type FC, type ReactNode, useEffect, useId, useRef } from "react";
 
 export interface ModalProps {
   isOpen: boolean;
@@ -11,7 +11,7 @@ export interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   closeLabel?: string;
-  t?: TranslationSchema;
+  t: TranslationSchema;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -32,13 +32,34 @@ export const Modal: FC<ModalProps> = ({
   const titleId = title ? generatedTitleId : undefined;
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (!isOpen) return;
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
+  // Remember what was focused before opening and restore it on close/unmount.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
+
+    return () => {
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        previouslyFocused.focus();
+      }
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -54,6 +75,10 @@ export const Modal: FC<ModalProps> = ({
 
         const firstElement = focusableElements[0];
         const lastElement = focusableElements[focusableElements.length - 1];
+        if (!firstElement || !lastElement) {
+          e.preventDefault();
+          return;
+        }
 
         if (e.shiftKey) {
           if (
@@ -79,7 +104,7 @@ export const Modal: FC<ModalProps> = ({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   // Autofocus close button or first focusable element when modal opens
   useEffect(() => {
@@ -142,7 +167,7 @@ export const Modal: FC<ModalProps> = ({
             <button
               ref={closeButtonRef}
               onClick={onClose}
-              aria-label={closeLabel ?? t?.close ?? "Close"}
+              aria-label={closeLabel ?? t.close}
               className="text-on-surface-variant hover:text-on-surface transition-colors p-1 hover:bg-surface-container-high rounded"
             >
               <X size={18} />

@@ -1,12 +1,13 @@
 import {
-  StatusSort,
-  SubtitleFile,
-  SubtitleItem,
-  SupportedEncoding,
-  ValidationRulesConfig,
+  type StatusSort,
+  type SubtitleEditorPatch,
+  type SubtitleFile,
+  type SubtitleItem,
+  type SupportedEncoding,
+  type ValidationRulesConfig,
 } from "@types";
-import { TranslationSchema } from "@utils/i18n";
-import { Dispatch, SetStateAction, useState } from "react";
+import { type TranslationSchema } from "@utils/i18n";
+import { type Dispatch, type SetStateAction, useState } from "react";
 
 import { useFileStore } from "./useFileStore";
 import { useSubtitleItemsManager } from "./useSubtitleItemsManager";
@@ -22,7 +23,6 @@ export interface UseSubtitleFilesReturn {
   fileErrorMsg: string;
   fileWarningModal: { isOpen: boolean; title: string; message: string } | null;
   isUploading: boolean;
-  isReencoding: boolean;
   setEncoding: (enc: SupportedEncoding) => void;
   setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
@@ -34,20 +34,22 @@ export interface UseSubtitleFilesReturn {
   handleDeleteFile: (id: string) => void;
   handleSwitchFile: (id: string) => void;
   handleClearAllFiles: () => void;
-  handleToggleStatus: (id: string, selectedItemIds: string[], isShift?: boolean) => void;
+  handleToggleStatus: (
+    id: string,
+    selectedItemIds: string[],
+    isShift?: boolean,
+    visibleItems?: SubtitleItem[]
+  ) => void;
   handleConfirmRow: (id: string, selectedItemIds: string[]) => void;
   handleIgnoreRow: (id: string, selectedItemIds: string[]) => void;
-  handleSaveEditor: (
-    updatedItem: SubtitleItem,
-    activeItem: SubtitleItem | null,
-    selectedItemIds: string[]
-  ) => void;
+  handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
+  handleClearTags: (targetIds: string[]) => void;
 }
 
 export function useSubtitleFiles(
   validationConfig: ValidationRulesConfig,
   onResetSelection: () => void,
-  t?: TranslationSchema
+  t: TranslationSchema
 ): UseSubtitleFilesReturn {
   const [fileWarningModal, setFileWarningModal] = useState<{
     isOpen: boolean;
@@ -69,7 +71,6 @@ export function useSubtitleFiles(
     setFileErrorMsg,
     isUploading,
     setIsUploading,
-    isReencoding,
     handleDeleteFile,
     handleSwitchFile,
     handleClearAllFiles,
@@ -88,12 +89,17 @@ export function useSubtitleFiles(
     t,
   });
 
-  const { handleToggleStatus, handleConfirmRow, handleIgnoreRow, handleSaveEditor } =
-    useSubtitleItemsManager({
-      activeFileId,
-      setFiles,
-      validationConfig,
-    });
+  const {
+    handleToggleStatus,
+    handleConfirmRow,
+    handleIgnoreRow,
+    handleSaveEditor,
+    handleClearTags,
+  } = useSubtitleItemsManager({
+    activeFileId,
+    setFiles,
+    validationConfig,
+  });
 
   return {
     files,
@@ -105,7 +111,6 @@ export function useSubtitleFiles(
     fileErrorMsg,
     fileWarningModal,
     isUploading,
-    isReencoding,
     setEncoding,
     setStatusSort,
     setFileErrorMsg,
@@ -119,5 +124,6 @@ export function useSubtitleFiles(
     handleConfirmRow,
     handleIgnoreRow,
     handleSaveEditor,
+    handleClearTags,
   };
 }

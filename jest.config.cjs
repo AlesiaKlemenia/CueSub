@@ -19,7 +19,7 @@ module.exports = {
     "^.+\\.(ts|tsx)$": [
       "ts-jest",
       {
-        tsconfig: "tsconfig.app.json",
+        tsconfig: "tsconfig.test.json",
       },
     ],
   },

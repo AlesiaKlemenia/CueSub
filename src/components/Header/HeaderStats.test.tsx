@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleItem } from "@types";
+import { type SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 
 import { HeaderStats } from "./HeaderStats";
@@ -15,6 +15,7 @@ const mockItems: SubtitleItem[] = [
     effect: "",
     content: "Sign text",
     status: "confirmed_sign",
+    manualDecision: "none",
   },
   {
     id: "2",
@@ -26,6 +27,7 @@ const mockItems: SubtitleItem[] = [
     effect: "",
     content: "Suspected text",
     status: "suspected",
+    manualDecision: "none",
   },
   {
     id: "3",
@@ -37,6 +39,7 @@ const mockItems: SubtitleItem[] = [
     effect: "",
     content: "Normal text",
     status: "normal",
+    manualDecision: "none",
   },
 ];
 

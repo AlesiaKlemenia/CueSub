@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleFile } from "@types";
+import { type SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 
 import { SidebarFileList } from "./SidebarFileList";
@@ -53,7 +53,7 @@ describe("SidebarFileList", () => {
     );
 
     const deleteButtons = screen.getAllByTitle(translations.ru.removeFile);
-    fireEvent.click(deleteButtons[0]);
+    fireEvent.click(deleteButtons[0]!);
 
     // Modal is opened
     expect(screen.getByText(translations.ru.confirmDeleteFile)).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("SidebarFileList", () => {
     );
 
     const deleteButtons = screen.getAllByTitle(translations.ru.removeFile);
-    fireEvent.click(deleteButtons[0]);
+    fireEvent.click(deleteButtons[0]!);
 
     expect(screen.getByText(translations.ru.confirmDeleteFile)).toBeInTheDocument();
 
@@ -90,6 +90,33 @@ describe("SidebarFileList", () => {
 
     expect(mockOnDeleteFile).not.toHaveBeenCalled();
     expect(screen.queryByText(translations.ru.confirmDeleteFile)).not.toBeInTheDocument();
+  });
+
+  it("renders file rows as buttons and switches files on click", () => {
+    render(
+      <SidebarFileList
+        files={mockFiles}
+        activeFileId="file-1"
+        encoding="utf-8"
+        onSwitchFile={mockOnSwitchFile}
+        onUploadFiles={mockOnUploadFiles}
+        onDeleteFile={mockOnDeleteFile}
+        onClearAllFiles={mockOnClearAllFiles}
+        onEncodingChange={mockOnEncodingChange}
+        t={translations.ru}
+      />
+    );
+
+    const fileButton = screen.getByRole("button", { name: "test1.ass" });
+    expect(fileButton).toHaveAttribute("type", "button");
+    expect(fileButton).toHaveAttribute("aria-current", "true");
+    fireEvent.click(fileButton);
+    expect(mockOnSwitchFile).toHaveBeenCalledWith("file-1");
+
+    const deleteButton = screen.getAllByRole("button", { name: translations.ru.removeFile })[0]!;
+    expect(deleteButton.className).toContain("focus-visible:opacity-100");
+    expect(deleteButton.className).toContain("md:opacity-0");
+    expect(deleteButton.className).toContain("md:group-hover:opacity-100");
   });
 
   it("renders files sorted alphabetically by name", () => {
@@ -145,7 +172,7 @@ describe("SidebarFileList", () => {
       name: new RegExp(translations.ru.clearAllFiles, "i"),
     });
     // The button inside the modal footer
-    fireEvent.click(confirmButtons[confirmButtons.length - 1]);
+    fireEvent.click(confirmButtons[confirmButtons.length - 1]!);
 
     expect(mockOnClearAllFiles).toHaveBeenCalledTimes(1);
   });

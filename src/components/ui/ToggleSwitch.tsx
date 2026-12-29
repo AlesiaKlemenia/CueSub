@@ -1,4 +1,4 @@
-import { FC, InputHTMLAttributes } from "react";
+import { type FC, type InputHTMLAttributes } from "react";
 
 export interface ToggleSwitchProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -7,7 +7,7 @@ export interface ToggleSwitchProps extends Omit<
   checked: boolean;
   onChange?: (checked: boolean) => void;
   disabled?: boolean;
-  disabledTitle?: string;
+  disabledTitle?: string | undefined;
   label?: string;
   ariaLabel?: string;
   size?: "sm" | "md";

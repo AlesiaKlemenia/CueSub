@@ -1,4 +1,4 @@
-import { TranslationSchema } from "./ru";
+import { type TranslationSchema } from "./ru";
 
 export const en: TranslationSchema = {
   // Header
@@ -36,6 +36,7 @@ export const en: TranslationSchema = {
   confirmClearAll: "Are you sure you want to delete all files in the session?",
   cancel: "Cancel",
   delete: "Delete",
+  ok: "OK",
 
   // Landing Page
   dragDropTitle: "Drag & Drop Subtitles",
@@ -53,6 +54,7 @@ export const en: TranslationSchema = {
   effect: "Effect",
   content: "Content",
   clearTagsBtn: "Clear Tags (Ctrl+Alt+T)",
+  timecodeFormatError: "Format: HH:MM:SS.mmm",
   none: "(None)",
 
   // SubtitleTable
@@ -92,6 +94,12 @@ export const en: TranslationSchema = {
   warningNonStandardAssTitle: "Non-standard ASS File Structure",
   warningNonStandardAssDesc:
     'File "{name}" has a non-standard structure: missing "Format:" line in the [Events] section. CueSub applied standard v4+ column mapping, but field layout or styles might differ.',
+  warningInvalidAssFormatTitle: "Invalid ASS File Structure",
+  warningInvalidAssFormatDesc:
+    'File "{name}" has an invalid "Format:" line in the [Events] section: required Start, End, or Text columns are missing. Dialogue lines were skipped.',
+  warningMissingEventsTitle: "ASS File Missing [Events] Section",
+  warningMissingEventsDesc:
+    'File "{name}" does not contain an [Events] section. Subtitle events could not be found.',
   gotIt: "Got it",
   cancelExport: "Return to editing",
   confirmExport: "Export",
@@ -124,4 +132,5 @@ export const en: TranslationSchema = {
   reasonComment: "Line is a comment (Comment)",
   reasonTags: "Contains tags",
   signText: "Sign",
+  toggleSignStatus: "Toggle sign status",
 };

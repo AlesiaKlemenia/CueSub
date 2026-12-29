@@ -1,4 +1,11 @@
-export type SubtitleStatus = "normal" | "suspected" | "confirmed_sign";
+/** Status produced by validation rules only. Rules never produce "ignored". */
+export type RuleStatus = "normal" | "suspected" | "confirmed_sign";
+
+/** Effective status displayed for a subtitle item. */
+export type SubtitleStatus = RuleStatus | "ignored";
+
+/** Explicit user decision that takes precedence over validation rules. */
+export type ManualDecision = "none" | "confirmed_sign" | "ignored";
 
 export type StatusSort = "confirmed_sign" | "suspected" | null;
 
@@ -14,7 +21,13 @@ export interface SubtitleItem {
   effect: string;
   content: string;
   status: SubtitleStatus;
+  manualDecision: ManualDecision;
 }
+
+/** Editable fields sent from the subtitle editor to the state layer. */
+export type SubtitleEditorPatch = Partial<
+  Pick<SubtitleItem, "startTime" | "endTime" | "style" | "actor" | "effect" | "content">
+>;
 
 export interface ValidationRulesConfig {
   uppercaseOnly: boolean;

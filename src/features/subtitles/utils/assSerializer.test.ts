@@ -1,4 +1,4 @@
-import { SubtitleItem } from "@types";
+import { type SubtitleItem } from "@types";
 
 import { formatTimecodeToASS, serializeToASS } from "./assSerializer";
 
@@ -42,6 +42,7 @@ describe("assSerializer", () => {
           effect: "Banner",
           content: "Second Sign",
           status: "confirmed_sign",
+          manualDecision: "none",
         },
         {
           id: "1",
@@ -53,6 +54,7 @@ describe("assSerializer", () => {
           effect: "",
           content: "First Sign\nLine 2",
           status: "confirmed_sign",
+          manualDecision: "none",
         },
       ];
 
@@ -71,6 +73,30 @@ describe("assSerializer", () => {
       );
     });
 
+    it("sanitizes commas and line breaks in style, actor, effect and script title but not text commas", () => {
+      const items: SubtitleItem[] = [
+        {
+          id: "1",
+          index: 1,
+          startTime: "00:01:00.000",
+          endTime: "00:01:05.000",
+          style: "Sign,Bold\nAlt",
+          actor: "John,Doe\nLine",
+          effect: "Banner,Fade\r\nX",
+          content: "Hello, world\r\nLine 2",
+          status: "confirmed_sign",
+          manualDecision: "none",
+        },
+      ];
+
+      const result = serializeToASS(items, "My,Title\nFile.ass");
+
+      expect(result).toContain("Title: My Title File");
+      expect(result).toContain(
+        "Dialogue: 0,0:01:00.00,0:01:05.00,Sign Bold Alt,John Doe Line,0,0,0,Banner Fade X,Hello, world\\NLine 2"
+      );
+    });
+
     it("formats [Comment] items correctly as Comment: events", () => {
       const items: SubtitleItem[] = [
         {
@@ -83,6 +109,7 @@ describe("assSerializer", () => {
           effect: "[Comment] Note",
           content: "Comment text",
           status: "confirmed_sign",
+          manualDecision: "none",
         },
       ];
 

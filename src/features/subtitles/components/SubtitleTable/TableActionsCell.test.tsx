@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SubtitleItem, ValidationRulesConfig } from "@types";
+import { type SubtitleItem, type ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 
 import { TableActionsCell } from "./TableActionsCell";
@@ -30,18 +30,28 @@ describe("TableActionsCell", () => {
     effect: "",
     content: "SUSPECTED TEXT",
     status: "suspected",
+    manualDecision: "none",
   };
 
   const confirmedItem: SubtitleItem = {
     ...suspectedItem,
     id: "item-2",
     status: "confirmed_sign",
+    manualDecision: "none",
   };
 
   const normalItem: SubtitleItem = {
     ...suspectedItem,
     id: "item-3",
     status: "normal",
+    manualDecision: "none",
+  };
+
+  const ignoredItem: SubtitleItem = {
+    ...suspectedItem,
+    id: "item-4",
+    status: "ignored",
+    manualDecision: "ignored",
   };
 
   test("renders confirm and ignore buttons for suspected item", () => {
@@ -131,10 +141,40 @@ describe("TableActionsCell", () => {
     expect(onConfirmRow).toHaveBeenCalledWith("item-2");
   });
 
+  test("exposes validation reasons on a keyboard-focusable element", () => {
+    render(
+      <TableActionsCell
+        item={suspectedItem}
+        validationConfig={defaultConfig}
+        onConfirmRow={jest.fn()}
+        onIgnoreRow={jest.fn()}
+        t={ru}
+      />
+    );
+
+    const reasonIcon = screen.getByRole("img", { name: ru.reasonUppercase });
+    expect(reasonIcon).toHaveAttribute("tabindex", "0");
+    expect(reasonIcon).toHaveAttribute("title", ru.reasonUppercase);
+  });
+
   test("renders nothing for normal item", () => {
     const { container } = render(
       <TableActionsCell
         item={normalItem}
+        validationConfig={defaultConfig}
+        onConfirmRow={jest.fn()}
+        onIgnoreRow={jest.fn()}
+        t={ru}
+      />
+    );
+
+    expect(container.firstChild).toBeNull();
+  });
+
+  test("renders nothing for ignored item", () => {
+    const { container } = render(
+      <TableActionsCell
+        item={ignoredItem}
         validationConfig={defaultConfig}
         onConfirmRow={jest.fn()}
         onIgnoreRow={jest.fn()}

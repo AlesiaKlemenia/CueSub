@@ -2,6 +2,7 @@ import { downloadBlob } from "./downloadBlob";
 
 describe("downloadBlob", () => {
   beforeEach(() => {
+    jest.useFakeTimers();
     if (typeof window.URL.createObjectURL !== "function") {
       window.URL.createObjectURL = jest.fn();
     }
@@ -10,7 +11,11 @@ describe("downloadBlob", () => {
     }
   });
 
-  it("creates an anchor element with the correct href, download attribute, clicks it, and revokes object URL", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("creates an anchor element with the correct href, download attribute, clicks it, and revokes object URL after a delay", () => {
     const fakeUrl = "blob:http://localhost/12345";
     const createObjectURLSpy = jest.spyOn(window.URL, "createObjectURL").mockReturnValue(fakeUrl);
     const revokeObjectURLSpy = jest
@@ -45,6 +50,10 @@ describe("downloadBlob", () => {
     }
     expect(clicked).toBe(true);
     expect(removeChildSpy).toHaveBeenCalledWith(appendedElement);
+
+    // Revocation is deferred so the browser has time to start the download.
+    expect(revokeObjectURLSpy).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(100);
     expect(revokeObjectURLSpy).toHaveBeenCalledWith(fakeUrl);
 
     createObjectURLSpy.mockRestore();
@@ -54,7 +63,7 @@ describe("downloadBlob", () => {
     clickSpy.mockRestore();
   });
 
-  it("always calls revokeObjectURL even if an error occurs during DOM operations", () => {
+  it("always schedules revokeObjectURL even if an error occurs during DOM operations", () => {
     const fakeUrl = "blob:http://localhost/error-test";
     const createObjectURLSpy = jest.spyOn(window.URL, "createObjectURL").mockReturnValue(fakeUrl);
     const revokeObjectURLSpy = jest
@@ -71,6 +80,8 @@ describe("downloadBlob", () => {
       downloadBlob(blob, "error.txt");
     }).toThrow("Simulated DOM failure");
 
+    expect(revokeObjectURLSpy).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(100);
     expect(revokeObjectURLSpy).toHaveBeenCalledWith(fakeUrl);
 
     createObjectURLSpy.mockRestore();
