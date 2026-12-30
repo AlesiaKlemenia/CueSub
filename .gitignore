@@ -3,9 +3,5 @@ dist
 
 /.agents/
 .antigravityrules
-.env
-package-lock.json
-spec.md
 skills-lock.json
 /src/assets/
-/__mocks__/
