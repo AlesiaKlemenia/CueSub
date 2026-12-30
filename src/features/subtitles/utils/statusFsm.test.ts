@@ -45,6 +45,31 @@ describe("statusFsm", () => {
         "confirmed_sign"
       );
     });
+
+    it("keeps manual decisions above the new sign and credit rules", () => {
+      expect(
+        resolveStatus({
+          ...createItem("normal", "{\\i1}перевод{\\i0}", "ignored"),
+          style: "OP",
+        })
+      ).toBe("ignored");
+      expect(
+        resolveStatus({
+          ...createItem("normal", "{\\an8}", "confirmed_sign"),
+        })
+      ).toBe("confirmed_sign");
+      expect(
+        resolveStatus({
+          ...createItem("normal", "Hello", "none"),
+          style: "OP",
+        })
+      ).toBe("confirmed_sign");
+      expect(
+        resolveStatus({
+          ...createItem("normal", "{\\i1}перевод{\\i0}", "none"),
+        })
+      ).toBe("suspected");
+    });
   });
 
   describe("TOGGLE action", () => {

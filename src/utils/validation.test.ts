@@ -1,3 +1,5 @@
+import { translations } from "@utils/i18n";
+
 import { type SubtitleItem } from "../types";
 import {
   calculateStatus,
@@ -7,10 +9,90 @@ import {
   hasTags,
   isUppercase,
   matchRules,
+  type RuleField,
   stripTags,
 } from "./validation";
 
 type RuleCheckItem = Omit<SubtitleItem, "status" | "manualDecision">;
+
+const FIELDS: readonly RuleField[] = ["style", "actor", "effect"];
+
+const SIGN_KEYWORDS = [
+  "sign",
+  "signs",
+  "надпись",
+  "надписи",
+  "caption",
+  "название",
+  "кредитсы",
+  "credits",
+  "опенинг",
+  "эндинг",
+  "opening",
+  "ending",
+  "ani-reklama",
+  "carta",
+  "зачистка",
+] as const;
+
+const SIGN_NAMES = [
+  "Carver",
+  "Muraki-san",
+  "Inhesion",
+  "Ryuji",
+  "Amarillis",
+  "mystlab.ru",
+  "Weiss",
+  "matahata",
+  "Lulu",
+  "Minamikaze",
+  "YoruSub",
+] as const;
+
+const CREDIT_KEYWORDS = [
+  "перевод",
+  "переведено",
+  "сверка с японским",
+  "корректура",
+  "редакция",
+  "оформление",
+  "контроль качества",
+] as const;
+
+const OP_ED_POSITIVE = [
+  "OP",
+  "op",
+  "OP1",
+  "ED2",
+  "OP_sub",
+  "ED_sub",
+  "OP-1",
+  "ED-2",
+  "OP.1",
+  "ED.2",
+  "Scene-ED",
+  "op kara",
+  "ed kara",
+  "OP, ED",
+  "Text_OP",
+  "2ED",
+  "2ED2",
+  "Ed",
+] as const;
+
+const OP_ED_NEGATIVE = [
+  "Open",
+  "Red",
+  "Default",
+  "Edited",
+  "Edvard",
+  "Ophelia",
+  "Hope",
+  "EDITION",
+  "Red1",
+  "2Open",
+  "OpEn",
+] as const;
 
 const createItem = (overrides: Partial<RuleCheckItem> = {}): RuleCheckItem => ({
   id: "1",
@@ -24,11 +106,23 @@ const createItem = (overrides: Partial<RuleCheckItem> = {}): RuleCheckItem => ({
   ...overrides,
 });
 
+const fieldItem = (field: RuleField, value: string): RuleCheckItem => ({
+  ...createItem(),
+  [field]: value,
+});
+
+const capitalize = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
+
 describe("Validation Utility Functions", () => {
-  test("hasSignKeyword detects sign keywords case-insensitively", () => {
+  test("hasSignKeyword detects field sign rules case-insensitively", () => {
     expect(hasSignKeyword("Signs")).toBe(true);
     expect(hasSignKeyword("надпись_1")).toBe(true);
-    expect(hasSignKeyword("TEXT")).toBe(true);
+    expect(hasSignKeyword("Title Card")).toBe(true);
+    expect(hasSignKeyword("OP1")).toBe(true);
+    expect(hasSignKeyword("TEXT")).toBe(false);
+    expect(hasSignKeyword("текст")).toBe(false);
+    expect(hasSignKeyword("Subtitle")).toBe(false);
+    expect(hasSignKeyword("Open")).toBe(false);
     expect(hasSignKeyword("Dialogue")).toBe(false);
     expect(hasSignKeyword("")).toBe(false);
   });
@@ -57,44 +151,271 @@ describe("Validation Utility Functions", () => {
   });
 });
 
-describe("Status Calculation Engine", () => {
-  test("should classify as confirmed_sign if Style, Actor or Effect contains sign keywords", () => {
-    expect(calculateStatus(createItem({ style: "Default_Sign" }))).toBe("confirmed_sign");
-    expect(calculateStatus(createItem({ actor: "текст" }))).toBe("confirmed_sign");
-    expect(calculateStatus(createItem({ effect: "sign_fade" }))).toBe("confirmed_sign");
+describe("Field sign keywords (rule 1)", () => {
+  describe.each(SIGN_KEYWORDS)("keyword %s", (term) => {
+    test.each(FIELDS)("matches in %s case-insensitively and as a substring", (field) => {
+      const variants = [term, term.toUpperCase(), capitalize(term), `Scene_${term}_1`];
+
+      for (const value of variants) {
+        const item = fieldItem(field, value);
+        expect(calculateStatus(item)).toBe("confirmed_sign");
+        expect(matchRules(item)).toContainEqual({
+          ruleId: "signKeyword",
+          severity: "confirmed_sign",
+          field,
+          term,
+        });
+      }
+    });
+
+    test.each(FIELDS)("does not match unrelated dialogue in %s", (field) => {
+      expect(calculateStatus(fieldItem(field, "Dialogue"))).toBe("normal");
+    });
   });
 
-  test("should classify as suspected if uppercase is detected", () => {
-    expect(calculateStatus(createItem({ content: "HELLO WORLD" }))).toBe("suspected");
-    expect(calculateStatus(createItem({ content: "ПРИВЕТ" }))).toBe("suspected");
+  test.each(FIELDS)("Ani-reklama and CartA match as substrings in %s", (field) => {
+    for (const [value, term] of [
+      ["Ani-reklama", "ani-reklama"],
+      ["CartA", "carta"],
+    ] as const) {
+      const item = fieldItem(field, value);
+      expect(calculateStatus(item)).toBe("confirmed_sign");
+      expect(matchRules(item)).toContainEqual({
+        ruleId: "signKeyword",
+        severity: "confirmed_sign",
+        field,
+        term,
+      });
+    }
   });
 
-  test("should classify as suspected if tags are detected", () => {
-    expect(calculateStatus(createItem({ content: "{\\an8}Hello" }))).toBe("suspected");
-    expect(calculateStatus(createItem({ content: "<i>Hello</i>" }))).toBe("suspected");
+  test.each(FIELDS)("Opening and Ending match in %s", (field) => {
+    for (const value of ["Opening", "Ending", "opening_credits", "ending theme"]) {
+      expect(calculateStatus(fieldItem(field, value))).toBe("confirmed_sign");
+    }
   });
 
-  test("should classify as normal if no rules are violated", () => {
-    expect(calculateStatus(createItem({ content: "Hello World" }))).toBe("normal");
+  test.each(FIELDS)("Credits and credits match in %s", (field) => {
+    for (const value of ["Credits", "credits", "КРЕДИТСЫ"]) {
+      expect(calculateStatus(fieldItem(field, value))).toBe("confirmed_sign");
+    }
   });
 
-  test("should classify as confirmed_sign if Effect starts with [Comment]", () => {
-    expect(calculateStatus(createItem({ effect: "[Comment]" }))).toBe("confirmed_sign");
-    expect(calculateStatus(createItem({ effect: "[Comment] Banner" }))).toBe("confirmed_sign");
-    expect(calculateStatus(createItem({ effect: "", content: "Regular dialogue" }))).toBe("normal");
+  test.each(FIELDS)("text and текст are no longer sign keywords in %s", (field) => {
+    for (const value of ["text", "TEXT", "текст", "Текст", "Text_Style"]) {
+      expect(evaluateRules(fieldItem(field, value))).toEqual({
+        status: "normal",
+        matchedRuleIds: [],
+      });
+    }
   });
 
-  test("prioritizes confirmed_sign over suspected rules", () => {
+  test("text and текст in content do not trigger sign rules", () => {
+    expect(evaluateRules(createItem({ content: "text" }))).toEqual({
+      status: "normal",
+      matchedRuleIds: [],
+    });
+    expect(evaluateRules(createItem({ content: "текст" }))).toEqual({
+      status: "normal",
+      matchedRuleIds: [],
+    });
+    expect(evaluateRules(createItem({ content: "ТЕКСТ" }))).toEqual({
+      status: "suspected",
+      matchedRuleIds: ["uppercaseOnly"],
+    });
+  });
+});
+
+describe("title rule (rule 1a)", () => {
+  test.each(FIELDS)("matches title only at the start of a word in %s", (field) => {
+    for (const value of ["Title", "title_card", "Subtitle Title", "TitleCard", "2title"]) {
+      const item = fieldItem(field, value);
+      expect(evaluateRules(item)).toEqual({
+        status: "confirmed_sign",
+        matchedRuleIds: ["titleKeyword"],
+      });
+    }
+  });
+
+  test.each(FIELDS)("does not match title inside another word in %s", (field) => {
+    for (const value of ["Subtitle", "Subtitles", "MyTitle", "SubTitle", "Dialogue"]) {
+      expect(evaluateRules(fieldItem(field, value))).toEqual({
+        status: "normal",
+        matchedRuleIds: [],
+      });
+    }
+  });
+});
+
+describe("OP/ED token rule (rule 2)", () => {
+  test.each(FIELDS)("matches OP/ED tokens with digits and separators in %s", (field) => {
+    for (const value of OP_ED_POSITIVE) {
+      const item = fieldItem(field, value);
+      expect(calculateStatus(item)).toBe("confirmed_sign");
+      expect(evaluateRules(item).matchedRuleIds).toContain("opEdToken");
+    }
+  });
+
+  test.each(FIELDS)("does not match lookalike words in %s", (field) => {
+    for (const value of OP_ED_NEGATIVE) {
+      const item = fieldItem(field, value);
+      expect(evaluateRules(item).matchedRuleIds).not.toContain("opEdToken");
+      expect(calculateStatus(item)).toBe("normal");
+    }
+  });
+
+  test("Credits is matched by the keyword rule, not by OP/ED", () => {
+    expect(evaluateRules(createItem({ style: "Credits" }))).toEqual({
+      status: "confirmed_sign",
+      matchedRuleIds: ["signKeyword"],
+    });
+  });
+
+  test("collects each OP/ED token in a field once", () => {
+    expect(matchRules(createItem({ style: "OP, ED, op" }))).toEqual([
+      { ruleId: "opEdToken", severity: "confirmed_sign", field: "style", term: "OP" },
+      { ruleId: "opEdToken", severity: "confirmed_sign", field: "style", term: "ED" },
+    ]);
+  });
+});
+
+describe("Content rules", () => {
+  const EMPTY_CONTENTS = [
+    "",
+    "   ",
+    "\t\n",
+    "{\\an8}",
+    "<i></i>",
+    "\\N",
+    "\\n",
+    "{\\pos(10,20)\\t(0,500,\\fad(0,0))}\\N",
+    "<i>{\\b1}</i> \\N \\n",
+  ];
+
+  test.each(EMPTY_CONTENTS)("classifies empty content %p as confirmed_sign", (content) => {
+    const item = createItem({ content });
+    expect(evaluateRules(item).matchedRuleIds).toContain("emptyText");
+    expect(calculateStatus(item)).toBe("confirmed_sign");
+    expect(getValidationReasons(item)).toContain("Пустой текст");
+  });
+
+  test("does not flag content with visible text as empty", () => {
+    for (const content of ["{\\an8}Hello", "<i>Hi</i>", "\\NHello"]) {
+      expect(evaluateRules(createItem({ content })).matchedRuleIds).not.toContain("emptyText");
+    }
+  });
+
+  describe.each(SIGN_NAMES)("fansub name %s", (name) => {
+    test("matches in content regardless of case and tags", () => {
+      for (const content of [name, name.toLowerCase(), name.toUpperCase(), `{\\an8}${name}`]) {
+        const item = createItem({ content });
+        expect(calculateStatus(item)).toBe("confirmed_sign");
+        expect(evaluateRules(item).matchedRuleIds).toContain("signName");
+        expect(getValidationReasons(item)).toContain(`Текст содержит «${name}»`);
+      }
+    });
+  });
+
+  test("does not flag unrelated dialogue as a name or credit", () => {
+    expect(evaluateRules(createItem({ content: "Hello world" }))).toEqual({
+      status: "normal",
+      matchedRuleIds: [],
+    });
+  });
+
+  test("matches names in tagged content", () => {
+    const item = createItem({ content: "{\\an8}mystlab.ru" });
+    expect(evaluateRules(item)).toEqual({
+      status: "confirmed_sign",
+      matchedRuleIds: ["signName", "containsTags"],
+    });
+    expect(getValidationReasons(item)).toEqual([
+      "Текст содержит «mystlab.ru»",
+      "Текст содержит теги",
+    ]);
+  });
+
+  test("matches names and credit words in a tagged credit line", () => {
     const item = createItem({
-      effect: "[Comment] Note",
-      content: "HELLO WORLD {\\N}",
+      content: "{\\fad(0,0)}Перевод: Weiss\\N Редактор: matahata",
     });
 
     expect(evaluateRules(item)).toEqual({
       status: "confirmed_sign",
-      matchedRuleIds: ["commentEffect", "uppercaseOnly", "containsTags"],
+      matchedRuleIds: ["signName", "creditKeyword", "containsTags"],
+    });
+    expect(getValidationReasons(item)).toEqual([
+      "Текст содержит «Weiss»",
+      "Текст содержит «matahata»",
+      "Текст содержит «перевод»",
+      "Текст содержит теги",
+    ]);
+  });
+
+  describe.each(CREDIT_KEYWORDS)("credit keyword %s", (word) => {
+    test("matches in content as suspected regardless of case and tags", () => {
+      for (const content of [word, `{\\i1}${word}{\\i0}`, word.toUpperCase()]) {
+        const item = createItem({ content });
+        expect(calculateStatus(item)).toBe("suspected");
+        expect(evaluateRules(item).matchedRuleIds).toContain("creditKeyword");
+        expect(getValidationReasons(item)).toContain(`Текст содержит «${word}»`);
+      }
+    });
+  });
+
+  test("uppercase content is suspected", () => {
+    expect(evaluateRules(createItem({ content: "HELLO WORLD" }))).toEqual({
+      status: "suspected",
+      matchedRuleIds: ["uppercaseOnly"],
+    });
+    expect(evaluateRules(createItem({ content: "ПРИВЕТ" }))).toEqual({
+      status: "suspected",
+      matchedRuleIds: ["uppercaseOnly"],
+    });
+  });
+
+  test("tagged content is suspected when no confirmed sign rule matches", () => {
+    expect(evaluateRules(createItem({ content: "{\\an8}Hello" }))).toEqual({
+      status: "suspected",
+      matchedRuleIds: ["containsTags"],
+    });
+    expect(evaluateRules(createItem({ content: "<i>Hello</i>" }))).toEqual({
+      status: "suspected",
+      matchedRuleIds: ["containsTags"],
+    });
+  });
+});
+
+describe("Status Calculation Engine", () => {
+  test("classifies [Comment] effect as confirmed_sign", () => {
+    expect(calculateStatus(createItem({ effect: "[Comment]" }))).toBe("confirmed_sign");
+    expect(calculateStatus(createItem({ effect: "[Comment] Banner" }))).toBe("confirmed_sign");
+    expect(calculateStatus(createItem({ effect: "  [Comment] Banner" }))).toBe("confirmed_sign");
+    expect(calculateStatus(createItem({ effect: "[Commentary]" }))).toBe("normal");
+  });
+
+  test("prioritizes confirmed_sign over suspected rules", () => {
+    const item = createItem({
+      style: "OP",
+      content: "HELLO {\\N}",
+    });
+
+    expect(evaluateRules(item)).toEqual({
+      status: "confirmed_sign",
+      matchedRuleIds: ["opEdToken", "uppercaseOnly", "containsTags"],
     });
     expect(calculateStatus(item)).toBe("confirmed_sign");
+  });
+
+  test("prioritizes sign names over credit words and tags", () => {
+    const item = createItem({
+      content: "{\\i1}перевод: Weiss{\\i0}",
+    });
+
+    expect(evaluateRules(item)).toEqual({
+      status: "confirmed_sign",
+      matchedRuleIds: ["signName", "creditKeyword", "containsTags"],
+    });
   });
 
   test("deduplicates matched rule IDs across fields", () => {
@@ -113,21 +434,34 @@ describe("Status Calculation Engine", () => {
     });
   });
 
-  test("matchRules collects field and term details for each matched field", () => {
-    const item = createItem({ style: "Signs", actor: "Narrator", effect: "sign_fade" });
+  test("matchRules collects field and term details for keyword, title and OP/ED matches", () => {
+    const item = createItem({ style: "Signs", actor: "TitleCard", effect: "OP_sub" });
 
     expect(matchRules(item)).toEqual([
       { ruleId: "signKeyword", severity: "confirmed_sign", field: "style", term: "signs" },
-      { ruleId: "signKeyword", severity: "confirmed_sign", field: "effect", term: "sign" },
+      { ruleId: "titleKeyword", severity: "confirmed_sign", field: "actor", term: "title" },
+      { ruleId: "opEdToken", severity: "confirmed_sign", field: "effect", term: "OP" },
     ]);
   });
 });
 
 describe("getValidationReasons", () => {
   test("returns concrete field and term reasons for keyword matches", () => {
-    const item = createItem({ style: "Default_Sign", actor: "Narrator" });
+    expect(getValidationReasons(createItem({ style: "Default_Sign" }))).toEqual([
+      "Поле «Стиль» содержит «sign»",
+    ]);
+  });
 
-    expect(getValidationReasons(item)).toEqual(["Поле «Стиль» содержит «sign»"]);
+  test("returns a token reason for OP/ED field matches", () => {
+    expect(getValidationReasons(createItem({ effect: "OP_sub" }))).toEqual([
+      "Поле «Эффект» содержит «OP» (отдельный токен)",
+    ]);
+  });
+
+  test("returns a field reason for title matches", () => {
+    expect(getValidationReasons(createItem({ actor: "TitleCard" }))).toEqual([
+      "Поле «Актёр» содержит «title»",
+    ]);
   });
 
   test("picks the longest matching keyword per field", () => {
@@ -148,24 +482,60 @@ describe("getValidationReasons", () => {
     ]);
   });
 
+  test("returns empty text and tags reasons", () => {
+    expect(getValidationReasons(createItem({ content: "{\\an8}" }))).toEqual([
+      "Пустой текст",
+      "Текст содержит теги",
+    ]);
+  });
+
   test("returns tags reason", () => {
     expect(getValidationReasons(createItem({ content: "<i>Hello</i>" }))).toEqual([
       "Текст содержит теги",
     ]);
   });
 
+  test("returns credit keyword reason", () => {
+    expect(getValidationReasons(createItem({ content: "{\\i1}перевод{\\i0}" }))).toEqual([
+      "Текст содержит «перевод»",
+      "Текст содержит теги",
+    ]);
+  });
+
   test("localizes field names and reason templates via t", () => {
-    const item = createItem({ style: "Default_Sign", effect: "[Comment]", content: "HELLO" });
+    const item = createItem({ style: "OP", content: "{\\an8}Weiss" });
 
     expect(
       getValidationReasons(item, {
         style: "Style",
         actor: "Actor",
         effect: "Effect",
-        reasonFieldContainsTerm: 'Field "{field}" contains "{term}"',
-        reasonComment: "Line is a comment (Comment)",
-        reasonUppercase: "UPPERCASE only",
+        reasonFieldContainsToken: 'Field "{field}" contains "{term}" (separate token)',
+        reasonTextContainsTerm: 'Text contains "{term}"',
+        reasonTags: "Text contains tags",
       })
-    ).toEqual(['Field "Style" contains "sign"', "Line is a comment (Comment)", "UPPERCASE only"]);
+    ).toEqual([
+      'Field "Style" contains "OP" (separate token)',
+      'Text contains "Weiss"',
+      "Text contains tags",
+    ]);
+  });
+
+  test("uses complete locale translations for reasons", () => {
+    const item = createItem({
+      style: "TitleCard",
+      content: "{\\i1}перевод{\\i0}",
+    });
+
+    expect(getValidationReasons(item, translations.en)).toEqual([
+      'Field "Style" contains "title"',
+      'Text contains "перевод"',
+      "Text contains tags",
+    ]);
+    expect(getValidationReasons(item, translations.ru)).toEqual([
+      "Поле «Стиль» содержит «title»",
+      "Текст содержит «перевод»",
+      "Текст содержит теги",
+    ]);
   });
 });

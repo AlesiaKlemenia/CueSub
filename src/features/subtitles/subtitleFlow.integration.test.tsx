@@ -185,7 +185,7 @@ const makeSrtFile = (name: string, contents: string[]): File => {
   return new File([`${blocks.join("\n\n")}\n`], name, { type: "text/plain" });
 };
 
-const makeAssFile = (name: string): File => {
+const makeAssFile = (name: string, extraEvents: string[] = []): File => {
   const content = [
     "[Script Info]",
     "Title: Integration Test",
@@ -194,6 +194,7 @@ const makeAssFile = (name: string): File => {
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     "Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,ASS normal",
     "Dialogue: 0,0:00:03.00,0:00:04.00,Sign,,0,0,0,,ASS sign",
+    ...extraEvents,
     "",
   ].join("\n");
   return new File([content], name, { type: "text/plain" });
@@ -302,6 +303,48 @@ describe("Subtitle flow integration", () => {
     beta = getFile(snapshot, "beta.ass");
     expect(getItem(beta, "ASS normal").status).toBe("normal");
     expect(getItem(beta, "ASS sign")).toMatchObject({
+      status: "confirmed_sign",
+      manualDecision: "none",
+    });
+  });
+
+  it("classifies uploaded events with the new built-in rules", async () => {
+    const { container } = renderFlowApp();
+    uploadFiles(container, [
+      makeAssFile("rules.ass", [
+        "Dialogue: 0,0:00:05.00,0:00:06.00,OP kara,,0,0,0,,OP subtitle",
+        "Dialogue: 0,0:00:07.00,0:00:08.00,Default,,0,0,0,,Open dialogue",
+        "Dialogue: 0,0:00:09.00,0:00:10.00,Title,,0,0,0,,Title card",
+        "Dialogue: 0,0:00:11.00,0:00:12.00,Default,,0,0,0,,{\\an8}",
+        "Dialogue: 0,0:00:13.00,0:00:14.00,Default,,0,0,0,,{\\i1}перевод{\\i0}",
+        "Dialogue: 0,0:00:15.00,0:00:16.00,Default,,0,0,0,,{\\an8}mystlab.ru",
+      ]),
+    ]);
+
+    const snapshot = await waitForUploadedFiles(1);
+    const file = getFile(snapshot, "rules.ass");
+
+    expect(getItem(file, "OP subtitle")).toMatchObject({
+      status: "confirmed_sign",
+      manualDecision: "none",
+    });
+    expect(getItem(file, "Open dialogue")).toMatchObject({
+      status: "normal",
+      manualDecision: "none",
+    });
+    expect(getItem(file, "Title card")).toMatchObject({
+      status: "confirmed_sign",
+      manualDecision: "none",
+    });
+    expect(getItem(file, "{\\an8}")).toMatchObject({
+      status: "confirmed_sign",
+      manualDecision: "none",
+    });
+    expect(getItem(file, "{\\i1}перевод{\\i0}")).toMatchObject({
+      status: "suspected",
+      manualDecision: "none",
+    });
+    expect(getItem(file, "{\\an8}mystlab.ru")).toMatchObject({
       status: "confirmed_sign",
       manualDecision: "none",
     });
