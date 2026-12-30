@@ -1,19 +1,8 @@
-import {
-  type ManualDecision,
-  type SubtitleItem,
-  type SubtitleStatus,
-  type ValidationRulesConfig,
-} from "@types";
+import { type ManualDecision, type SubtitleItem, type SubtitleStatus } from "@types";
 
 import { resolveStatus, transitionStatus } from "./statusFsm";
 
 describe("statusFsm", () => {
-  const defaultConfig: ValidationRulesConfig = {
-    uppercaseOnly: true,
-    containsTags: true,
-    sovetRomantica: false,
-  };
-
   const createItem = (
     status: SubtitleStatus,
     content = "TEST",
@@ -33,33 +22,28 @@ describe("statusFsm", () => {
 
   describe("resolveStatus", () => {
     it("returns confirmed_sign when manualDecision is confirmed_sign regardless of rules", () => {
-      expect(
-        resolveStatus(createItem("normal", "hello world", "confirmed_sign"), defaultConfig)
-      ).toBe("confirmed_sign");
+      expect(resolveStatus(createItem("normal", "hello world", "confirmed_sign"))).toBe(
+        "confirmed_sign"
+      );
     });
 
     it("returns ignored when manualDecision is ignored regardless of rules", () => {
-      expect(resolveStatus(createItem("suspected", "SIGN", "ignored"), defaultConfig)).toBe(
-        "ignored"
-      );
+      expect(resolveStatus(createItem("suspected", "SIGN", "ignored"))).toBe("ignored");
       expect(
-        resolveStatus(
-          { ...createItem("normal", "Hello"), style: "Signs", manualDecision: "ignored" },
-          defaultConfig
-        )
+        resolveStatus({
+          ...createItem("normal", "Hello"),
+          style: "Signs",
+          manualDecision: "ignored",
+        })
       ).toBe("ignored");
     });
 
     it("falls back to calculateStatus when manualDecision is none", () => {
-      expect(resolveStatus(createItem("normal", "hello world", "none"), defaultConfig)).toBe(
-        "normal"
+      expect(resolveStatus(createItem("normal", "hello world", "none"))).toBe("normal");
+      expect(resolveStatus(createItem("normal", "UPPERCASE CONTENT", "none"))).toBe("suspected");
+      expect(resolveStatus({ ...createItem("normal", "Hello", "none"), style: "Signs" })).toBe(
+        "confirmed_sign"
       );
-      expect(resolveStatus(createItem("normal", "UPPERCASE CONTENT", "none"), defaultConfig)).toBe(
-        "suspected"
-      );
-      expect(
-        resolveStatus({ ...createItem("normal", "Hello", "none"), style: "Signs" }, defaultConfig)
-      ).toBe("confirmed_sign");
     });
   });
 
@@ -100,7 +84,7 @@ describe("statusFsm", () => {
   describe("CONFIRM action", () => {
     it("transitions suspected to confirmed_sign", () => {
       const item = createItem("suspected");
-      expect(transitionStatus(item, "CONFIRM", defaultConfig)).toEqual({
+      expect(transitionStatus(item, "CONFIRM")).toEqual({
         status: "confirmed_sign",
         manualDecision: "confirmed_sign",
       });
@@ -108,7 +92,7 @@ describe("statusFsm", () => {
 
     it("transitions manually confirmed_sign to ignored (unmark)", () => {
       const item = createItem("confirmed_sign", "hello world", "confirmed_sign");
-      expect(transitionStatus(item, "CONFIRM", defaultConfig)).toEqual({
+      expect(transitionStatus(item, "CONFIRM")).toEqual({
         status: "ignored",
         manualDecision: "ignored",
       });
@@ -119,7 +103,7 @@ describe("statusFsm", () => {
         ...createItem("confirmed_sign", "Hello"),
         style: "Signs",
       };
-      expect(transitionStatus(ruleBasedSign, "CONFIRM", defaultConfig)).toEqual({
+      expect(transitionStatus(ruleBasedSign, "CONFIRM")).toEqual({
         status: "ignored",
         manualDecision: "ignored",
       });
@@ -127,7 +111,7 @@ describe("statusFsm", () => {
 
     it("keeps normal unchanged", () => {
       const item = createItem("normal");
-      expect(transitionStatus(item, "CONFIRM", defaultConfig)).toEqual({
+      expect(transitionStatus(item, "CONFIRM")).toEqual({
         status: "normal",
         manualDecision: "none",
       });
@@ -135,7 +119,7 @@ describe("statusFsm", () => {
 
     it("keeps ignored unchanged", () => {
       const item = createItem("ignored", "TEST", "ignored");
-      expect(transitionStatus(item, "CONFIRM", defaultConfig)).toEqual({
+      expect(transitionStatus(item, "CONFIRM")).toEqual({
         status: "ignored",
         manualDecision: "ignored",
       });
@@ -146,12 +130,8 @@ describe("statusFsm", () => {
         ...createItem("confirmed_sign", "Hello"),
         style: "Signs",
       };
-      const unmarked = transitionStatus(ruleBasedSign, "CONFIRM", defaultConfig);
-      const toggledAgain = transitionStatus(
-        { ...ruleBasedSign, ...unmarked },
-        "TOGGLE",
-        defaultConfig
-      );
+      const unmarked = transitionStatus(ruleBasedSign, "CONFIRM");
+      const toggledAgain = transitionStatus({ ...ruleBasedSign, ...unmarked }, "TOGGLE");
       expect(toggledAgain).toEqual({
         status: "confirmed_sign",
         manualDecision: "confirmed_sign",
@@ -161,37 +141,38 @@ describe("statusFsm", () => {
 
   describe("IGNORE action", () => {
     it("transitions suspected to ignored", () => {
-      expect(transitionStatus(createItem("suspected"), "IGNORE", defaultConfig)).toEqual({
+      expect(transitionStatus(createItem("suspected"), "IGNORE")).toEqual({
         status: "ignored",
         manualDecision: "ignored",
       });
     });
 
     it("transitions confirmed_sign to ignored", () => {
-      expect(transitionStatus(createItem("confirmed_sign"), "IGNORE", defaultConfig)).toEqual({
+      expect(transitionStatus(createItem("confirmed_sign"), "IGNORE")).toEqual({
         status: "ignored",
         manualDecision: "ignored",
       });
     });
 
     it("keeps normal unchanged", () => {
-      expect(transitionStatus(createItem("normal"), "IGNORE", defaultConfig)).toEqual({
+      expect(transitionStatus(createItem("normal"), "IGNORE")).toEqual({
         status: "normal",
         manualDecision: "none",
       });
     });
 
     it("keeps ignored unchanged", () => {
-      expect(
-        transitionStatus(createItem("ignored", "TEST", "ignored"), "IGNORE", defaultConfig)
-      ).toEqual({ status: "ignored", manualDecision: "ignored" });
+      expect(transitionStatus(createItem("ignored", "TEST", "ignored"), "IGNORE")).toEqual({
+        status: "ignored",
+        manualDecision: "ignored",
+      });
     });
   });
 
   describe("REVALIDATE action", () => {
     it("recalculates status based on rules when no manual decision exists", () => {
       const item = createItem("normal", "UPPERCASE CONTENT");
-      expect(transitionStatus(item, "REVALIDATE", defaultConfig)).toEqual({
+      expect(transitionStatus(item, "REVALIDATE")).toEqual({
         status: "suspected",
         manualDecision: "none",
       });
@@ -199,7 +180,7 @@ describe("statusFsm", () => {
 
     it("preserves manual confirmed_sign decision", () => {
       const item = createItem("suspected", "hello world", "confirmed_sign");
-      expect(transitionStatus(item, "REVALIDATE", defaultConfig)).toEqual({
+      expect(transitionStatus(item, "REVALIDATE")).toEqual({
         status: "confirmed_sign",
         manualDecision: "confirmed_sign",
       });
@@ -210,17 +191,9 @@ describe("statusFsm", () => {
         ...createItem("normal", "Hello", "ignored"),
         style: "Signs",
       };
-      expect(transitionStatus(item, "REVALIDATE", defaultConfig)).toEqual({
+      expect(transitionStatus(item, "REVALIDATE")).toEqual({
         status: "ignored",
         manualDecision: "ignored",
-      });
-    });
-
-    it("keeps status and decision when config is not provided", () => {
-      const item = createItem("suspected", "Hello", "none");
-      expect(transitionStatus(item, "REVALIDATE")).toEqual({
-        status: "suspected",
-        manualDecision: "none",
       });
     });
   });

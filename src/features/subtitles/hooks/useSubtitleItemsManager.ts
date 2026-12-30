@@ -1,9 +1,4 @@
-import {
-  type SubtitleEditorPatch,
-  type SubtitleFile,
-  type SubtitleItem,
-  type ValidationRulesConfig,
-} from "@types";
+import { type SubtitleEditorPatch, type SubtitleFile, type SubtitleItem } from "@types";
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef } from "react";
 
 import { clearTagsInItems } from "../utils/clearTags";
@@ -13,7 +8,6 @@ import { resolveStatus, transitionStatus } from "../utils/statusFsm";
 export interface UseSubtitleItemsManagerParams {
   activeFileId: string | null;
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
-  validationConfig: ValidationRulesConfig;
 }
 
 export interface UseSubtitleItemsManagerReturn {
@@ -52,19 +46,13 @@ function assignPatchField<K extends keyof SubtitleEditorPatch>(
 export function useSubtitleItemsManager({
   activeFileId,
   setFiles,
-  validationConfig,
 }: UseSubtitleItemsManagerParams): UseSubtitleItemsManagerReturn {
   const lastToggledIdRef = useRef<string | null>(null);
   const activeFileIdRef = useRef(activeFileId);
-  const validationConfigRef = useRef(validationConfig);
 
   useEffect(() => {
     activeFileIdRef.current = activeFileId;
   }, [activeFileId]);
-
-  useEffect(() => {
-    validationConfigRef.current = validationConfig;
-  }, [validationConfig]);
 
   useEffect(() => {
     lastToggledIdRef.current = null;
@@ -154,7 +142,6 @@ export function useSubtitleItemsManager({
     (sourceItemId: string, patch: SubtitleEditorPatch) => {
       const currentActiveFileId = activeFileIdRef.current;
       if (!currentActiveFileId) return;
-      const currentValidationConfig = validationConfigRef.current;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
           if (file.id !== currentActiveFileId) return file;
@@ -179,7 +166,7 @@ export function useSubtitleItemsManager({
 
             if (touchesRuleField) {
               updated.manualDecision = "none";
-              updated.status = resolveStatus(updated, currentValidationConfig);
+              updated.status = resolveStatus(updated);
             }
 
             changed = true;
@@ -197,11 +184,10 @@ export function useSubtitleItemsManager({
     (targetIds: string[]) => {
       const currentActiveFileId = activeFileIdRef.current;
       if (!currentActiveFileId || targetIds.length === 0) return;
-      const currentValidationConfig = validationConfigRef.current;
       setFiles((prevFiles) =>
         prevFiles.map((file) => {
           if (file.id !== currentActiveFileId) return file;
-          const updatedItems = clearTagsInItems(file.items, targetIds, currentValidationConfig);
+          const updatedItems = clearTagsInItems(file.items, targetIds);
           return updatedItems === file.items ? file : { ...file, items: updatedItems };
         })
       );

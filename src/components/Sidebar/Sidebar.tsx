@@ -3,7 +3,6 @@ import { type TranslationSchema } from "@utils/i18n";
 import { type FC, useEffect } from "react";
 
 import { SidebarFileList } from "./SidebarFileList";
-import { SidebarFooter } from "./SidebarFooter";
 import { SidebarHeader } from "./SidebarHeader";
 
 export interface SidebarProps {
@@ -13,7 +12,6 @@ export interface SidebarProps {
   onUploadFiles: (fileList: FileList) => void;
   onDeleteFile: (id: string) => void;
   onClearAllFiles: () => void;
-  onOpenSettings: () => void;
   onClose?: (() => void) | undefined;
   isDraggingGlobal: boolean;
   encoding: SupportedEncoding;
@@ -29,7 +27,6 @@ export const Sidebar: FC<SidebarProps> = ({
   onUploadFiles,
   onDeleteFile,
   onClearAllFiles,
-  onOpenSettings,
   onClose,
   isDraggingGlobal,
   encoding,
@@ -77,8 +74,6 @@ export const Sidebar: FC<SidebarProps> = ({
           onEncodingChange={onEncodingChange}
           t={t}
         />
-
-        <SidebarFooter onOpenSettings={onOpenSettings} t={t} />
       </aside>
     </>
   );

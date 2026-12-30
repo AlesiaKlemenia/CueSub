@@ -11,10 +11,8 @@ jest.mock("lucide-react", () => ({
   Plus: () => <span data-testid="plus-icon" />,
   Trash2: () => <span data-testid="trash2-icon" />,
   X: () => <span data-testid="x-icon" />,
-  Settings: () => <span data-testid="settings-icon" />,
   Sliders: () => <span data-testid="sliders-icon" />,
   FolderOpen: () => <span data-testid="folder-open-icon" />,
-  HelpCircle: () => <span data-testid="help-circle-icon" />,
 }));
 
 jest.mock("../../features/subtitles/context/SubtitleDataContext", () => ({
@@ -40,7 +38,6 @@ describe("AppSidebar", () => {
   const handleDeleteFile = jest.fn();
   const handleClearAllFiles = jest.fn();
   const setEncoding = jest.fn();
-  const onOpenSettings = jest.fn();
   const onClose = jest.fn();
 
   beforeEach(() => {
@@ -61,21 +58,12 @@ describe("AppSidebar", () => {
 
   it("renders files and delegates actions to SubtitleContext", () => {
     render(
-      <AppSidebar
-        width={280}
-        onOpenSettings={onOpenSettings}
-        onClose={onClose}
-        isDraggingGlobal={false}
-        t={translations.ru}
-      />
+      <AppSidebar width={280} onClose={onClose} isDraggingGlobal={false} t={translations.ru} />
     );
 
     expect(screen.getByText("subtitles.srt")).toBeInTheDocument();
 
-    const settingsBtn = screen.getByRole("button", {
-      name: new RegExp(translations.ru.settings, "i"),
-    });
-    fireEvent.click(settingsBtn);
-    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId("sidebar-backdrop"));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

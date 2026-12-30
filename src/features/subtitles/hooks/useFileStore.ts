@@ -3,7 +3,6 @@ import {
   type SubtitleFile,
   type SubtitleItem,
   type SupportedEncoding,
-  type ValidationRulesConfig,
 } from "@types";
 import { getExtension } from "@utils/fileExtension";
 import { parseASS, parseSRT, parseVTT } from "@utils/subtitleParsers";
@@ -45,8 +44,7 @@ export interface UseFileStoreReturn {
 export function reencodeActiveFile(
   files: SubtitleFile[],
   activeFileId: string | null,
-  newEncoding: SupportedEncoding,
-  validationConfig?: ValidationRulesConfig
+  newEncoding: SupportedEncoding
 ): SubtitleFile[] {
   if (!activeFileId) return files;
 
@@ -76,13 +74,10 @@ export function reencodeActiveFile(
         parsedItems = parseASS(content, file.name);
       }
 
-      // Re-validate items with current config
-      const validatedItems = validationConfig
-        ? parsedItems.map((item) => ({
-            ...item,
-            status: calculateStatus(item, validationConfig),
-          }))
-        : parsedItems;
+      const validatedItems = parsedItems.map((item) => ({
+        ...item,
+        status: calculateStatus(item),
+      }));
 
       return {
         ...file,
@@ -111,11 +106,7 @@ type FileStoreAction =
   | { type: "DELETE_FILE"; id: string }
   | { type: "SWITCH_FILE"; id: string }
   | { type: "CLEAR_ALL_FILES" }
-  | {
-      type: "SET_ENCODING";
-      encoding: SupportedEncoding;
-      validationConfig?: ValidationRulesConfig | undefined;
-    };
+  | { type: "SET_ENCODING"; encoding: SupportedEncoding };
 
 const INITIAL_FILE_STORE_STATE: FileStoreState = {
   files: [],
@@ -202,12 +193,7 @@ export function subtitleReducer(state: FileStoreState, action: FileStoreAction):
         };
       }
 
-      const nextFiles = reencodeActiveFile(
-        state.files,
-        activeFile.id,
-        action.encoding,
-        action.validationConfig
-      );
+      const nextFiles = reencodeActiveFile(state.files, activeFile.id, action.encoding);
       const nextActiveFile = nextFiles.find((file) => file.id === activeFile.id) ?? null;
 
       // Missing rawBuffer or decoding error leaves the file (and its encoding) unchanged.
@@ -225,10 +211,7 @@ export function subtitleReducer(state: FileStoreState, action: FileStoreAction):
   }
 }
 
-export function useFileStore(
-  onResetSelection: () => void,
-  validationConfig?: ValidationRulesConfig
-): UseFileStoreReturn {
+export function useFileStore(onResetSelection: () => void): UseFileStoreReturn {
   const [state, dispatch] = useReducer(subtitleReducer, INITIAL_FILE_STORE_STATE);
   const [fileErrorMsg, setFileErrorMsg] = useState("");
   const [isUploading, setIsUploading] = useState(false);
@@ -274,17 +257,8 @@ export function useFileStore(
     dispatch({ type: "CLEAR_ALL_FILES" });
   }, []);
 
-  const validationConfigRef = useRef(validationConfig);
-  useEffect(() => {
-    validationConfigRef.current = validationConfig;
-  }, [validationConfig]);
-
   const setEncoding = useCallback((newEncoding: SupportedEncoding): void => {
-    dispatch({
-      type: "SET_ENCODING",
-      encoding: newEncoding,
-      validationConfig: validationConfigRef.current,
-    });
+    dispatch({ type: "SET_ENCODING", encoding: newEncoding });
   }, []);
 
   return {

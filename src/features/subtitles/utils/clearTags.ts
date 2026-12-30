@@ -1,4 +1,4 @@
-import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type SubtitleItem } from "@types";
 import { stripTags } from "@utils/validation";
 
 import { resolveStatus } from "./statusFsm";
@@ -11,8 +11,7 @@ import { resolveStatus } from "./statusFsm";
  */
 export function clearTagsInItems(
   items: SubtitleItem[],
-  targetIds: readonly string[],
-  config: ValidationRulesConfig
+  targetIds: readonly string[]
 ): SubtitleItem[] {
   if (targetIds.length === 0) return items;
 
@@ -30,7 +29,7 @@ export function clearTagsInItems(
       content: cleanedContent,
       manualDecision: "none",
     };
-    return { ...updated, status: resolveStatus(updated, config) };
+    return { ...updated, status: resolveStatus(updated) };
   });
 
   return changed ? updatedItems : items;

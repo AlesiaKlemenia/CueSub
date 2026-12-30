@@ -4,7 +4,6 @@ import {
   type SubtitleFile,
   type SubtitleItem,
   type SupportedEncoding,
-  type ValidationRulesConfig,
 } from "@types";
 import { decodeBuffer } from "@utils/encoding";
 import { getExtension } from "@utils/fileExtension";
@@ -18,7 +17,6 @@ export { decodeBuffer } from "@utils/encoding";
 
 export interface UseSubtitleUploaderParams {
   encoding: SupportedEncoding;
-  validationConfig: ValidationRulesConfig;
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   setActiveFileId: (id: string) => void;
   setStatusSort: (sort: StatusSort) => void;
@@ -104,7 +102,6 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
   const handleUploadFiles = useCallback((fileList: FileList) => {
     const {
       encoding,
-      validationConfig,
       setFiles,
       setActiveFileId,
       setStatusSort,
@@ -190,7 +187,7 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
 
           const validatedItems = parsedItems.map((item) => ({
             ...item,
-            status: calculateStatus(item, validationConfig),
+            status: calculateStatus(item),
           }));
 
           newFiles.push({

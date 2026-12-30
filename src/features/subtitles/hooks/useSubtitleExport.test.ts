@@ -4,12 +4,11 @@ import {
   type SubtitleFile,
   type SubtitleItem,
   type SubtitleStatus,
-  type ValidationRulesConfig,
 } from "@types";
 
 import * as downloadBlobModule from "../utils/downloadBlob";
+import { resolveStatus } from "../utils/statusFsm";
 import { useSubtitleExport, type UseSubtitleExportReturn } from "./useSubtitleExport";
-import { revalidateItems } from "./useSubtitlesState";
 
 const readBlob = (blob: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -20,12 +19,6 @@ const readBlob = (blob: Blob): Promise<string> =>
   });
 
 describe("useSubtitleExport", () => {
-  const mockValidationConfig: ValidationRulesConfig = {
-    uppercaseOnly: true,
-    containsTags: true,
-    sovetRomantica: false,
-  };
-
   const createItem = (
     id: string,
     content: string,
@@ -67,9 +60,7 @@ describe("useSubtitleExport", () => {
     const setFiles = jest.fn((updater) => {
       files = typeof updater === "function" ? updater(files) : updater;
     });
-    const { result } = renderHook(() =>
-      useSubtitleExport(files[0]!, setFiles, mockValidationConfig)
-    );
+    const { result } = renderHook(() => useSubtitleExport(files[0]!, setFiles));
 
     return {
       result,
@@ -87,47 +78,6 @@ describe("useSubtitleExport", () => {
 
   afterEach(() => {
     downloadBlobSpy.mockRestore();
-  });
-
-  describe("handleClearTags", () => {
-    it("clears tags only on targeted items and resets their manual decision", () => {
-      const tagItem = createItem("1", "<i>Tag 1</i>", "ignored", "ignored");
-      const otherTagItem = createItem("2", "<b>Tag 2</b>", "ignored", "ignored");
-      const { result, getFiles } = setup([tagItem, otherTagItem]);
-
-      act(() => {
-        result.current.handleClearTags(["1"]);
-      });
-
-      expect(getFiles()[0]!.items[0]!.content).toBe("Tag 1");
-      expect(getFiles()[0]!.items[0]!.status).toBe("normal");
-      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("none");
-      expect(getFiles()[0]!.items[1]!.content).toBe("<b>Tag 2</b>");
-      expect(getFiles()[0]!.items[1]!.status).toBe("ignored");
-      expect(getFiles()[0]!.items[1]!.manualDecision).toBe("ignored");
-    });
-
-    it("does nothing when target list is empty", () => {
-      const tagItem = createItem("1", "<i>Tag 1</i>", "ignored", "ignored");
-      const { result, setFiles } = setup([tagItem]);
-
-      act(() => {
-        result.current.handleClearTags([]);
-      });
-
-      expect(setFiles).not.toHaveBeenCalled();
-    });
-
-    it("does nothing when there is no active file", () => {
-      const setFiles = jest.fn();
-      const { result } = renderHook(() => useSubtitleExport(null, setFiles, mockValidationConfig));
-
-      act(() => {
-        result.current.handleClearTags(["1"]);
-      });
-
-      expect(setFiles).not.toHaveBeenCalled();
-    });
   });
 
   describe("VTT export", () => {
@@ -152,7 +102,7 @@ describe("useSubtitleExport", () => {
     it("does not mutate files when exporting with convertSuspectedToConfirmed", () => {
       const file = createFile([normalItem, suspectedItem]);
       const setFiles = jest.fn();
-      const { result } = renderHook(() => useSubtitleExport(file, setFiles, mockValidationConfig));
+      const { result } = renderHook(() => useSubtitleExport(file, setFiles));
 
       act(() => {
         result.current.handleExport({ convertSuspectedToConfirmed: true });
@@ -211,9 +161,8 @@ describe("useSubtitleExport", () => {
         result.current.handleConfirmExport();
       });
 
-      const revalidated = revalidateItems(getFiles()[0]!.items, mockValidationConfig);
-      expect(revalidated[1]!.status).toBe("confirmed_sign");
-      expect(revalidated[1]!.manualDecision).toBe("confirmed_sign");
+      expect(resolveStatus(getFiles()[0]!.items[1]!)).toBe("confirmed_sign");
+      expect(getFiles()[0]!.items[1]!.manualDecision).toBe("confirmed_sign");
 
       const vtt = await readBlob(downloadBlobSpy.mock.calls[0][0] as Blob);
       expect(vtt).toContain("Normal line");

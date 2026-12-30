@@ -1,14 +1,7 @@
 import { renderHook, type RenderHookResult, waitFor } from "@testing-library/react";
-import { type ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 
 import { useSubtitleUploader, type UseSubtitleUploaderReturn } from "./useSubtitleUploader";
-
-const defaultValidationConfig: ValidationRulesConfig = {
-  uppercaseOnly: true,
-  containsTags: true,
-  sovetRomantica: false,
-};
 
 const createUploader = (
   overrides: Record<string, unknown> = {}
@@ -16,7 +9,6 @@ const createUploader = (
   renderHook(() =>
     useSubtitleUploader({
       encoding: "utf-8",
-      validationConfig: defaultValidationConfig,
       setFiles: jest.fn(),
       setActiveFileId: jest.fn(),
       setStatusSort: jest.fn(),
@@ -37,16 +29,9 @@ describe("useSubtitleUploader batch processing", () => {
     const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
-    const validationConfig: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    };
-
     const { result } = renderHook(() =>
       useSubtitleUploader({
         encoding: "utf-8",
-        validationConfig,
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -90,16 +75,9 @@ describe("useSubtitleUploader batch processing", () => {
     const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
-    const validationConfig: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    };
-
     const { result } = renderHook(() =>
       useSubtitleUploader({
         encoding: "utf-8",
-        validationConfig,
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -138,16 +116,9 @@ describe("useSubtitleUploader batch processing", () => {
     const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
-    const validationConfig: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    };
-
     const { result, unmount } = renderHook(() =>
       useSubtitleUploader({
         encoding: "utf-8",
-        validationConfig,
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -178,12 +149,6 @@ describe("useSubtitleUploader batch processing", () => {
     const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
-    const validationConfig: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    };
-
     const customRu = {
       ...jest.requireActual("@utils/i18n").translations.ru,
       errorUnsupportedFormat: "ФОРМАТ {ext} НЕ ПОДДЕРЖИВАЕТСЯ",
@@ -193,7 +158,6 @@ describe("useSubtitleUploader batch processing", () => {
     const { result } = renderHook(() =>
       useSubtitleUploader({
         encoding: "utf-8",
-        validationConfig,
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -218,12 +182,6 @@ describe("useSubtitleUploader batch processing", () => {
     const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
-    const validationConfig: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    };
-
     const customRu = {
       ...jest.requireActual("@utils/i18n").translations.ru,
       errorFileEmpty: "ФАЙЛ {name} ПУСТ",
@@ -232,7 +190,6 @@ describe("useSubtitleUploader batch processing", () => {
     const { result } = renderHook(() =>
       useSubtitleUploader({
         encoding: "utf-8",
-        validationConfig,
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -258,16 +215,9 @@ describe("useSubtitleUploader batch processing", () => {
     const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
-    const validationConfig: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    };
-
     const { result } = renderHook(() =>
       useSubtitleUploader({
         encoding: "utf-8",
-        validationConfig,
         setFiles,
         setActiveFileId,
         setStatusSort,

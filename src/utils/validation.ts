@@ -1,18 +1,61 @@
-import { type RuleStatus, type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type RuleStatus, type SubtitleItem } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
 
 /** Item fields required to evaluate validation rules. */
 type RuleCheckItem = Omit<SubtitleItem, "status" | "manualDecision">;
 
+/** Subtitle fields scanned by field-based rules. */
+export type RuleField = "style" | "actor" | "effect";
+
+/** Built-in validation rule identifiers. */
+export type RuleId = "signKeyword" | "commentEffect" | "uppercaseOnly" | "containsTags";
+
+type RuleSeverity = Exclude<RuleStatus, "normal">;
+
+export interface RuleMatch {
+  ruleId: RuleId;
+  severity: RuleSeverity;
+  field?: RuleField;
+  term?: string;
+}
+
+export interface RuleEvaluation {
+  status: RuleStatus;
+  matchedRuleIds: RuleId[];
+}
+
+const RULE_FIELDS: readonly RuleField[] = ["style", "actor", "effect"];
+
 // Keywords for the built-in "signs" check
-const SIGN_KEYWORDS = ["sign", "signs", "text", "надпись", "надписи", "текст"];
+const SIGN_KEYWORDS = ["sign", "signs", "text", "надпись", "надписи", "текст"] as const;
+
+const FIELD_FALLBACKS: Record<RuleField, string> = {
+  style: "Стиль",
+  actor: "Актёр",
+  effect: "Эффект",
+};
+
+/**
+ * Returns the longest sign keyword contained in the string (case-insensitive),
+ * or null when none is found.
+ */
+function findSignKeyword(str: string): string | null {
+  if (!str) return null;
+  const normalized = str.toLowerCase();
+  let matched: string | null = null;
+  for (const keyword of SIGN_KEYWORDS) {
+    if (normalized.includes(keyword) && (matched === null || keyword.length > matched.length)) {
+      matched = keyword;
+    }
+  }
+  return matched;
+}
 
 /**
  * Checks if a string contains any of the sign keywords (case-insensitive)
  */
 export function hasSignKeyword(str: string): boolean {
-  if (!str) return false;
-  const normalized = str.toLowerCase();
-  return SIGN_KEYWORDS.some((keyword) => normalized.includes(keyword));
+  return findSignKeyword(str) !== null;
 }
 
 /**
@@ -38,65 +81,68 @@ export function hasTags(str: string): boolean {
 }
 
 /**
- * Checks if the content has 2 or more backslashes inside ASS tags.
- * This is used for the SovetRomantica rule.
+ * Runs all built-in rules once and collects every match with its details.
  */
-export function hasSovetRomanticaTags(content: string): boolean {
-  if (!content) return false;
-  const tags = content.match(/\{[^{}]*\}/g);
-  if (!tags) return false;
+export function matchRules(item: RuleCheckItem): RuleMatch[] {
+  const matches: RuleMatch[] = [];
+  try {
+    for (const field of RULE_FIELDS) {
+      const term = findSignKeyword(item[field]);
+      if (term !== null) {
+        matches.push({ ruleId: "signKeyword", severity: "confirmed_sign", field, term });
+      }
+    }
 
-  for (const tag of tags) {
-    const slashes = tag.match(/\\/g);
-    if (slashes && slashes.length >= 2) {
-      return true;
+    // Lines with [Comment] effect are always signs
+    if (item.effect && item.effect.trim().startsWith("[Comment]")) {
+      matches.push({ ruleId: "commentEffect", severity: "confirmed_sign", field: "effect" });
+    }
+
+    if (isUppercase(item.content)) {
+      matches.push({ ruleId: "uppercaseOnly", severity: "suspected" });
+    }
+
+    if (hasTags(item.content)) {
+      matches.push({ ruleId: "containsTags", severity: "suspected" });
+    }
+  } catch (error) {
+    console.error("Error matching validation rules:", error);
+  }
+  return matches;
+}
+
+/**
+ * Evaluates all built-in rules and returns the rule-based status
+ * (`confirmed_sign` > `suspected` > `normal`) plus matched rule IDs.
+ * This does NOT account for user overrides which are handled at the state layer.
+ */
+export function evaluateRules(item: RuleCheckItem): RuleEvaluation {
+  const matches = matchRules(item);
+  let status: RuleStatus = "normal";
+  const matchedRuleIds: RuleId[] = [];
+  const seenRuleIds = new Set<RuleId>();
+
+  for (const match of matches) {
+    if (match.severity === "confirmed_sign") {
+      status = "confirmed_sign";
+    } else if (status === "normal") {
+      status = "suspected";
+    }
+    if (!seenRuleIds.has(match.ruleId)) {
+      seenRuleIds.add(match.ruleId);
+      matchedRuleIds.push(match.ruleId);
     }
   }
-  return false;
+
+  return { status, matchedRuleIds };
 }
 
 /**
  * Validates a subtitle item and returns its rule-based status.
  * This does NOT account for user overrides which are handled at the state layer.
  */
-export function calculateStatus(item: RuleCheckItem, config: ValidationRulesConfig): RuleStatus {
-  try {
-    // 1. SovetRomantica rule (takes ultimate precedence when enabled)
-    if (config.sovetRomantica) {
-      if (item.style && item.style.toLowerCase().includes("default")) {
-        if (hasSovetRomanticaTags(item.content)) {
-          return "suspected";
-        }
-        return "normal";
-      }
-      return "confirmed_sign";
-    }
-
-    // 2. Built-in rule (Red / confirmed_sign)
-    if (hasSignKeyword(item.style) || hasSignKeyword(item.actor) || hasSignKeyword(item.effect)) {
-      return "confirmed_sign";
-    }
-
-    // 3. Comment rule (Red / confirmed_sign): lines with [Comment] effect are always signs
-    if (item.effect && item.effect.trim().startsWith("[Comment]")) {
-      return "confirmed_sign";
-    }
-
-    // 4. Additional rule: uppercase check (Amber / suspected)
-    if (config.uppercaseOnly && isUppercase(item.content)) {
-      return "suspected";
-    }
-
-    // 5. Additional rules (Amber / suspected)
-    if (config.containsTags && hasTags(item.content)) {
-      return "suspected";
-    }
-
-    return "normal";
-  } catch (error) {
-    console.error("Error calculating validation status:", error);
-    return "normal";
-  }
+export function calculateStatus(item: RuleCheckItem): RuleStatus {
+  return evaluateRules(item).status;
 }
 
 /**
@@ -115,45 +161,40 @@ export function stripTags(content: string): string {
   }
 }
 
+function formatReason(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (placeholder: string, key: string) => {
+    return values[key] ?? placeholder;
+  });
+}
+
 /**
- * Returns a list of reasons/rules that flag this item as suspected or confirmed.
+ * Returns concrete human-readable reasons for every matched validation rule.
  */
 export function getValidationReasons(
   item: RuleCheckItem,
-  config: ValidationRulesConfig,
-  t?: Record<string, string>
+  t?: Partial<TranslationSchema>
 ): string[] {
   const reasons: string[] = [];
   try {
-    // 1. SovetRomantica rule (matches calculateStatus priority)
-    if (config.sovetRomantica) {
-      if (item.style && item.style.toLowerCase().includes("default")) {
-        if (hasSovetRomanticaTags(item.content)) {
-          reasons.push(t?.reasonSovetRomanticaTags ?? "SovetRomantica (2+ тегов в Default стиле)");
+    for (const match of matchRules(item)) {
+      switch (match.ruleId) {
+        case "signKeyword": {
+          const field = match.field ?? "style";
+          const fieldLabel = t?.[field] ?? FIELD_FALLBACKS[field];
+          const template = t?.reasonFieldContainsTerm ?? "Поле «{field}» содержит «{term}»";
+          reasons.push(formatReason(template, { field: fieldLabel, term: match.term ?? "" }));
+          break;
         }
-      } else {
-        reasons.push(t?.reasonSovetRomanticaStyle ?? "SovetRomantica (Не-Default стиль)");
+        case "commentEffect":
+          reasons.push(t?.reasonComment ?? "Строка является комментарием (Comment)");
+          break;
+        case "uppercaseOnly":
+          reasons.push(t?.reasonUppercase ?? "Только заглавные буквы");
+          break;
+        case "containsTags":
+          reasons.push(t?.reasonTags ?? "Текст содержит теги");
+          break;
       }
-    }
-
-    // 2. Built-in rule (keywords)
-    if (hasSignKeyword(item.style) || hasSignKeyword(item.actor) || hasSignKeyword(item.effect)) {
-      reasons.push(t?.reasonKeywords ?? "Стиль/Актёр/Эффект содержит ключевые слова");
-    }
-
-    // 3. Comment rule
-    if (item.effect && item.effect.trim().startsWith("[Comment]")) {
-      reasons.push(t?.reasonComment ?? "Строка является комментарием (Comment)");
-    }
-
-    // 4. Uppercase check
-    if (config.uppercaseOnly && isUppercase(item.content)) {
-      reasons.push(t?.reasonUppercase ?? "Только заглавные буквы");
-    }
-
-    // 5. Contains tags check
-    if (config.containsTags && hasTags(item.content)) {
-      reasons.push(t?.reasonTags ?? "Содержит теги");
     }
   } catch (error) {
     console.error("Error getting validation reasons:", error);

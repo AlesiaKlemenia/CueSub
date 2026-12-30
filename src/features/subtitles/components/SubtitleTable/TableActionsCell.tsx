@@ -1,4 +1,4 @@
-import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type SubtitleItem } from "@types";
 import { type TranslationSchema } from "@utils/i18n";
 import { getValidationReasons } from "@utils/validation";
 import { AlertTriangle, CheckCircle, EyeOff, XCircle } from "lucide-react";
@@ -6,19 +6,18 @@ import { type FC, memo } from "react";
 
 interface TableActionsCellProps {
   item: SubtitleItem;
-  validationConfig: ValidationRulesConfig;
   onConfirmRow: (id: string) => void;
   onIgnoreRow: (id: string) => void;
   t: TranslationSchema;
 }
 
 export const TableActionsCell: FC<TableActionsCellProps> = memo(
-  ({ item, validationConfig, onConfirmRow, onIgnoreRow, t }) => {
+  ({ item, onConfirmRow, onIgnoreRow, t }) => {
     // Use the pre-computed status from state instead of recalculating on every render
     const effectiveStatus = item.status;
 
     if (effectiveStatus === "suspected") {
-      const reasons = getValidationReasons(item, validationConfig, t);
+      const reasons = getValidationReasons(item, t);
       const reasonsText = reasons.length > 0 ? reasons.join("\n") : t.defaultValidationCheckTooltip;
       return (
         <div className="flex items-center gap-1">

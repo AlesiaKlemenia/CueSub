@@ -100,7 +100,6 @@ const SubtitleEditor: FC<EditorProps> = (props) => {
     activeFile,
     activeItem: props.item,
     encoding: "utf-8",
-    validationConfig: { uppercaseOnly: false, containsTags: false, sovetRomantica: false },
     statusSort: null,
     availableStyles: props.availableStyles,
     availableActors: props.availableActors,
@@ -114,7 +113,6 @@ const SubtitleEditor: FC<EditorProps> = (props) => {
   const actions: SubtitleActionsContextType = {
     setFiles: jest.fn(),
     setEncoding: jest.fn(),
-    setValidationConfig: jest.fn(),
     setStatusSort: jest.fn(),
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),

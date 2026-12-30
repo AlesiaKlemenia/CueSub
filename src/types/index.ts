@@ -29,12 +29,6 @@ export type SubtitleEditorPatch = Partial<
   Pick<SubtitleItem, "startTime" | "endTime" | "style" | "actor" | "effect" | "content">
 >;
 
-export interface ValidationRulesConfig {
-  uppercaseOnly: boolean;
-  containsTags: boolean;
-  sovetRomantica: boolean;
-}
-
 export interface SubtitleFile {
   id: string;
   name: string;

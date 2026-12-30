@@ -1,9 +1,8 @@
-import { type SubtitleFile, type ValidationRulesConfig } from "@types";
+import { type SubtitleFile } from "@types";
 import { stripTags } from "@utils/validation";
 import { type Dispatch, type SetStateAction, useCallback, useState } from "react";
 
 import { serializeToASS } from "../utils/assSerializer";
-import { clearTagsInItems } from "../utils/clearTags";
 import { downloadBlob } from "../utils/downloadBlob";
 import { generateExportFileName } from "../utils/exportUtils";
 
@@ -12,7 +11,6 @@ export type PendingExportAction = "vtt" | "combined";
 export interface UseSubtitleExportReturn {
   warningOpen: boolean;
   pendingExportAction: PendingExportAction | null;
-  handleClearTags: (targetIds: string[]) => void;
   handleExport: (options?: { convertSuspectedToConfirmed?: boolean }) => void;
   handleExportAss: () => void;
   handleExportCombined: () => void;
@@ -22,25 +20,9 @@ export interface UseSubtitleExportReturn {
 
 export function useSubtitleExport(
   activeFile: SubtitleFile | null,
-  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>,
-  validationConfig: ValidationRulesConfig
+  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>
 ): UseSubtitleExportReturn {
   const [pendingExportAction, setPendingExportAction] = useState<PendingExportAction | null>(null);
-
-  const handleClearTags = useCallback(
-    (targetIds: string[]) => {
-      if (!activeFile || targetIds.length === 0) return;
-
-      setFiles((prevFiles) =>
-        prevFiles.map((file) => {
-          if (file.id !== activeFile.id) return file;
-          const updatedItems = clearTagsInItems(file.items, targetIds, validationConfig);
-          return updatedItems === file.items ? file : { ...file, items: updatedItems };
-        })
-      );
-    },
-    [activeFile, setFiles, validationConfig]
-  );
 
   /**
    * Pure export: builds and downloads VTT without mutating application state.
@@ -146,7 +128,6 @@ export function useSubtitleExport(
   return {
     warningOpen: pendingExportAction !== null,
     pendingExportAction,
-    handleClearTags,
     handleExport,
     handleExportAss,
     handleExportCombined,

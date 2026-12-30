@@ -9,10 +9,8 @@ jest.mock("lucide-react", () => ({
   Plus: () => <span data-testid="plus-icon" />,
   Trash2: () => <span data-testid="trash2-icon" />,
   X: () => <span data-testid="x-icon" />,
-  Settings: () => <span data-testid="settings-icon" />,
   Sliders: () => <span data-testid="sliders-icon" />,
   FolderOpen: () => <span data-testid="folder-open-icon" />,
-  HelpCircle: () => <span data-testid="help-circle-icon" />,
 }));
 
 const mockFiles: SubtitleFile[] = [
@@ -29,7 +27,6 @@ describe("Sidebar", () => {
   const mockOnUploadFiles = jest.fn();
   const mockOnDeleteFile = jest.fn();
   const mockOnClearAllFiles = jest.fn();
-  const mockOnOpenSettings = jest.fn();
   const mockOnClose = jest.fn();
   const mockOnEncodingChange = jest.fn();
 
@@ -41,7 +38,6 @@ describe("Sidebar", () => {
     onUploadFiles: mockOnUploadFiles,
     onDeleteFile: mockOnDeleteFile,
     onClearAllFiles: mockOnClearAllFiles,
-    onOpenSettings: mockOnOpenSettings,
     onClose: mockOnClose,
     isDraggingGlobal: false,
     onEncodingChange: mockOnEncodingChange,
@@ -52,6 +48,13 @@ describe("Sidebar", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it("does not render settings or support links", () => {
+    render(<Sidebar {...createProps()} />);
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Настройки|Поддержка/ })).not.toBeInTheDocument();
   });
 
   it("renders backdrop and calls onClose when backdrop is clicked", () => {

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 
 import { TableActionsCell } from "./TableActionsCell";
@@ -12,12 +12,6 @@ jest.mock("lucide-react", () => ({
 }));
 
 describe("TableActionsCell", () => {
-  const defaultConfig: ValidationRulesConfig = {
-    uppercaseOnly: true,
-    containsTags: true,
-    sovetRomantica: true,
-  };
-
   const ru = translations.ru;
 
   const suspectedItem: SubtitleItem = {
@@ -61,7 +55,6 @@ describe("TableActionsCell", () => {
     render(
       <TableActionsCell
         item={suspectedItem}
-        validationConfig={defaultConfig}
         onConfirmRow={onConfirmRow}
         onIgnoreRow={onIgnoreRow}
         t={ru}
@@ -82,7 +75,6 @@ describe("TableActionsCell", () => {
     render(
       <TableActionsCell
         item={suspectedItem}
-        validationConfig={defaultConfig}
         onConfirmRow={onConfirmRow}
         onIgnoreRow={onIgnoreRow}
         t={ru}
@@ -104,7 +96,6 @@ describe("TableActionsCell", () => {
     render(
       <TableActionsCell
         item={suspectedItem}
-        validationConfig={defaultConfig}
         onConfirmRow={onConfirmRow}
         onIgnoreRow={onIgnoreRow}
         t={ru}
@@ -125,7 +116,6 @@ describe("TableActionsCell", () => {
     render(
       <TableActionsCell
         item={confirmedItem}
-        validationConfig={defaultConfig}
         onConfirmRow={onConfirmRow}
         onIgnoreRow={onIgnoreRow}
         t={ru}
@@ -145,7 +135,6 @@ describe("TableActionsCell", () => {
     render(
       <TableActionsCell
         item={suspectedItem}
-        validationConfig={defaultConfig}
         onConfirmRow={jest.fn()}
         onIgnoreRow={jest.fn()}
         t={ru}
@@ -159,13 +148,7 @@ describe("TableActionsCell", () => {
 
   test("renders nothing for normal item", () => {
     const { container } = render(
-      <TableActionsCell
-        item={normalItem}
-        validationConfig={defaultConfig}
-        onConfirmRow={jest.fn()}
-        onIgnoreRow={jest.fn()}
-        t={ru}
-      />
+      <TableActionsCell item={normalItem} onConfirmRow={jest.fn()} onIgnoreRow={jest.fn()} t={ru} />
     );
 
     expect(container.firstChild).toBeNull();
@@ -175,7 +158,6 @@ describe("TableActionsCell", () => {
     const { container } = render(
       <TableActionsCell
         item={ignoredItem}
-        validationConfig={defaultConfig}
         onConfirmRow={jest.fn()}
         onIgnoreRow={jest.fn()}
         t={ru}

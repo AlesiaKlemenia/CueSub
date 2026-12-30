@@ -1,5 +1,5 @@
 import { type ColumnDef } from "@tanstack/react-table";
-import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type SubtitleItem } from "@types";
 import { type TranslationSchema } from "@utils/i18n";
 
 import { TableActionsCell } from "./TableActionsCell";
@@ -55,7 +55,6 @@ export function computeColumnVisibility(items: readonly SubtitleItem[]): ColumnV
 interface BuildColumnsParams {
   columnVisibility: ColumnVisibility;
   isAssFile: boolean;
-  validationConfig: ValidationRulesConfig;
   t: TranslationSchema;
   onToggleStatus: (id: string, isShift?: boolean) => void;
   onConfirmRow: (id: string) => void;
@@ -65,7 +64,6 @@ interface BuildColumnsParams {
 export function buildSubtitleColumns({
   columnVisibility,
   isAssFile,
-  validationConfig,
   t,
   onToggleStatus,
   onConfirmRow,
@@ -165,7 +163,6 @@ export function buildSubtitleColumns({
     cell: ({ row }) => (
       <TableActionsCell
         item={row.original}
-        validationConfig={validationConfig}
         onConfirmRow={onConfirmRow}
         onIgnoreRow={onIgnoreRow}
         t={t}

@@ -1,4 +1,4 @@
-import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type SubtitleItem } from "@types";
 import { translations, type TranslationSchema } from "@utils/i18n";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -8,25 +8,9 @@ import {
   type SubtitleDataContextType,
   type SubtitleSelectionContextType,
 } from "../context/SubtitleContext.types";
-import { resolveStatus } from "../utils/statusFsm";
 import { useRowSelectionControls, useRowSelectionState } from "./useRowSelection";
 import { useSubtitleDerivedState } from "./useSubtitleDerivedState";
 import { useSubtitleFiles } from "./useSubtitleFiles";
-import { useValidationRules } from "./useValidationRules";
-
-/**
- * Revalidates items against the current rules config.
- * Explicit user decisions stored in `manualDecision` always take precedence.
- */
-export const revalidateItems = (
-  items: SubtitleItem[],
-  config: ValidationRulesConfig
-): SubtitleItem[] => {
-  return items.map((item) => {
-    const status = resolveStatus(item, config);
-    return item.status === status ? item : { ...item, status };
-  });
-};
 
 export interface SubtitleStateSlices {
   data: SubtitleDataContextType;
@@ -37,10 +21,6 @@ export interface SubtitleStateSlices {
 
 export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleStateSlices => {
   const t = customT ?? translations.en;
-  const { validationConfig, setValidationConfig } = useValidationRules();
-
-  const prevConfigRef = useRef<ValidationRulesConfig>(validationConfig);
-  const isFirstRender = useRef(true);
 
   const rowSelectionState = useRowSelectionState();
 
@@ -68,7 +48,7 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
     handleIgnoreRow: ignoreRowInFile,
     handleSaveEditor,
     handleClearTags: clearTagsInFile,
-  } = useSubtitleFiles(validationConfig, rowSelectionState.resetSelection, t);
+  } = useSubtitleFiles(rowSelectionState.resetSelection, t);
 
   const {
     selectedItemId,
@@ -95,28 +75,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
   // reads the latest value without invalidating the memoized data context value.
   const activeItemRef = useRef<SubtitleItem | null>(activeItem);
   activeItemRef.current = activeItem;
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    const changed =
-      validationConfig.uppercaseOnly !== prevConfigRef.current.uppercaseOnly ||
-      validationConfig.containsTags !== prevConfigRef.current.containsTags ||
-      validationConfig.sovetRomantica !== prevConfigRef.current.sovetRomantica;
-
-    if (changed) {
-      setFiles((prevFiles) =>
-        prevFiles.map((file) => ({
-          ...file,
-          items: revalidateItems(file.items, validationConfig),
-        }))
-      );
-      prevConfigRef.current = validationConfig;
-    }
-  }, [validationConfig, setFiles]);
 
   // Actions read the latest selection through a ref so they remain referentially stable.
   const selectionRef = useRef({
@@ -172,7 +130,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
         return activeItemRef.current;
       },
       encoding,
-      validationConfig,
       statusSort,
       availableStyles,
       availableActors,
@@ -187,7 +144,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
       activeFileId,
       activeFile,
       encoding,
-      validationConfig,
       statusSort,
       availableStyles,
       availableActors,
@@ -232,7 +188,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
     () => ({
       setFiles,
       setEncoding,
-      setValidationConfig,
       setStatusSort,
       setFileErrorMsg,
       setFileWarningModal,
@@ -250,7 +205,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
     [
       setFiles,
       setEncoding,
-      setValidationConfig,
       setStatusSort,
       setFileErrorMsg,
       setFileWarningModal,

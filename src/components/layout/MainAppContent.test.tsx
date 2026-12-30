@@ -59,10 +59,8 @@ describe("MainAppContent", () => {
     lang: "ru",
     darkMode: false,
     sidebarVisible: true,
-    settingsOpen: false,
     t: translations.ru,
     setSidebarVisible: jest.fn(),
-    setSettingsOpen: jest.fn(),
     handleToggleLang: jest.fn(),
     handleToggleTheme: jest.fn(),
   };
@@ -74,7 +72,6 @@ describe("MainAppContent", () => {
     (useSubtitleData as unknown as jest.Mock).mockReturnValue({
       files: [],
       activeFile: null,
-      validationConfig: {},
       ...data,
     });
     (useSubtitleActions as unknown as jest.Mock).mockReturnValue({

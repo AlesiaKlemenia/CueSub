@@ -5,7 +5,7 @@ import { useSubtitleSelection } from "@features/subtitles/context/SubtitleSelect
 import * as downloadBlobModule from "@features/subtitles/utils/downloadBlob";
 import { I18nProvider } from "@i18n/I18nProvider";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { type SubtitleFile, type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type SubtitleFile, type SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 import { type FC } from "react";
 
@@ -34,7 +34,6 @@ jest.mock("lucide-react", () => ({
   FileSpreadsheet: () => null,
   FileText: () => null,
   Globe: () => null,
-  HelpCircle: () => null,
   Layers: () => null,
   Loader2: () => null,
   Moon: () => null,
@@ -43,7 +42,6 @@ jest.mock("lucide-react", () => ({
   Plus: () => null,
   RotateCcw: () => null,
   Search: () => null,
-  Settings: () => null,
   Sparkles: () => null,
   Sun: () => null,
   Trash2: () => null,
@@ -75,7 +73,6 @@ interface FlowSnapshot {
   activeFileId: string | null;
   selectedItemId: string | null;
   selectedItemIds: string[];
-  validationConfig: ValidationRulesConfig;
   files: SnapshotFile[];
 }
 
@@ -87,7 +84,6 @@ const FlowStateProbe: FC = () => {
     activeFileId: data.activeFileId,
     selectedItemId: selection.selectedItemId,
     selectedItemIds: selection.selectedItemIds,
-    validationConfig: data.validationConfig,
     files: data.files.map((file: SubtitleFile): SnapshotFile => ({
       id: file.id,
       name: file.name,
@@ -227,7 +223,7 @@ afterEach(() => {
 });
 
 describe("Subtitle flow integration", () => {
-  it("keeps manual marks across file switches and rule changes, then toggles confirmed → ignored → confirmed", async () => {
+  it("keeps manual marks across file switches, then toggles confirmed → ignored → confirmed", async () => {
     const { container } = renderFlowApp();
 
     const srtFile = makeSrtFile("alpha.srt", ["Hello world", "UPPER LINE"]);
@@ -279,28 +275,6 @@ describe("Subtitle flow integration", () => {
       manualDecision: "confirmed_sign",
     });
     expect(getRowCheckbox("Hello world").checked).toBe(true);
-
-    // Change validation rules: the manual decision must survive revalidation.
-    fireEvent.click(screen.getByRole("button", { name: t.settings }));
-    const dialog = screen.getByRole("dialog");
-    const uppercaseToggle = within(dialog).getByRole("checkbox", { name: t.ruleUppercase });
-    expect(uppercaseToggle).toBeChecked();
-    fireEvent.click(uppercaseToggle);
-
-    snapshot = getSnapshot();
-    expect(snapshot.validationConfig.uppercaseOnly).toBe(false);
-    alpha = getFile(snapshot, "alpha.srt");
-    expect(getItem(alpha, "UPPER LINE")).toMatchObject({
-      status: "normal",
-      manualDecision: "none",
-    });
-    expect(getItem(alpha, "Hello world")).toMatchObject({
-      status: "confirmed_sign",
-      manualDecision: "confirmed_sign",
-    });
-
-    fireEvent.click(within(dialog).getAllByRole("button", { name: t.close })[0]!);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     // Unmark through the row action: confirmed_sign → ignored.
     fireEvent.click(

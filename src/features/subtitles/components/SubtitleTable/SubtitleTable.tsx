@@ -152,7 +152,7 @@ const VirtualTableRow = ({
 
 export const SubtitleTable: FC<SubtitleTableProps> = memo(
   ({ items, columnVisibility, handleExport, t }) => {
-    const { activeFileId, isAssFile, validationConfig } = useSubtitleData();
+    const { activeFileId, isAssFile } = useSubtitleData();
     const {
       selectedItemId: activeId,
       selectedItemIds: selectedIds,
@@ -205,21 +205,12 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
         buildSubtitleColumns({
           columnVisibility,
           isAssFile,
-          validationConfig,
           t,
           onToggleStatus: handleToggleStatusForColumns,
           onConfirmRow,
           onIgnoreRow,
         }),
-      [
-        columnVisibility,
-        isAssFile,
-        validationConfig,
-        t,
-        handleToggleStatusForColumns,
-        onConfirmRow,
-        onIgnoreRow,
-      ]
+      [columnVisibility, isAssFile, t, handleToggleStatusForColumns, onConfirmRow, onIgnoreRow]
     );
 
     const table = useReactTable({

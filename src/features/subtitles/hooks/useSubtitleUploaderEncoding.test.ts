@@ -12,16 +12,9 @@ describe("useSubtitleUploader encoding auto-detection", () => {
     const setIsUploading = jest.fn();
     const onResetSelection = jest.fn();
 
-    const validationConfig = {
-      uppercaseOnly: false,
-      containsTags: false,
-      sovetRomantica: false,
-    };
-
     const { result } = renderHook(() =>
       useSubtitleUploader({
         encoding: "utf-8",
-        validationConfig,
         setFiles,
         setActiveFileId,
         setStatusSort,

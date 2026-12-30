@@ -33,11 +33,7 @@ describe("useFileStore - reencodeActiveFile", () => {
       }),
     ];
 
-    const updatedFiles = reencodeActiveFile(initialFiles, "file-1", "utf-8", {
-      uppercaseOnly: false,
-      containsTags: false,
-      sovetRomantica: false,
-    });
+    const updatedFiles = reencodeActiveFile(initialFiles, "file-1", "utf-8");
 
     expect(updatedFiles[0]!.encoding).toBe("utf-8");
     expect(updatedFiles[0]!.items).toHaveLength(1);

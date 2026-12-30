@@ -25,8 +25,6 @@ export const ru = {
   newFile: "Новый файл",
   encoding: "Кодировка",
   noFilesImported: "Нет импортированных файлов.",
-  settings: "Настройки",
-  support: "Поддержка",
   removeFile: "Удалить файл",
   confirmDeleteTitle: "Удаление файла",
   confirmDeleteFile: "Вы действительно хотите удалить этот файл?",
@@ -68,21 +66,6 @@ export const ru = {
     'Файл "{name}" обработан, но не содержит субтитров. Возможно, он пуст или имеет неподдерживаемую вариацию формата.',
 
   // Modals
-  rulesSettingsTitle: "Правила автоматической валидации",
-  ruleSignsTitle: "Сканирование по стилю, актёру и эффекту (надписи)",
-  ruleSignsDesc:
-    "Помечает строки, в которых стиль, актёр или эффект содержат ключевые слова вроде «sign», «text», «надпись».",
-  ruleUppercase: "Только заглавные буквы (UPPERCASE)",
-  ruleUppercaseDesc:
-    "Помечать строки, содержащие только заглавные буквы, как подозрительные (желтый).",
-  ruleTags: "Содержит теги разметки ({...} или <...>)",
-  ruleTagsDesc: "Помечать строки, содержащие теги оформления, как подозрительные (желтый).",
-  ruleSovetRomantica: "Правило группы SovetRomantica",
-  ruleSovetRomanticaDesc:
-    "Автоматически проверять синтаксические теги и стили по правилам фансаб-группы.",
-  builtin: "Встроенное",
-  optional: "Дополнительное",
-  alwaysOn: "ВСЕГДА ВКЛЮЧЕНО",
   reset: "Сбросить",
   close: "Закрыть",
 
@@ -110,7 +93,6 @@ export const ru = {
   workspaceErrorDesc:
     "Не удалось отобразить список субтитров из-за ошибки в разметке файла. Пожалуйста, переключитесь на другой файл в боковом меню или отправьте отчет об ошибке.",
   closeFile: "Закрыть этот файл",
-  writeSupport: "Написать в поддержку",
 
   // Footer Status Bar
   fileCount: "Файлов",
@@ -124,11 +106,12 @@ export const ru = {
   unmarkSignTooltip: "Снять отметку надписи",
   defaultValidationCheckTooltip: "Проверьте оформление или синтаксис",
   reasonUppercase: "Только заглавные буквы",
-  reasonSovetRomanticaTags: "SovetRomantica (2+ тегов в Default стиле)",
-  reasonSovetRomanticaStyle: "SovetRomantica (Не-Default стиль)",
-  reasonKeywords: "Стиль/Актёр/Эффект содержит ключевые слова",
+  reasonFieldContainsTerm: "Поле «{field}» содержит «{term}»",
+  reasonFieldContainsToken: "Поле «{field}» содержит «{term}» (отдельный токен)",
+  reasonTextContainsTerm: "Текст содержит «{term}»",
+  reasonEmptyText: "Пустой текст",
   reasonComment: "Строка является комментарием (Comment)",
-  reasonTags: "Содержит теги",
+  reasonTags: "Текст содержит теги",
   signText: "Надпись",
   toggleSignStatus: "Переключить статус надписи",
 };

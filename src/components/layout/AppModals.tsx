@@ -1,4 +1,3 @@
-import { RulesSettingsModal } from "@components/RulesSettingsModal";
 import { WarningModal } from "@components/WarningModal";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
@@ -7,17 +6,15 @@ import { type FC, memo } from "react";
 
 export interface AppModalsProps {
   warningOpen: boolean;
-  settingsOpen: boolean;
   t: TranslationSchema;
   onCloseWarning: () => void;
   onConfirmWarning?: () => void;
-  onCloseSettings: () => void;
 }
 
 export const AppModals: FC<AppModalsProps> = memo(
-  ({ warningOpen, settingsOpen, t, onCloseWarning, onConfirmWarning, onCloseSettings }) => {
-    const { validationConfig, fileWarningModal } = useSubtitleData();
-    const { setValidationConfig, setFileWarningModal } = useSubtitleActions();
+  ({ warningOpen, t, onCloseWarning, onConfirmWarning }) => {
+    const { fileWarningModal } = useSubtitleData();
+    const { setFileWarningModal } = useSubtitleActions();
 
     return (
       <>
@@ -35,14 +32,6 @@ export const AppModals: FC<AppModalsProps> = memo(
           title={fileWarningModal?.title ?? t.warningNonStandardAssTitle}
           message={fileWarningModal?.message ?? ""}
           closeLabel={t.gotIt}
-          t={t}
-        />
-
-        <RulesSettingsModal
-          isOpen={settingsOpen}
-          onClose={onCloseSettings}
-          config={validationConfig}
-          onChangeConfig={setValidationConfig}
           t={t}
         />
       </>

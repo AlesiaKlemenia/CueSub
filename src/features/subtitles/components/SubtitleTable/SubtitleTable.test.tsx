@@ -8,7 +8,7 @@ import {
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { SubtitleSelectionContext } from "@features/subtitles/context/SubtitleSelectionContext";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type SubtitleItem, type ValidationRulesConfig } from "@types";
+import { type SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 import { type MouseEvent, type ReactElement } from "react";
 
@@ -49,12 +49,6 @@ const columnVisibility: ColumnVisibility = {
   hasActor: false,
   hasEffect: false,
   hasContent: true,
-};
-
-const validationConfig: ValidationRulesConfig = {
-  uppercaseOnly: false,
-  containsTags: false,
-  sovetRomantica: false,
 };
 
 const items: SubtitleItem[] = [
@@ -114,7 +108,6 @@ interface TableTestOptions {
   onIgnoreRow: (id: string) => void;
   columnVisibility: ColumnVisibility;
   isAssFile: boolean;
-  validationConfig: ValidationRulesConfig;
   t: typeof translations.en;
 }
 
@@ -136,7 +129,6 @@ const createOptions = (overrides: Partial<TableTestOptions> = {}): TableTestOpti
   onIgnoreRow: jest.fn(),
   columnVisibility,
   isAssFile: false,
-  validationConfig,
   t: translations.en,
   ...overrides,
 });
@@ -148,7 +140,6 @@ const buildTableTree = (options: TableTestOptions): ReactElement => {
     activeFile: null,
     activeItem: null,
     encoding: "utf-8",
-    validationConfig: options.validationConfig,
     statusSort: null,
     availableStyles: [],
     availableActors: [],
@@ -178,7 +169,6 @@ const buildTableTree = (options: TableTestOptions): ReactElement => {
   const actions: SubtitleActionsContextType = {
     setFiles: jest.fn(),
     setEncoding: jest.fn(),
-    setValidationConfig: jest.fn(),
     setStatusSort: jest.fn(),
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),

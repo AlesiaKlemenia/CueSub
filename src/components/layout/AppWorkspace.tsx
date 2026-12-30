@@ -48,14 +48,6 @@ export const AppWorkspace: FC<AppWorkspaceProps> = ({ sidebarVisible, t, handleE
               >
                 {t.closeFile}
               </button>
-              <a
-                href="https://t.me/alesiaklemenia"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 bg-primary text-on-primary text-sm font-medium rounded hover:opacity-90 transition-all active:scale-[0.98] inline-flex items-center"
-              >
-                {t.writeSupport}
-              </a>
             </div>
           </div>
         </main>

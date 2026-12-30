@@ -27,8 +27,6 @@ export const en: TranslationSchema = {
   newFile: "New File",
   encoding: "Encoding",
   noFilesImported: "No files imported.",
-  settings: "Settings",
-  support: "Support",
   removeFile: "Remove file",
   confirmDeleteTitle: "Delete File",
   confirmDeleteFile: "Are you sure you want to delete this file?",
@@ -71,20 +69,6 @@ export const en: TranslationSchema = {
     'File "{name}" was parsed but contains no subtitle events. It may be empty or in an unsupported format variant.',
 
   // Modals
-  rulesSettingsTitle: "Automatic Validation Rules",
-  ruleSignsTitle: "Style, Actor & Effect Scan (Signs)",
-  ruleSignsDesc:
-    "Flags lines where style, actor, or effect contains keywords like 'sign', 'text', 'надпись'.",
-  ruleUppercase: "UPPERCASE Only",
-  ruleUppercaseDesc: "Flag lines written entirely in UPPERCASE as suspected (yellow).",
-  ruleTags: "Contains Formatting Tags ({...} or <...>)",
-  ruleTagsDesc: "Flag lines containing formatting/style tags as suspected (yellow).",
-  ruleSovetRomantica: "SovetRomantica Group Rule",
-  ruleSovetRomanticaDesc:
-    "Automatically check syntax tags and styles according to fansub group rules.",
-  builtin: "Built-in",
-  optional: "Optional",
-  alwaysOn: "ALWAYS ON",
   reset: "Reset Default",
   close: "Close",
 
@@ -112,7 +96,6 @@ export const en: TranslationSchema = {
   workspaceErrorDesc:
     "The subtitle list could not be displayed due to a file markup error. Please switch to a different file in the sidebar or submit a bug report.",
   closeFile: "Close File",
-  writeSupport: "Write to Support",
 
   // Footer Status Bar
   fileCount: "Files",
@@ -126,11 +109,12 @@ export const en: TranslationSchema = {
   unmarkSignTooltip: "Remove Sign Tag",
   defaultValidationCheckTooltip: "Check formatting or syntax",
   reasonUppercase: "UPPERCASE only",
-  reasonSovetRomanticaTags: "SovetRomantica (2+ tags in Default style)",
-  reasonSovetRomanticaStyle: "SovetRomantica (Non-Default style)",
-  reasonKeywords: "Style/Actor/Effect contains keywords",
+  reasonFieldContainsTerm: 'Field "{field}" contains "{term}"',
+  reasonFieldContainsToken: 'Field "{field}" contains "{term}" (separate token)',
+  reasonTextContainsTerm: 'Text contains "{term}"',
+  reasonEmptyText: "Empty text",
   reasonComment: "Line is a comment (Comment)",
-  reasonTags: "Contains tags",
+  reasonTags: "Text contains tags",
   signText: "Sign",
   toggleSignStatus: "Toggle sign status",
 };

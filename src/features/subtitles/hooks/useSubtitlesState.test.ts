@@ -1,12 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
-import {
-  type ManualDecision,
-  type SubtitleFile,
-  type SubtitleItem,
-  type ValidationRulesConfig,
-} from "@types";
+import { type SubtitleFile, type SubtitleItem } from "@types";
 
-import { revalidateItems, useSubtitlesState } from "./useSubtitlesState";
+import { useSubtitlesState } from "./useSubtitlesState";
 
 const createItem = (
   id: string,
@@ -24,84 +19,6 @@ const createItem = (
   status: "normal",
   manualDecision: "none",
   ...overrides,
-});
-
-describe("revalidateItems", () => {
-  test("recalculates suspected status when validation rule is disabled and there is no manual decision", () => {
-    const items: SubtitleItem[] = [createItem("1", "CAPS ONLY TEXT", { status: "suspected" })];
-
-    const config: ValidationRulesConfig = {
-      uppercaseOnly: false,
-      containsTags: false,
-      sovetRomantica: false,
-    };
-
-    const revalidated = revalidateItems(items, config);
-    expect(revalidated[0]!.status).toBe("normal");
-  });
-
-  test("recalculates normal items when rules now flag them", () => {
-    const items: SubtitleItem[] = [createItem("1", "CAPS ONLY TEXT", { status: "normal" })];
-    const config: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: false,
-      sovetRomantica: false,
-    };
-
-    const revalidated = revalidateItems(items, config);
-    expect(revalidated[0]!.status).toBe("suspected");
-  });
-
-  test("preserves confirmed_sign manual decision regardless of rules engine calculation", () => {
-    const items: SubtitleItem[] = [
-      createItem("1", "normal text", {
-        status: "confirmed_sign",
-        manualDecision: "confirmed_sign",
-      }),
-    ];
-
-    const config: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    };
-
-    const revalidated = revalidateItems(items, config);
-    expect(revalidated[0]!.status).toBe("confirmed_sign");
-    expect(revalidated[0]!.manualDecision).toBe("confirmed_sign");
-  });
-
-  test("preserves ignored manual decision even if rules would flag the item", () => {
-    const items: SubtitleItem[] = [
-      createItem("1", "Hello", {
-        style: "Signs",
-        status: "ignored",
-        manualDecision: "ignored",
-      }),
-    ];
-
-    const config: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: true,
-    };
-
-    const revalidated = revalidateItems(items, config);
-    expect(revalidated[0]!.status).toBe("ignored");
-    expect(revalidated[0]!.manualDecision).toBe("ignored");
-  });
-
-  test("returns the same item reference when status does not change", () => {
-    const items: SubtitleItem[] = [createItem("1", "hello world")];
-    const config: ValidationRulesConfig = {
-      uppercaseOnly: true,
-      containsTags: true,
-      sovetRomantica: false,
-    };
-
-    const revalidated = revalidateItems(items, config);
-    expect(revalidated[0]).toBe(items[0]);
-  });
 });
 
 describe("useSubtitlesState manual decisions lifecycle", () => {
@@ -159,7 +76,7 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
     expect(result.current.files[0]!.items[0]!.manualDecision).toBe("confirmed_sign");
   });
 
-  it("keeps manual mark after switching files and changing rules", () => {
+  it("keeps manual mark after switching files", () => {
     const { result } = renderHook(() => useSubtitlesState());
 
     const file1 = createMockFile("file-1", "file1.srt");
@@ -183,49 +100,8 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
       result.current.handleSwitchFile("file-1");
     });
     expect(result.current.activeFileId).toBe("file-1");
-
-    act(() => {
-      result.current.setValidationConfig({
-        uppercaseOnly: false,
-        containsTags: true,
-        sovetRomantica: false,
-      });
-    });
-
     expect(result.current.activeFile!.items[0]!.status).toBe("confirmed_sign");
     expect(result.current.activeFile!.items[0]!.manualDecision).toBe("confirmed_sign");
-  });
-
-  it("keeps ignored decision after changing rules", () => {
-    const { result } = renderHook(() => useSubtitlesState());
-    const file = createMockFile("file-1", "file1.srt");
-    file.items[0] = {
-      ...file.items[0]!,
-      content: "HELLO WORLD",
-      status: "suspected",
-      manualDecision: "none" as ManualDecision,
-    };
-
-    act(() => {
-      result.current.setFiles([file]);
-      result.current.handleSwitchFile("file-1");
-    });
-
-    act(() => {
-      result.current.handleIgnoreRow("item-file-1-1");
-    });
-    expect(result.current.activeFile!.items[0]!.status).toBe("ignored");
-
-    act(() => {
-      result.current.setValidationConfig({
-        uppercaseOnly: true,
-        containsTags: false,
-        sovetRomantica: true,
-      });
-    });
-
-    expect(result.current.activeFile!.items[0]!.status).toBe("ignored");
-    expect(result.current.activeFile!.items[0]!.manualDecision).toBe("ignored");
   });
 
   it("handleSaveEditor changes only the source item even when multiple rows are selected", () => {
@@ -424,15 +300,6 @@ describe("useSubtitlesState manual decisions lifecycle", () => {
     await act(async () => {
       result.current.handleUploadFiles([mockFile] as unknown as FileList);
       await new Promise((r) => setTimeout(r, 50));
-    });
-
-    // Change validation rule to trigger revalidation
-    act(() => {
-      result.current.setValidationConfig({
-        uppercaseOnly: false,
-        containsTags: false,
-        sovetRomantica: true,
-      });
     });
 
     expect(result.current.files.length).toBeGreaterThanOrEqual(1);

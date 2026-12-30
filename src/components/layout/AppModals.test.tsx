@@ -5,20 +5,11 @@ import {
 } from "@features/subtitles/context/SubtitleContext.types";
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { render, screen } from "@testing-library/react";
-import { type ValidationRulesConfig } from "@types";
 import { translations } from "@utils/i18n";
 
 import { AppModals } from "./AppModals";
 
-const mockRulesProps = jest.fn();
 const mockWarningProps = jest.fn();
-
-jest.mock("@components/RulesSettingsModal", () => ({
-  RulesSettingsModal: (props: Record<string, unknown>) => {
-    mockRulesProps(props);
-    return <div data-testid="rules-modal" />;
-  },
-}));
 
 jest.mock("@components/WarningModal", () => ({
   WarningModal: (props: Record<string, unknown>) => {
@@ -28,12 +19,6 @@ jest.mock("@components/WarningModal", () => ({
 }));
 
 describe("AppModals", () => {
-  const validationConfig: ValidationRulesConfig = {
-    uppercaseOnly: true,
-    containsTags: false,
-    sovetRomantica: true,
-  };
-  const setValidationConfig = jest.fn();
   const setFileWarningModal = jest.fn();
 
   beforeEach(() => {
@@ -47,7 +32,6 @@ describe("AppModals", () => {
       activeFile: null,
       activeItem: null,
       encoding: "utf-8",
-      validationConfig,
       statusSort: null,
       availableStyles: [],
       availableActors: [],
@@ -60,7 +44,6 @@ describe("AppModals", () => {
     const actions: SubtitleActionsContextType = {
       setFiles: jest.fn(),
       setEncoding: jest.fn(),
-      setValidationConfig,
       setStatusSort: jest.fn(),
       setFileErrorMsg: jest.fn(),
       setFileWarningModal,
@@ -79,29 +62,17 @@ describe("AppModals", () => {
     render(
       <SubtitleDataContext.Provider value={data}>
         <SubtitleActionsContext.Provider value={actions}>
-          <AppModals
-            warningOpen={false}
-            settingsOpen={true}
-            t={translations.en}
-            onCloseWarning={jest.fn()}
-            onCloseSettings={jest.fn()}
-          />
+          <AppModals warningOpen={false} t={translations.en} onCloseWarning={jest.fn()} />
         </SubtitleActionsContext.Provider>
       </SubtitleDataContext.Provider>
     );
   };
 
-  it("takes validation config and setter only from context", () => {
+  it("renders export warning and file warning modals without rules settings", () => {
     renderModals();
 
-    expect(screen.getByTestId("rules-modal")).toBeInTheDocument();
-    expect(mockRulesProps).toHaveBeenCalledWith(
-      expect.objectContaining({
-        isOpen: true,
-        config: validationConfig,
-        onChangeConfig: setValidationConfig,
-      })
-    );
+    expect(screen.getAllByTestId("warning-modal")).toHaveLength(2);
+    expect(screen.queryByTestId("rules-modal")).not.toBeInTheDocument();
   });
 
   it("closes the file warning modal through the context action", () => {
@@ -112,7 +83,11 @@ describe("AppModals", () => {
       .find((props) => props.isOpen === true && props.title === "Format warning");
     expect(fileWarningCall).toBeDefined();
 
-    (fileWarningCall?.onClose as () => void)();
+    const onClose = fileWarningCall?.["onClose"];
+    expect(typeof onClose).toBe("function");
+    if (typeof onClose === "function") {
+      onClose();
+    }
     expect(setFileWarningModal).toHaveBeenCalledWith(null);
   });
 });

@@ -5,7 +5,7 @@ import {
 } from "@features/subtitles/context/SubtitleContext.types";
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { type SubtitleFile, type ValidationRulesConfig } from "@types";
+import { type SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 import { type ReactElement } from "react";
 
@@ -29,12 +29,6 @@ jest.mock("./SubtitleTable/SubtitleTable", () => ({
 }));
 
 describe("SubtitleTableContainer", () => {
-  const validationConfig: ValidationRulesConfig = {
-    uppercaseOnly: false,
-    containsTags: false,
-    sovetRomantica: false,
-  };
-
   const createMockFile = (
     id: string,
     items: SubtitleFile["items"] = [
@@ -69,7 +63,6 @@ describe("SubtitleTableContainer", () => {
     activeFile,
     activeItem: null,
     encoding: "utf-8",
-    validationConfig,
     statusSort: null,
     availableStyles: [],
     availableActors: [],
@@ -84,7 +77,6 @@ describe("SubtitleTableContainer", () => {
   const createActions = (): SubtitleActionsContextType => ({
     setFiles: jest.fn(),
     setEncoding: jest.fn(),
-    setValidationConfig: jest.fn(),
     setStatusSort,
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),

@@ -1,4 +1,3 @@
-import { DEFAULT_VALIDATION_CONFIG } from "@constants";
 import { act, renderHook } from "@testing-library/react";
 import { type ManualDecision, type SubtitleFile, type SubtitleItem } from "@types";
 
@@ -48,7 +47,6 @@ describe("useSubtitleItemsManager", () => {
       useSubtitleItemsManager({
         activeFileId: "file-1",
         setFiles,
-        validationConfig: DEFAULT_VALIDATION_CONFIG,
       })
     );
 

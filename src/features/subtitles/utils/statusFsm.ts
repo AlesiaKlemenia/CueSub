@@ -1,9 +1,4 @@
-import {
-  type ManualDecision,
-  type SubtitleItem,
-  type SubtitleStatus,
-  type ValidationRulesConfig,
-} from "@types";
+import { type ManualDecision, type SubtitleItem, type SubtitleStatus } from "@types";
 import { calculateStatus } from "@utils/validation";
 
 export type StatusAction = "TOGGLE" | "CONFIRM" | "IGNORE" | "REVALIDATE";
@@ -17,13 +12,10 @@ export interface StatusTransition {
  * Resolves the effective status of an item: an explicit user decision takes precedence
  * over the rule-based status.
  */
-export function resolveStatus(
-  item: Omit<SubtitleItem, "status">,
-  config: ValidationRulesConfig
-): SubtitleStatus {
+export function resolveStatus(item: Omit<SubtitleItem, "status">): SubtitleStatus {
   if (item.manualDecision === "confirmed_sign") return "confirmed_sign";
   if (item.manualDecision === "ignored") return "ignored";
-  return calculateStatus(item, config);
+  return calculateStatus(item);
 }
 
 /**
@@ -36,11 +28,7 @@ export function resolveStatus(
  * - IGNORE: suspected / confirmed_sign → ignored; normal / ignored → unchanged
  * - REVALIDATE: recalculates effective status from the manual decision and validation rules
  */
-export function transitionStatus(
-  item: SubtitleItem,
-  action: StatusAction,
-  config?: ValidationRulesConfig
-): StatusTransition {
+export function transitionStatus(item: SubtitleItem, action: StatusAction): StatusTransition {
   switch (action) {
     case "TOGGLE":
       if (item.status === "confirmed_sign") {
@@ -64,16 +52,11 @@ export function transitionStatus(
       return { status: item.status, manualDecision: item.manualDecision };
 
     case "REVALIDATE": {
-      if (item.manualDecision !== "none" || !config) {
-        const status =
-          item.manualDecision === "confirmed_sign"
-            ? "confirmed_sign"
-            : item.manualDecision === "ignored"
-              ? "ignored"
-              : item.status;
+      if (item.manualDecision !== "none") {
+        const status = item.manualDecision === "confirmed_sign" ? "confirmed_sign" : "ignored";
         return { status, manualDecision: item.manualDecision };
       }
-      return { status: calculateStatus(item, config), manualDecision: item.manualDecision };
+      return { status: calculateStatus(item), manualDecision: item.manualDecision };
     }
 
     default:

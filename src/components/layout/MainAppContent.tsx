@@ -14,7 +14,7 @@ import { UploadCloud } from "lucide-react";
 import { type FC, useCallback } from "react";
 
 export const MainAppContent: FC = () => {
-  const { files, activeFile, validationConfig } = useSubtitleData();
+  const { files, activeFile } = useSubtitleData();
   const { setFiles, handleUploadFiles } = useSubtitleActions();
 
   const layout = useAppLayoutState();
@@ -22,15 +22,13 @@ export const MainAppContent: FC = () => {
     lang,
     darkMode,
     sidebarVisible,
-    settingsOpen,
     t,
     setSidebarVisible,
-    setSettingsOpen,
     handleToggleLang,
     handleToggleTheme,
   } = layout;
 
-  const exportHook = useSubtitleExport(activeFile, setFiles, validationConfig);
+  const exportHook = useSubtitleExport(activeFile, setFiles);
 
   const { isDraggingGlobal, handleDragEnter, handleDragOver, handleDragLeave, handleDrop } =
     useGlobalDragDrop(handleUploadFiles);
@@ -42,14 +40,6 @@ export const MainAppContent: FC = () => {
   const handleCloseSidebar = useCallback(() => {
     setSidebarVisible(false);
   }, [setSidebarVisible]);
-
-  const handleOpenSettings = useCallback(() => {
-    setSettingsOpen(true);
-  }, [setSettingsOpen]);
-
-  const handleCloseSettings = useCallback(() => {
-    setSettingsOpen(false);
-  }, [setSettingsOpen]);
 
   return (
     <div
@@ -89,7 +79,6 @@ export const MainAppContent: FC = () => {
           {sidebarVisible && (
             <AppSidebar
               width={SIDEBAR_WIDTH}
-              onOpenSettings={handleOpenSettings}
               onClose={handleCloseSidebar}
               isDraggingGlobal={isDraggingGlobal}
               t={t}
@@ -108,11 +97,9 @@ export const MainAppContent: FC = () => {
 
       <AppModals
         warningOpen={exportHook.warningOpen}
-        settingsOpen={settingsOpen}
         t={t}
         onCloseWarning={exportHook.handleCancelExport}
         onConfirmWarning={exportHook.handleConfirmExport}
-        onCloseSettings={handleCloseSettings}
       />
     </div>
   );

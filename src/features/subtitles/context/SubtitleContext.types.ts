@@ -4,7 +4,6 @@ import {
   type SubtitleFile,
   type SubtitleItem,
   type SupportedEncoding,
-  type ValidationRulesConfig,
 } from "@types";
 import { type Dispatch, type MouseEvent, type SetStateAction } from "react";
 
@@ -14,7 +13,6 @@ export interface SubtitleDataContextType {
   activeFile: SubtitleFile | null;
   activeItem: SubtitleItem | null;
   encoding: SupportedEncoding;
-  validationConfig: ValidationRulesConfig;
   statusSort: StatusSort;
   availableStyles: string[];
   availableActors: string[];
@@ -42,7 +40,6 @@ export interface SubtitleSelectionContextType {
 export interface SubtitleActionsContextType {
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   setEncoding: (encoding: SupportedEncoding) => void;
-  setValidationConfig: Dispatch<SetStateAction<ValidationRulesConfig>>;
   setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
   setFileWarningModal: Dispatch<
