@@ -9,7 +9,7 @@ services:
     name: cuesub
     runtime: static
     branch: develop
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     autoDeployTrigger: commit
     headers:
