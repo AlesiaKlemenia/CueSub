@@ -139,7 +139,6 @@ const buildTableTree = (options: TableTestOptions): ReactElement => {
     activeFileId: options.activeFileId,
     activeFile: null,
     activeItem: null,
-    encoding: "utf-8",
     statusSort: null,
     availableStyles: [],
     availableActors: [],
@@ -168,7 +167,6 @@ const buildTableTree = (options: TableTestOptions): ReactElement => {
 
   const actions: SubtitleActionsContextType = {
     setFiles: jest.fn(),
-    setEncoding: jest.fn(),
     setStatusSort: jest.fn(),
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),

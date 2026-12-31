@@ -73,7 +73,7 @@ function makeProps(overrides: Partial<EditorProps> = {}): EditorProps {
 
 const SubtitleEditor: FC<EditorProps> = (props) => {
   const activeFile: SubtitleFile | null = props.item
-    ? { id: "file-1", name: "test.ass", encoding: "utf-8", items: [props.item] }
+    ? { id: "file-1", name: "test.ass", items: [props.item] }
     : null;
   const selectedItemId = props.item?.id ?? null;
   const gridActions = {
@@ -99,7 +99,6 @@ const SubtitleEditor: FC<EditorProps> = (props) => {
     activeFileId: activeFile?.id ?? null,
     activeFile,
     activeItem: props.item,
-    encoding: "utf-8",
     statusSort: null,
     availableStyles: props.availableStyles,
     availableActors: props.availableActors,
@@ -112,7 +111,6 @@ const SubtitleEditor: FC<EditorProps> = (props) => {
 
   const actions: SubtitleActionsContextType = {
     setFiles: jest.fn(),
-    setEncoding: jest.fn(),
     setStatusSort: jest.fn(),
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),

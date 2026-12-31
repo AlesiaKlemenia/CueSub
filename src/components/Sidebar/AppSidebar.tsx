@@ -12,14 +12,9 @@ export interface AppSidebarProps {
 }
 
 export const AppSidebar: FC<AppSidebarProps> = memo(({ width, onClose, isDraggingGlobal, t }) => {
-  const { files, activeFileId, encoding } = useSubtitleData();
-  const {
-    setEncoding,
-    handleSwitchFile,
-    handleUploadFiles,
-    handleDeleteFile,
-    handleClearAllFiles,
-  } = useSubtitleActions();
+  const { files, activeFileId } = useSubtitleData();
+  const { handleSwitchFile, handleUploadFiles, handleDeleteFile, handleClearAllFiles } =
+    useSubtitleActions();
 
   return (
     <Sidebar
@@ -31,8 +26,6 @@ export const AppSidebar: FC<AppSidebarProps> = memo(({ width, onClose, isDraggin
       onClearAllFiles={handleClearAllFiles}
       onClose={onClose}
       isDraggingGlobal={isDraggingGlobal}
-      encoding={encoding}
-      onEncodingChange={setEncoding}
       width={width}
       t={t}
     />

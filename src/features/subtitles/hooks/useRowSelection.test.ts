@@ -47,7 +47,6 @@ describe("useRowSelection", () => {
   const mockFile: SubtitleFile = {
     id: "f1",
     name: "test.srt",
-    encoding: "utf-8",
     items: mockItems,
   };
 

@@ -1,4 +1,4 @@
-import { type SubtitleFile, type SupportedEncoding } from "@types";
+import { type SubtitleFile } from "@types";
 import { type TranslationSchema } from "@utils/i18n";
 import { type FC, useEffect } from "react";
 
@@ -14,8 +14,6 @@ export interface SidebarProps {
   onClearAllFiles: () => void;
   onClose?: (() => void) | undefined;
   isDraggingGlobal: boolean;
-  encoding: SupportedEncoding;
-  onEncodingChange: (enc: SupportedEncoding) => void;
   width: number;
   t: TranslationSchema;
 }
@@ -29,8 +27,6 @@ export const Sidebar: FC<SidebarProps> = ({
   onClearAllFiles,
   onClose,
   isDraggingGlobal,
-  encoding,
-  onEncodingChange,
   width,
   t,
 }) => {
@@ -66,12 +62,10 @@ export const Sidebar: FC<SidebarProps> = ({
         <SidebarFileList
           files={files}
           activeFileId={activeFileId}
-          encoding={encoding}
           onSwitchFile={onSwitchFile}
           onUploadFiles={onUploadFiles}
           onDeleteFile={onDeleteFile}
           onClearAllFiles={onClearAllFiles}
-          onEncodingChange={onEncodingChange}
           t={t}
         />
       </aside>

@@ -25,7 +25,6 @@ export const en: TranslationSchema = {
   projectSession: "Project Session",
   filesActive: "Files Active",
   newFile: "New File",
-  encoding: "Encoding",
   noFilesImported: "No files imported.",
   removeFile: "Remove file",
   confirmDeleteTitle: "Delete File",

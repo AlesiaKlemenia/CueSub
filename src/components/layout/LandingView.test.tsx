@@ -19,21 +19,17 @@ jest.mock("../../features/subtitles/context/SubtitleActionsContext", () => ({
 }));
 
 describe("LandingView", () => {
-  const setEncoding = jest.fn();
   const handleUploadFiles = jest.fn();
 
   const mockContext = (overrides: Record<string, unknown> = {}): void => {
-    const { encoding, fileErrorMsg, isUploading, ...rest } = overrides;
+    const { fileErrorMsg, isUploading, ...rest } = overrides;
     (useSubtitleData as unknown as jest.Mock).mockReturnValue({
-      encoding: "utf-8",
       fileErrorMsg: "",
       isUploading: false,
-      ...(encoding !== undefined ? { encoding } : {}),
       ...(fileErrorMsg !== undefined ? { fileErrorMsg } : {}),
       ...(isUploading !== undefined ? { isUploading } : {}),
     });
     (useSubtitleActions as unknown as jest.Mock).mockReturnValue({
-      setEncoding,
       handleUploadFiles,
       ...rest,
     });
@@ -65,17 +61,10 @@ describe("LandingView", () => {
     clickSpy.mockRestore();
   });
 
-  it("keeps the encoding select outside the dropzone button and validates changes", () => {
+  it("does not render a manual encoding selector", () => {
     render(<LandingView t={translations.en} />);
 
-    const dropzone = screen.getByRole("button", { name: translations.en.dragDropTitle });
-    const select = screen.getByRole("combobox", { name: `${translations.en.encoding}:` });
-
-    expect(dropzone.contains(select)).toBe(false);
-    expect(dropzone.querySelector("select")).toBeNull();
-
-    fireEvent.change(select, { target: { value: "windows-1251" } });
-    expect(setEncoding).toHaveBeenCalledWith("windows-1251");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
   it("announces upload errors as an alert preserving line breaks", () => {

@@ -15,13 +15,11 @@ const mockFiles: SubtitleFile[] = [
   {
     id: "file-1",
     name: "test1.ass",
-    encoding: "utf-8",
     items: [],
   },
   {
     id: "file-2",
     name: "test2.srt",
-    encoding: "utf-8",
     items: [],
   },
 ];
@@ -31,7 +29,6 @@ describe("SidebarFileList", () => {
   const mockOnUploadFiles = jest.fn();
   const mockOnDeleteFile = jest.fn();
   const mockOnClearAllFiles = jest.fn();
-  const mockOnEncodingChange = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -42,12 +39,10 @@ describe("SidebarFileList", () => {
       <SidebarFileList
         files={mockFiles}
         activeFileId="file-1"
-        encoding="utf-8"
         onSwitchFile={mockOnSwitchFile}
         onUploadFiles={mockOnUploadFiles}
         onDeleteFile={mockOnDeleteFile}
         onClearAllFiles={mockOnClearAllFiles}
-        onEncodingChange={mockOnEncodingChange}
         t={translations.ru}
       />
     );
@@ -70,12 +65,10 @@ describe("SidebarFileList", () => {
       <SidebarFileList
         files={mockFiles}
         activeFileId="file-1"
-        encoding="utf-8"
         onSwitchFile={mockOnSwitchFile}
         onUploadFiles={mockOnUploadFiles}
         onDeleteFile={mockOnDeleteFile}
         onClearAllFiles={mockOnClearAllFiles}
-        onEncodingChange={mockOnEncodingChange}
         t={translations.ru}
       />
     );
@@ -97,12 +90,10 @@ describe("SidebarFileList", () => {
       <SidebarFileList
         files={mockFiles}
         activeFileId="file-1"
-        encoding="utf-8"
         onSwitchFile={mockOnSwitchFile}
         onUploadFiles={mockOnUploadFiles}
         onDeleteFile={mockOnDeleteFile}
         onClearAllFiles={mockOnClearAllFiles}
-        onEncodingChange={mockOnEncodingChange}
         t={translations.ru}
       />
     );
@@ -121,21 +112,19 @@ describe("SidebarFileList", () => {
 
   it("renders files sorted alphabetically by name", () => {
     const unsortedFiles: SubtitleFile[] = [
-      { id: "file-z", name: "zeta.srt", encoding: "utf-8", items: [] },
-      { id: "file-a", name: "alpha.srt", encoding: "utf-8", items: [] },
-      { id: "file-m", name: "beta.srt", encoding: "utf-8", items: [] },
+      { id: "file-z", name: "zeta.srt", items: [] },
+      { id: "file-a", name: "alpha.srt", items: [] },
+      { id: "file-m", name: "beta.srt", items: [] },
     ];
 
     render(
       <SidebarFileList
         files={unsortedFiles}
         activeFileId="file-z"
-        encoding="utf-8"
         onSwitchFile={mockOnSwitchFile}
         onUploadFiles={mockOnUploadFiles}
         onDeleteFile={mockOnDeleteFile}
         onClearAllFiles={mockOnClearAllFiles}
-        onEncodingChange={mockOnEncodingChange}
         t={translations.ru}
       />
     );
@@ -150,12 +139,10 @@ describe("SidebarFileList", () => {
       <SidebarFileList
         files={mockFiles}
         activeFileId="file-1"
-        encoding="utf-8"
         onSwitchFile={mockOnSwitchFile}
         onUploadFiles={mockOnUploadFiles}
         onDeleteFile={mockOnDeleteFile}
         onClearAllFiles={mockOnClearAllFiles}
-        onEncodingChange={mockOnEncodingChange}
         t={translations.ru}
       />
     );
@@ -182,12 +169,10 @@ describe("SidebarFileList", () => {
       <SidebarFileList
         files={mockFiles}
         activeFileId="file-1"
-        encoding="utf-8"
         onSwitchFile={mockOnSwitchFile}
         onUploadFiles={mockOnUploadFiles}
         onDeleteFile={mockOnDeleteFile}
         onClearAllFiles={mockOnClearAllFiles}
-        onEncodingChange={mockOnEncodingChange}
         t={translations.ru}
       />
     );

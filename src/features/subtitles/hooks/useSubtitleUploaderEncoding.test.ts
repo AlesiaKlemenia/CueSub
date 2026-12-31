@@ -4,7 +4,7 @@ import { translations } from "@utils/i18n";
 import { useSubtitleUploader } from "./useSubtitleUploader";
 
 describe("useSubtitleUploader encoding auto-detection", () => {
-  it("falls back to windows-1251 when UTF-8 decoding fails", async () => {
+  it("falls back to windows-1251 when UTF-8 decoding fails and stores no encoding metadata", async () => {
     const setFiles = jest.fn();
     const setActiveFileId = jest.fn();
     const setStatusSort = jest.fn();
@@ -14,7 +14,6 @@ describe("useSubtitleUploader encoding auto-detection", () => {
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        encoding: "utf-8",
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -45,9 +44,10 @@ describe("useSubtitleUploader encoding auto-detection", () => {
     });
 
     const addedFiles = setFiles.mock.calls[0][0]([]);
-    expect(addedFiles[0].encoding).toBe("windows-1251");
+    expect(addedFiles[0].name).toBe("cyrillic.srt");
     expect(addedFiles[0].items[0].content).toBe("Привет");
-    expect(addedFiles[0].rawBuffer).toBeDefined();
+    expect(addedFiles[0]).not.toHaveProperty("encoding");
+    expect(addedFiles[0]).not.toHaveProperty("rawBuffer");
     expect(setFileErrorMsg).not.toHaveBeenCalledWith(expect.stringContaining("not supported"));
   });
 });

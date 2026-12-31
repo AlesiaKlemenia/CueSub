@@ -7,7 +7,6 @@ describe("useSubtitleDerivedState", () => {
   const mockAssFile: SubtitleFile = {
     id: "file-ass",
     name: "ep01.ass",
-    encoding: "utf-8",
     items: [
       {
         id: "item-1",
@@ -72,7 +71,6 @@ describe("useSubtitleDerivedState", () => {
     const srtFile: SubtitleFile = {
       id: "file-srt",
       name: "subtitles.srt",
-      encoding: "utf-8",
       items: [],
     };
 

@@ -29,7 +29,6 @@ jest.mock("../../features/subtitles/context/SubtitleActionsContext", () => ({
 const mockFile: SubtitleFile = {
   id: "file-1",
   name: "demo.ass",
-  encoding: "utf-8",
   items: [
     {
       id: "item-1",

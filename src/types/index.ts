@@ -9,8 +9,6 @@ export type ManualDecision = "none" | "confirmed_sign" | "ignored";
 
 export type StatusSort = "confirmed_sign" | "suspected" | null;
 
-export type SupportedEncoding = "utf-8" | "windows-1251";
-
 export interface SubtitleItem {
   id: string;
   index: number;
@@ -33,7 +31,4 @@ export interface SubtitleFile {
   id: string;
   name: string;
   items: SubtitleItem[];
-  encoding: SupportedEncoding;
-  /** ArrayBuffer of the original file for re-encoding. Replaces raw File reference to avoid memory leaks. */
-  rawBuffer?: ArrayBuffer;
 }

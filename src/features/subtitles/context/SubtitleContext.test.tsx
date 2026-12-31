@@ -28,7 +28,6 @@ const items = [createItem("item-1", 1), createItem("item-2", 2)];
 const mockFile: SubtitleFile = {
   id: "file-1",
   name: "test.srt",
-  encoding: "utf-8",
   items,
 };
 

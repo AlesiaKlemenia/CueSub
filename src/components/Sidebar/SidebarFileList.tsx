@@ -1,6 +1,5 @@
 import { ConfirmModal } from "@components/ConfirmModal";
-import { type SubtitleFile, type SupportedEncoding } from "@types";
-import { isSupportedEncoding } from "@utils/encoding";
+import { type SubtitleFile } from "@types";
 import { type TranslationSchema } from "@utils/i18n";
 import { FileText, Plus, Trash2 } from "lucide-react";
 import { type ChangeEvent, type FC, useMemo, useRef, useState } from "react";
@@ -8,24 +7,20 @@ import { type ChangeEvent, type FC, useMemo, useRef, useState } from "react";
 interface SidebarFileListProps {
   files: SubtitleFile[];
   activeFileId: string | null;
-  encoding: SupportedEncoding;
   onSwitchFile: (id: string) => void;
   onUploadFiles: (fileList: FileList) => void;
   onDeleteFile: (id: string) => void;
   onClearAllFiles: () => void;
-  onEncodingChange: (enc: SupportedEncoding) => void;
   t: TranslationSchema;
 }
 
 export const SidebarFileList: FC<SidebarFileListProps> = ({
   files,
   activeFileId,
-  encoding,
   onSwitchFile,
   onUploadFiles,
   onDeleteFile,
   onClearAllFiles,
-  onEncodingChange,
   t,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -65,22 +60,6 @@ export const SidebarFileList: FC<SidebarFileListProps> = ({
           multiple
           className="hidden"
         />
-
-        <div className="flex items-center justify-between text-body-sm px-1 mt-1">
-          <span className="text-on-surface-variant text-[11px] font-label-caps">{t.encoding}</span>
-          <select
-            value={encoding}
-            onChange={(e) => {
-              if (isSupportedEncoding(e.target.value)) {
-                onEncodingChange(e.target.value);
-              }
-            }}
-            className="bg-surface-container-lowest border border-outline-variant text-on-surface text-[12px] font-mono-sm px-1.5 py-0.5 rounded focus:ring-0 focus:outline-none cursor-pointer"
-          >
-            <option value="utf-8">UTF-8</option>
-            <option value="windows-1251">CP-1251</option>
-          </select>
-        </div>
       </div>
 
       <nav className="flex-1 overflow-y-auto py-2">

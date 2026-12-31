@@ -1,9 +1,8 @@
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
-import { isSupportedEncoding } from "@utils/encoding";
 import { type TranslationSchema } from "@utils/i18n";
 import { Loader2, UploadCloud } from "lucide-react";
-import { type FC, type KeyboardEvent, useId, useRef } from "react";
+import { type FC, type KeyboardEvent, useRef } from "react";
 
 import { KbdShortcutBar } from "@/components/ui/KbdShortcutBar";
 
@@ -12,10 +11,9 @@ interface LandingViewProps {
 }
 
 export const LandingView: FC<LandingViewProps> = ({ t }) => {
-  const { encoding, fileErrorMsg, isUploading } = useSubtitleData();
-  const { setEncoding, handleUploadFiles } = useSubtitleActions();
+  const { fileErrorMsg, isUploading } = useSubtitleData();
+  const { handleUploadFiles } = useSubtitleActions();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const encodingSelectId = useId();
 
   // Drag-drop is handled by the parent MainAppContent — no duplicate here
 
@@ -83,28 +81,6 @@ export const LandingView: FC<LandingViewProps> = ({ t }) => {
               </>
             )}
           </button>
-
-          <div className="mt-4 flex items-center justify-center gap-2">
-            <label
-              htmlFor={encodingSelectId}
-              className="text-outline font-label-caps text-label-caps uppercase tracking-widest text-[10px]"
-            >
-              {t.encoding}:
-            </label>
-            <select
-              id={encodingSelectId}
-              value={encoding}
-              onChange={(e) => {
-                if (isSupportedEncoding(e.target.value)) {
-                  setEncoding(e.target.value);
-                }
-              }}
-              className="bg-surface-container border border-outline-variant text-on-surface text-[11px] font-mono-sm px-1.5 py-0.5 rounded cursor-pointer"
-            >
-              <option value="utf-8">UTF-8</option>
-              <option value="windows-1251">CP-1251</option>
-            </select>
-          </div>
 
           <input
             ref={fileInputRef}

@@ -3,7 +3,6 @@ import {
   type SubtitleEditorPatch,
   type SubtitleFile,
   type SubtitleItem,
-  type SupportedEncoding,
 } from "@types";
 import { type TranslationSchema } from "@utils/i18n";
 import { type Dispatch, type SetStateAction, useState } from "react";
@@ -17,12 +16,10 @@ export interface UseSubtitleFilesReturn {
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   activeFileId: string | null;
   activeFile: SubtitleFile | null;
-  encoding: SupportedEncoding;
   statusSort: StatusSort;
   fileErrorMsg: string;
   fileWarningModal: { isOpen: boolean; title: string; message: string } | null;
   isUploading: boolean;
-  setEncoding: (enc: SupportedEncoding) => void;
   setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
   setFileWarningModal: Dispatch<
@@ -61,8 +58,6 @@ export function useSubtitleFiles(
     activeFileId,
     setActiveFileId,
     activeFile,
-    encoding,
-    setEncoding,
     statusSort,
     setStatusSort,
     fileErrorMsg,
@@ -75,7 +70,6 @@ export function useSubtitleFiles(
   } = useFileStore(onResetSelection);
 
   const { handleUploadFiles } = useSubtitleUploader({
-    encoding,
     setFiles,
     setActiveFileId,
     setStatusSort,
@@ -102,12 +96,10 @@ export function useSubtitleFiles(
     setFiles,
     activeFileId,
     activeFile,
-    encoding,
     statusSort,
     fileErrorMsg,
     fileWarningModal,
     isUploading,
-    setEncoding,
     setStatusSort,
     setFileErrorMsg,
     setFileWarningModal,

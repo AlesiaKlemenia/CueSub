@@ -96,7 +96,7 @@ describe("MainAppContent", () => {
   });
 
   it("renders Workspace and Sidebar when files exist", () => {
-    const file = { id: "f1", name: "test.srt", encoding: "utf-8", items: [] };
+    const file = { id: "f1", name: "test.srt", items: [] };
     mockSubtitleState({ files: [file], activeFile: file });
 
     render(<MainAppContent />);
@@ -107,7 +107,7 @@ describe("MainAppContent", () => {
   });
 
   it("passes explicit export callbacks to AppHeader and AppWorkspace", () => {
-    const file = { id: "f1", name: "test.srt", encoding: "utf-8", items: [] };
+    const file = { id: "f1", name: "test.srt", items: [] };
     mockSubtitleState({ files: [file], activeFile: file });
 
     render(<MainAppContent />);

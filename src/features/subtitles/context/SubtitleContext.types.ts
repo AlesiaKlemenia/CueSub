@@ -3,7 +3,6 @@ import {
   type SubtitleEditorPatch,
   type SubtitleFile,
   type SubtitleItem,
-  type SupportedEncoding,
 } from "@types";
 import { type Dispatch, type MouseEvent, type SetStateAction } from "react";
 
@@ -12,7 +11,6 @@ export interface SubtitleDataContextType {
   activeFileId: string | null;
   activeFile: SubtitleFile | null;
   activeItem: SubtitleItem | null;
-  encoding: SupportedEncoding;
   statusSort: StatusSort;
   availableStyles: string[];
   availableActors: string[];
@@ -39,7 +37,6 @@ export interface SubtitleSelectionContextType {
 
 export interface SubtitleActionsContextType {
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
-  setEncoding: (encoding: SupportedEncoding) => void;
   setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
   setFileWarningModal: Dispatch<

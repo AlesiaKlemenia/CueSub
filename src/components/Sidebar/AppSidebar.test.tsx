@@ -27,7 +27,6 @@ const mockFiles: SubtitleFile[] = [
   {
     id: "f1",
     name: "subtitles.srt",
-    encoding: "utf-8",
     items: [],
   },
 ];
@@ -37,7 +36,6 @@ describe("AppSidebar", () => {
   const handleUploadFiles = jest.fn();
   const handleDeleteFile = jest.fn();
   const handleClearAllFiles = jest.fn();
-  const setEncoding = jest.fn();
   const onClose = jest.fn();
 
   beforeEach(() => {
@@ -45,10 +43,8 @@ describe("AppSidebar", () => {
     (useSubtitleData as unknown as jest.Mock).mockReturnValue({
       files: mockFiles,
       activeFileId: "f1",
-      encoding: "utf-8",
     });
     (useSubtitleActions as unknown as jest.Mock).mockReturnValue({
-      setEncoding,
       handleSwitchFile,
       handleUploadFiles,
       handleDeleteFile,

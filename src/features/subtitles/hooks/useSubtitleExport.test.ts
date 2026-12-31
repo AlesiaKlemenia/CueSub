@@ -45,7 +45,6 @@ describe("useSubtitleExport", () => {
   const createFile = (items: SubtitleItem[], id = "f1"): SubtitleFile => ({
     id,
     name: "test.srt",
-    encoding: "utf-8",
     items,
   });
 

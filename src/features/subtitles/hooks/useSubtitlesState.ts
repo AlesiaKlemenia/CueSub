@@ -29,12 +29,10 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
     setFiles,
     activeFileId,
     activeFile,
-    encoding,
     statusSort,
     fileErrorMsg,
     fileWarningModal,
     isUploading,
-    setEncoding,
     setStatusSort,
     setFileErrorMsg,
     setFileWarningModal,
@@ -129,7 +127,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
       get activeItem(): SubtitleItem | null {
         return activeItemRef.current;
       },
-      encoding,
       statusSort,
       availableStyles,
       availableActors,
@@ -143,7 +140,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
       files,
       activeFileId,
       activeFile,
-      encoding,
       statusSort,
       availableStyles,
       availableActors,
@@ -187,7 +183,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
   const actions = useMemo<SubtitleActionsContextType>(
     () => ({
       setFiles,
-      setEncoding,
       setStatusSort,
       setFileErrorMsg,
       setFileWarningModal,
@@ -204,7 +199,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
     }),
     [
       setFiles,
-      setEncoding,
       setStatusSort,
       setFileErrorMsg,
       setFileWarningModal,

@@ -48,7 +48,6 @@ describe("SubtitleTableContainer", () => {
   ): SubtitleFile => ({
     id,
     name: `${id}.srt`,
-    encoding: "utf-8",
     items,
   });
 
@@ -62,7 +61,6 @@ describe("SubtitleTableContainer", () => {
     activeFileId: activeFile?.id ?? null,
     activeFile,
     activeItem: null,
-    encoding: "utf-8",
     statusSort: null,
     availableStyles: [],
     availableActors: [],
@@ -76,7 +74,6 @@ describe("SubtitleTableContainer", () => {
 
   const createActions = (): SubtitleActionsContextType => ({
     setFiles: jest.fn(),
-    setEncoding: jest.fn(),
     setStatusSort,
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),

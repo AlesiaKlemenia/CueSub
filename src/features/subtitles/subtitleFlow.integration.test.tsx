@@ -65,7 +65,6 @@ interface SnapshotItem {
 interface SnapshotFile {
   id: string;
   name: string;
-  encoding: string;
   items: SnapshotItem[];
 }
 
@@ -87,7 +86,6 @@ const FlowStateProbe: FC = () => {
     files: data.files.map((file: SubtitleFile): SnapshotFile => ({
       id: file.id,
       name: file.name,
-      encoding: file.encoding,
       items: file.items.map((item: SubtitleItem): SnapshotItem => ({
         id: item.id,
         index: item.index,

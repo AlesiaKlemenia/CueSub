@@ -17,7 +17,6 @@ const mockFiles: SubtitleFile[] = [
   {
     id: "file-1",
     name: "test1.ass",
-    encoding: "utf-8",
     items: [],
   },
 ];
@@ -28,19 +27,16 @@ describe("Sidebar", () => {
   const mockOnDeleteFile = jest.fn();
   const mockOnClearAllFiles = jest.fn();
   const mockOnClose = jest.fn();
-  const mockOnEncodingChange = jest.fn();
 
   const createProps = (overrides: Partial<SidebarProps> = {}): SidebarProps => ({
     files: mockFiles,
     activeFileId: "file-1",
-    encoding: "utf-8",
     onSwitchFile: mockOnSwitchFile,
     onUploadFiles: mockOnUploadFiles,
     onDeleteFile: mockOnDeleteFile,
     onClearAllFiles: mockOnClearAllFiles,
     onClose: mockOnClose,
     isDraggingGlobal: false,
-    onEncodingChange: mockOnEncodingChange,
     width: 280,
     t: translations.ru,
     ...overrides,

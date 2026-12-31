@@ -1,10 +1,5 @@
 import { MAX_FILE_SIZE, SUPPORTED_EXTENSIONS } from "@constants";
-import {
-  type StatusSort,
-  type SubtitleFile,
-  type SubtitleItem,
-  type SupportedEncoding,
-} from "@types";
+import { type StatusSort, type SubtitleFile, type SubtitleItem } from "@types";
 import { decodeBuffer } from "@utils/encoding";
 import { getExtension } from "@utils/fileExtension";
 import { type TranslationSchema } from "@utils/i18n";
@@ -13,10 +8,7 @@ import { parseASSWithWarnings, parseSRT, parseVTT } from "@utils/subtitleParsers
 import { calculateStatus } from "@utils/validation";
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef } from "react";
 
-export { decodeBuffer } from "@utils/encoding";
-
 export interface UseSubtitleUploaderParams {
-  encoding: SupportedEncoding;
   setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   setActiveFileId: (id: string) => void;
   setStatusSort: (sort: StatusSort) => void;
@@ -37,8 +29,6 @@ interface DecodedFileResult {
   fileName: string;
   extension: string;
   content: string;
-  detectedEncoding: SupportedEncoding;
-  rawBuffer: ArrayBuffer;
 }
 
 interface FailedFileResult {
@@ -64,16 +54,14 @@ const readBuffer = (file: File): Promise<ArrayBuffer> => {
   });
 };
 
-const readFile = async (file: File, encoding: SupportedEncoding): Promise<ReadFileResult> => {
+const readFile = async (file: File): Promise<ReadFileResult> => {
   try {
     const rawBuffer = await readBuffer(file);
-    const { content, detectedEncoding } = decodeBuffer(rawBuffer, encoding);
+    const content = decodeBuffer(rawBuffer);
     return {
       fileName: file.name,
       extension: getExtension(file.name),
       content,
-      detectedEncoding,
-      rawBuffer,
     };
   } catch (error) {
     console.error("Error reading file contents:", error);
@@ -101,7 +89,6 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
 
   const handleUploadFiles = useCallback((fileList: FileList) => {
     const {
-      encoding,
       setFiles,
       setActiveFileId,
       setStatusSort,
@@ -148,7 +135,7 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
 
     setIsUploading(true);
 
-    Promise.all(validFiles.map((file) => readFile(file, encoding)))
+    Promise.all(validFiles.map((file) => readFile(file)))
       .then((results) => {
         if (controller.signal.aborted) return;
 
@@ -162,7 +149,7 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
             continue;
           }
 
-          const { fileName, extension, content, detectedEncoding, rawBuffer } = result;
+          const { fileName, extension, content } = result;
           let parsedItems: SubtitleItem[] = [];
 
           if (extension === ".srt") {
@@ -194,8 +181,6 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
             id: generateId(),
             name: fileName,
             items: validatedItems,
-            encoding: detectedEncoding,
-            rawBuffer,
           });
         }
 

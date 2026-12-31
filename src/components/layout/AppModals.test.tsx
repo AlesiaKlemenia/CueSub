@@ -31,7 +31,6 @@ describe("AppModals", () => {
       activeFileId: null,
       activeFile: null,
       activeItem: null,
-      encoding: "utf-8",
       statusSort: null,
       availableStyles: [],
       availableActors: [],
@@ -43,7 +42,6 @@ describe("AppModals", () => {
     };
     const actions: SubtitleActionsContextType = {
       setFiles: jest.fn(),
-      setEncoding: jest.fn(),
       setStatusSort: jest.fn(),
       setFileErrorMsg: jest.fn(),
       setFileWarningModal,

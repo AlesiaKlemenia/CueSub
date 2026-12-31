@@ -28,7 +28,6 @@ describe("useSubtitleItemsManager", () => {
     id: "file-1",
     name: "test.srt",
     items,
-    encoding: "utf-8",
   });
 
   const setup = (

@@ -8,7 +8,6 @@ const createUploader = (
 ): RenderHookResult<UseSubtitleUploaderReturn, unknown> =>
   renderHook(() =>
     useSubtitleUploader({
-      encoding: "utf-8",
       setFiles: jest.fn(),
       setActiveFileId: jest.fn(),
       setStatusSort: jest.fn(),
@@ -31,7 +30,6 @@ describe("useSubtitleUploader batch processing", () => {
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        encoding: "utf-8",
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -77,7 +75,6 @@ describe("useSubtitleUploader batch processing", () => {
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        encoding: "utf-8",
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -118,7 +115,6 @@ describe("useSubtitleUploader batch processing", () => {
 
     const { result, unmount } = renderHook(() =>
       useSubtitleUploader({
-        encoding: "utf-8",
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -157,7 +153,6 @@ describe("useSubtitleUploader batch processing", () => {
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        encoding: "utf-8",
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -189,7 +184,6 @@ describe("useSubtitleUploader batch processing", () => {
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        encoding: "utf-8",
         setFiles,
         setActiveFileId,
         setStatusSort,
@@ -217,7 +211,6 @@ describe("useSubtitleUploader batch processing", () => {
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        encoding: "utf-8",
         setFiles,
         setActiveFileId,
         setStatusSort,

@@ -23,7 +23,6 @@ export const ru = {
   projectSession: "Сессия проекта",
   filesActive: "активных файлов",
   newFile: "Новый файл",
-  encoding: "Кодировка",
   noFilesImported: "Нет импортированных файлов.",
   removeFile: "Удалить файл",
   confirmDeleteTitle: "Удаление файла",
