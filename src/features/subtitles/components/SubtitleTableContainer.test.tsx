@@ -69,11 +69,13 @@ describe("SubtitleTableContainer", () => {
     fileErrorMsg: "",
     fileWarningModal: null,
     isUploading: false,
+    canUndo: false,
+    canRedo: false,
+    historyRevision: 0,
     ...overrides,
   });
 
   const createActions = (): SubtitleActionsContextType => ({
-    setFiles: jest.fn(),
     setStatusSort,
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),
@@ -87,6 +89,10 @@ describe("SubtitleTableContainer", () => {
     handleIgnoreRow: jest.fn(),
     handleSaveEditor: jest.fn(),
     handleClearTags: jest.fn(),
+    commitFileChange: jest.fn(),
+    confirmExportConversion: jest.fn(),
+    handleUndo: jest.fn(),
+    handleRedo: jest.fn(),
   });
 
   const renderContainer = (

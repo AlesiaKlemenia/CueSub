@@ -1,7 +1,11 @@
 import { fireEvent, renderHook } from "@testing-library/react";
 import { type SubtitleItem } from "@types";
 
-import { useSubtitleHotkeys, type UseSubtitleHotkeysParams } from "./useSubtitleHotkeys";
+import {
+  useEmptyWorkspaceUndoRedoHotkeys,
+  useSubtitleHotkeys,
+  type UseSubtitleHotkeysParams,
+} from "./useSubtitleHotkeys";
 
 describe("useSubtitleHotkeys", () => {
   const mockItems: SubtitleItem[] = [
@@ -49,7 +53,10 @@ describe("useSubtitleHotkeys", () => {
     handleExport: jest.Mock;
     handleClearAllTags: jest.Mock;
     handleToggleStatus: jest.Mock;
+    handleUndo: jest.Mock;
+    handleRedo: jest.Mock;
     onSelectAll: jest.Mock;
+    onFocusSearch: jest.Mock;
     onConfirmRow: jest.Mock;
     setSelectedItemId: jest.Mock;
     setSelectedItemIds: jest.Mock;
@@ -62,7 +69,10 @@ describe("useSubtitleHotkeys", () => {
       handleExport: jest.fn(),
       handleClearAllTags: jest.fn(),
       handleToggleStatus: jest.fn(),
+      handleUndo: jest.fn(),
+      handleRedo: jest.fn(),
       onSelectAll: jest.fn(),
+      onFocusSearch: jest.fn(),
       onConfirmRow: jest.fn(),
       setSelectedItemId: jest.fn(),
       setSelectedItemIds: jest.fn(),
@@ -72,7 +82,10 @@ describe("useSubtitleHotkeys", () => {
       handleExport: jest.Mock;
       handleClearAllTags: jest.Mock;
       handleToggleStatus: jest.Mock;
+      handleUndo: jest.Mock;
+      handleRedo: jest.Mock;
       onSelectAll: jest.Mock;
+      onFocusSearch: jest.Mock;
       onConfirmRow: jest.Mock;
       setSelectedItemId: jest.Mock;
       setSelectedItemIds: jest.Mock;
@@ -111,6 +124,68 @@ describe("useSubtitleHotkeys", () => {
 
     fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
     expect(emptyParams.onSelectAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("triggers undo on Ctrl+Z and redo on Ctrl+Y / Ctrl+Shift+Z, including Meta variants", () => {
+    const params = createParams();
+
+    renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    expect(params.handleUndo).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", metaKey: true });
+    expect(params.handleUndo).toHaveBeenCalledTimes(2);
+
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", metaKey: true });
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", metaKey: true, shiftKey: true });
+    expect(params.handleRedo).toHaveBeenCalledTimes(4);
+
+    // Alt modifiers must not be treated as history commands.
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true, altKey: true });
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true, altKey: true });
+    fireEvent.keyDown(window, {
+      key: "z",
+      code: "KeyZ",
+      ctrlKey: true,
+      shiftKey: true,
+      altKey: true,
+    });
+    expect(params.handleUndo).toHaveBeenCalledTimes(2);
+    expect(params.handleRedo).toHaveBeenCalledTimes(4);
+  });
+
+  it("triggers focus search on Ctrl+F and Cmd+F, but not with Alt", () => {
+    const params = createParams();
+
+    renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", ctrlKey: true });
+    expect(params.onFocusSearch).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", metaKey: true });
+    expect(params.onFocusSearch).toHaveBeenCalledTimes(2);
+
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", ctrlKey: true, altKey: true });
+    expect(params.onFocusSearch).toHaveBeenCalledTimes(2);
+  });
+
+  it("handles history, select-all and search hotkeys even when the visible list is empty", () => {
+    const params = createParams({ itemsList: [] });
+
+    renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", ctrlKey: true });
+
+    expect(params.handleUndo).toHaveBeenCalledTimes(1);
+    expect(params.handleRedo).toHaveBeenCalledTimes(1);
+    expect(params.onSelectAll).toHaveBeenCalledTimes(1);
+    expect(params.onFocusSearch).toHaveBeenCalledTimes(1);
   });
 
   it("triggers clear tags on Ctrl+Alt+T and Cmd+Alt+T, but not on Ctrl+Shift+T", () => {
@@ -165,6 +240,14 @@ describe("useSubtitleHotkeys", () => {
     fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
     expect(params.onSelectAll).not.toHaveBeenCalled();
 
+    // Try triggering Ctrl+F, Ctrl+Z and Ctrl+Y
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    expect(params.onFocusSearch).not.toHaveBeenCalled();
+    expect(params.handleUndo).not.toHaveBeenCalled();
+    expect(params.handleRedo).not.toHaveBeenCalled();
+
     // Try triggering Space (toggle status)
     fireEvent.keyDown(window, { key: " " });
     expect(params.handleToggleStatus).not.toHaveBeenCalled();
@@ -200,6 +283,9 @@ describe("useSubtitleHotkeys", () => {
     renderHook(() => useSubtitleHotkeys(params));
 
     fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
     fireEvent.keyDown(window, { key: "e", code: "KeyE", ctrlKey: true });
     fireEvent.keyDown(window, { key: "t", code: "KeyT", ctrlKey: true, altKey: true });
     fireEvent.keyDown(window, { key: " " });
@@ -207,6 +293,9 @@ describe("useSubtitleHotkeys", () => {
     fireEvent.keyDown(window, { key: "Enter" });
 
     expect(params.onSelectAll).not.toHaveBeenCalled();
+    expect(params.onFocusSearch).not.toHaveBeenCalled();
+    expect(params.handleUndo).not.toHaveBeenCalled();
+    expect(params.handleRedo).not.toHaveBeenCalled();
     expect(params.handleExport).not.toHaveBeenCalled();
     expect(params.handleClearAllTags).not.toHaveBeenCalled();
     expect(params.handleToggleStatus).not.toHaveBeenCalled();
@@ -310,5 +399,53 @@ describe("useSubtitleHotkeys", () => {
     expect(params.setSelectedItemId).toHaveBeenCalledWith("1");
     expect(params.setSelectedItemIds).toHaveBeenCalledWith(["1"]);
     expect(params.setAnchorItemId).toHaveBeenCalledWith("1");
+  });
+});
+
+describe("useEmptyWorkspaceUndoRedoHotkeys", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("handles undo/redo only while enabled", () => {
+    const handleUndo = jest.fn();
+    const handleRedo = jest.fn();
+    const { rerender } = renderHook(
+      ({ enabled }) => useEmptyWorkspaceUndoRedoHotkeys(handleUndo, handleRedo, enabled),
+      { initialProps: { enabled: false } }
+    );
+
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    expect(handleUndo).not.toHaveBeenCalled();
+    expect(handleRedo).not.toHaveBeenCalled();
+
+    rerender({ enabled: true });
+
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", metaKey: true });
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    expect(handleUndo).toHaveBeenCalledTimes(1);
+    expect(handleRedo).toHaveBeenCalledTimes(2);
+
+    // Regular typing keys are ignored.
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+    expect(handleUndo).toHaveBeenCalledTimes(1);
+    expect(handleRedo).toHaveBeenCalledTimes(2);
+
+    // Editable targets keep native browser undo/redo.
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    input.focus();
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    expect(handleUndo).toHaveBeenCalledTimes(1);
+    input.remove();
+
+    // Open modal dialog blocks history hotkeys.
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    document.body.appendChild(dialog);
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    expect(handleRedo).toHaveBeenCalledTimes(2);
   });
 });

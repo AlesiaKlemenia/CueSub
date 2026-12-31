@@ -26,7 +26,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
 
   const {
     files,
-    setFiles,
     activeFileId,
     activeFile,
     statusSort,
@@ -46,6 +45,13 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
     handleIgnoreRow: ignoreRowInFile,
     handleSaveEditor,
     handleClearTags: clearTagsInFile,
+    commitFileChange,
+    confirmExportConversion,
+    handleUndo,
+    handleRedo,
+    canUndo,
+    canRedo,
+    historyRevision,
   } = useSubtitleFiles(rowSelectionState.resetSelection, t);
 
   const {
@@ -59,6 +65,47 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
     setIsMouseSelecting,
     resetSelection,
   } = rowSelectionState;
+
+  // After undo/redo (including upload-batch undo/redo) keep only selections that still exist.
+  const handledHistoryRevisionRef = useRef(historyRevision);
+  useEffect(() => {
+    if (handledHistoryRevisionRef.current === historyRevision) return;
+    handledHistoryRevisionRef.current = historyRevision;
+
+    const existingIds = new Set(activeFile?.items.map((item) => item.id) ?? []);
+    const nextSelectedIds = selectedItemIds.filter((id) => existingIds.has(id));
+    const firstItemId = activeFile?.items[0]?.id ?? null;
+    const nextSelectedItemId =
+      selectedItemId !== null && existingIds.has(selectedItemId)
+        ? selectedItemId
+        : (nextSelectedIds[0] ?? firstItemId);
+    const nextAnchorItemId =
+      anchorItemId !== null && existingIds.has(anchorItemId)
+        ? anchorItemId
+        : (nextSelectedIds[0] ?? null);
+
+    if (
+      nextSelectedIds.length !== selectedItemIds.length ||
+      nextSelectedIds.some((id, index) => id !== selectedItemIds[index])
+    ) {
+      setSelectedItemIds(nextSelectedIds);
+    }
+    if (nextSelectedItemId !== selectedItemId) {
+      setSelectedItemId(nextSelectedItemId);
+    }
+    if (nextAnchorItemId !== anchorItemId) {
+      setAnchorItemId(nextAnchorItemId);
+    }
+  }, [
+    historyRevision,
+    activeFile,
+    selectedItemId,
+    selectedItemIds,
+    anchorItemId,
+    setSelectedItemId,
+    setSelectedItemIds,
+    setAnchorItemId,
+  ]);
 
   const { handleRowMouseDown, handleRowMouseEnter } = useRowSelectionControls(
     activeFile,
@@ -135,6 +182,9 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
       fileErrorMsg,
       fileWarningModal,
       isUploading,
+      canUndo,
+      canRedo,
+      historyRevision,
     }),
     [
       files,
@@ -148,6 +198,9 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
       fileErrorMsg,
       fileWarningModal,
       isUploading,
+      canUndo,
+      canRedo,
+      historyRevision,
     ]
   );
 
@@ -182,7 +235,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
 
   const actions = useMemo<SubtitleActionsContextType>(
     () => ({
-      setFiles,
       setStatusSort,
       setFileErrorMsg,
       setFileWarningModal,
@@ -196,9 +248,12 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
       handleIgnoreRow,
       handleSaveEditor,
       handleClearTags,
+      commitFileChange,
+      confirmExportConversion,
+      handleUndo,
+      handleRedo,
     }),
     [
-      setFiles,
       setStatusSort,
       setFileErrorMsg,
       setFileWarningModal,
@@ -212,6 +267,10 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
       handleIgnoreRow,
       handleSaveEditor,
       handleClearTags,
+      commitFileChange,
+      confirmExportConversion,
+      handleUndo,
+      handleRedo,
     ]
   );
 

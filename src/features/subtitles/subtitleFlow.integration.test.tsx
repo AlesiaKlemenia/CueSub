@@ -40,11 +40,13 @@ jest.mock("lucide-react", () => ({
   PanelLeftClose: () => null,
   PanelLeftOpen: () => null,
   Plus: () => null,
+  Redo2: () => null,
   RotateCcw: () => null,
   Search: () => null,
   Sparkles: () => null,
   Sun: () => null,
   Trash2: () => null,
+  Undo2: () => null,
   UploadCloud: () => null,
   X: () => null,
   XCircle: () => null,
@@ -576,5 +578,160 @@ describe("Subtitle flow integration", () => {
     expect(vtt).toContain("Normal line");
     expect(vtt).not.toContain("SUSPECTED LINE");
     expect(ass).toContain("SUSPECTED LINE");
+  });
+
+  it("undoes and redoes an editor edit with Ctrl+Z / Ctrl+Y and header buttons", async () => {
+    const { container } = renderFlowApp();
+    uploadFiles(container, [makeSrtFile("lines.srt", ["First line", "Second line"])]);
+
+    await waitForUploadedFiles(1);
+    fireEvent.mouseDown(getRow("First line"), { button: 0 });
+
+    const contentInput = screen.getByLabelText(t.content);
+    expect(contentInput).toHaveValue("First line");
+
+    fireEvent.change(contentInput, { target: { value: "First edited" } });
+    await waitFor(
+      () => {
+        expect(getItem(getFile(getSnapshot(), "lines.srt"), "First edited").content).toBe(
+          "First edited"
+        );
+      },
+      { timeout: 1500 }
+    );
+
+    const undoButton = screen.getByRole("button", { name: t.undoTooltip });
+    const redoButton = screen.getByRole("button", { name: t.redoTooltip });
+    expect(undoButton).toBeEnabled();
+    expect(redoButton).toBeDisabled();
+
+    // Ctrl+Z restores the previous text in state and in the open editor.
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    expect(getFile(getSnapshot(), "lines.srt").items[0]?.content).toBe("First line");
+    expect(screen.getByLabelText(t.content)).toHaveValue("First line");
+    expect(redoButton).toBeEnabled();
+
+    // Ctrl+Y redoes the edit.
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    expect(getFile(getSnapshot(), "lines.srt").items[0]?.content).toBe("First edited");
+    expect(screen.getByLabelText(t.content)).toHaveValue("First edited");
+    expect(redoButton).toBeDisabled();
+
+    // Header Undo/Redo buttons trigger the same history.
+    fireEvent.click(undoButton);
+    expect(getFile(getSnapshot(), "lines.srt").items[0]?.content).toBe("First line");
+    fireEvent.click(redoButton);
+    expect(getFile(getSnapshot(), "lines.srt").items[0]?.content).toBe("First edited");
+  });
+
+  it("undoes a status toggle and a mass toggle as single Ctrl+Z steps", async () => {
+    const { container } = renderFlowApp();
+    uploadFiles(container, [makeSrtFile("status.srt", ["Alpha", "Beta", "Gamma"])]);
+
+    await waitForUploadedFiles(1);
+
+    // Single status toggle → undo.
+    fireEvent.click(getRowCheckbox("Alpha"));
+    expect(getItem(getFile(getSnapshot(), "status.srt"), "Alpha")).toMatchObject({
+      status: "confirmed_sign",
+      manualDecision: "confirmed_sign",
+    });
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    expect(getItem(getFile(getSnapshot(), "status.srt"), "Alpha")).toMatchObject({
+      status: "normal",
+      manualDecision: "none",
+    });
+
+    // Select all visible rows, then toggle one checkbox → one mass-toggle step.
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+    let snapshot = getSnapshot();
+    expect(snapshot.selectedItemIds).toHaveLength(3);
+    const firstId = snapshot.files[0]!.items[0]!.id;
+    expect(snapshot.selectedItemId).toBe(firstId);
+
+    fireEvent.click(getRowCheckbox("Alpha"));
+    snapshot = getSnapshot();
+    expect(snapshot.files[0]!.items.map((item) => item.status)).toEqual([
+      "confirmed_sign",
+      "confirmed_sign",
+      "confirmed_sign",
+    ]);
+
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    snapshot = getSnapshot();
+    expect(snapshot.files[0]!.items.map((item) => item.status)).toEqual([
+      "normal",
+      "normal",
+      "normal",
+    ]);
+    // Selection survives status-only undo.
+    expect(snapshot.selectedItemIds).toHaveLength(3);
+    expect(snapshot.selectedItemId).toBe(firstId);
+  });
+
+  it("keeps history per file and scopes Ctrl+Z to the active file", async () => {
+    const { container } = renderFlowApp();
+    uploadFiles(container, [
+      makeSrtFile("alpha.srt", ["Alpha line"]),
+      makeSrtFile("beta.srt", ["Beta line"]),
+    ]);
+
+    await waitForUploadedFiles(2);
+
+    // Edit on Alpha.
+    fireEvent.click(getRowCheckbox("Alpha line"));
+    expect(getItem(getFile(getSnapshot(), "alpha.srt"), "Alpha line").status).toBe(
+      "confirmed_sign"
+    );
+
+    // Switch to Beta and make a different edit.
+    fireEvent.click(screen.getByRole("button", { name: "beta.srt" }));
+    expect(getFile(getSnapshot(), "beta.srt").name).toBe("beta.srt");
+    fireEvent.click(getRowCheckbox("Beta line"));
+    expect(getItem(getFile(getSnapshot(), "beta.srt"), "Beta line").status).toBe("confirmed_sign");
+
+    // Undo on Beta reverts only Beta; Alpha keeps its change.
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    let snapshot = getSnapshot();
+    expect(getItem(getFile(snapshot, "beta.srt"), "Beta line").status).toBe("normal");
+    expect(getItem(getFile(snapshot, "alpha.srt"), "Alpha line").status).toBe("confirmed_sign");
+
+    // Redo on Beta restores Beta.
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    expect(getItem(getFile(getSnapshot(), "beta.srt"), "Beta line").status).toBe("confirmed_sign");
+
+    // Switching back to Alpha and pressing Ctrl+Z undoes Alpha's own step.
+    fireEvent.click(screen.getByRole("button", { name: "alpha.srt" }));
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    snapshot = getSnapshot();
+    expect(getItem(getFile(snapshot, "alpha.srt"), "Alpha line").status).toBe("normal");
+    expect(getItem(getFile(snapshot, "beta.srt"), "Beta line").status).toBe("confirmed_sign");
+  });
+
+  it("undoes and redoes an upload batch with Ctrl+Z / Ctrl+Y", async () => {
+    const { container } = renderFlowApp();
+    uploadFiles(container, [
+      makeSrtFile("first.srt", ["First upload"]),
+      makeSrtFile("second.srt", ["Second upload"]),
+    ]);
+
+    let snapshot = await waitForUploadedFiles(2);
+
+    // One undo removes the whole uploaded batch and shows the landing view.
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    snapshot = getSnapshot();
+    expect(snapshot.files).toEqual([]);
+    expect(snapshot.activeFileId).toBeNull();
+
+    // Ctrl+Y from the empty workspace restores the whole batch.
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    snapshot = getSnapshot();
+    expect(snapshot.files.map((file) => file.name)).toEqual(["first.srt", "second.srt"]);
+    expect(snapshot.activeFileId).toBe(snapshot.files[0]!.id);
+    expect(getItem(getFile(snapshot, "first.srt"), "First upload").status).toBe("normal");
+
+    // The batch can be undone again after redo.
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    expect(getSnapshot().files).toEqual([]);
   });
 });

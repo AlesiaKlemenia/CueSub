@@ -1,6 +1,6 @@
 import { type SubtitleFile } from "@types";
 import { stripTags } from "@utils/validation";
-import { type Dispatch, type SetStateAction, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { serializeToASS } from "../utils/assSerializer";
 import { downloadBlob } from "../utils/downloadBlob";
@@ -20,7 +20,7 @@ export interface UseSubtitleExportReturn {
 
 export function useSubtitleExport(
   activeFile: SubtitleFile | null,
-  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>
+  confirmExportConversion: (fileIds: string[]) => void
 ): UseSubtitleExportReturn {
   const [pendingExportAction, setPendingExportAction] = useState<PendingExportAction | null>(null);
 
@@ -110,16 +110,14 @@ export function useSubtitleExport(
     );
     const updatedFile: SubtitleFile = { ...activeFile, items: updatedItems };
 
-    setFiles((prevFiles) =>
-      prevFiles.map((file) => (file.id === activeFile.id ? updatedFile : file))
-    );
+    confirmExportConversion([activeFile.id]);
 
     executeExport(updatedFile, false);
     if (pendingExportAction === "combined") {
       exportAssFile(updatedFile);
     }
     setPendingExportAction(null);
-  }, [activeFile, pendingExportAction, setFiles, executeExport, exportAssFile]);
+  }, [activeFile, pendingExportAction, confirmExportConversion, executeExport, exportAssFile]);
 
   const handleCancelExport = useCallback(() => {
     setPendingExportAction(null);

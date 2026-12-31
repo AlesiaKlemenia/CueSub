@@ -18,6 +18,10 @@ export const ru = {
   sortBySigns: "Сортировать по надписям",
   sortBySuspected: "Сортировать по подозрительным",
   langSwitch: "Сменить язык",
+  undo: "Отменить",
+  redo: "Повторить",
+  undoTooltip: "Отменить (Ctrl+Z)",
+  redoTooltip: "Повторить (Ctrl+Y)",
 
   // Sidebar
   projectSession: "Сессия проекта",
@@ -57,6 +61,7 @@ export const ru = {
   searchPlaceholder: "Поиск по всем полям...",
   noMatchingEvents: "Нет субтитров, соответствующих поиску.",
   filter: "Фильтр",
+  search: "Поиск",
 
   // File Upload Errors
   errorUnsupportedFormat: "Формат {ext} не поддерживается. Используйте файлы .srt, .vtt или .ass.",

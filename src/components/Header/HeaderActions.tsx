@@ -1,9 +1,23 @@
 import { type Language, type TranslationSchema } from "@utils/i18n";
-import { ChevronDown, FileCode, FileSpreadsheet, Globe, Layers, Moon, Sun } from "lucide-react";
+import {
+  ChevronDown,
+  FileCode,
+  FileSpreadsheet,
+  Globe,
+  Layers,
+  Moon,
+  Redo2,
+  Sun,
+  Undo2,
+} from "lucide-react";
 import { type FC, useEffect, useRef, useState } from "react";
 
 export interface HeaderActionsProps {
   hasItems: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
   onExport: () => void;
   onExportAss?: (() => void) | undefined;
   onExportCombined?: (() => void) | undefined;
@@ -16,6 +30,10 @@ export interface HeaderActionsProps {
 
 export const HeaderActions: FC<HeaderActionsProps> = ({
   hasItems,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
   onExport,
   onExportAss,
   onExportCombined,
@@ -101,6 +119,29 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
 
   return (
     <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={onUndo}
+          disabled={!canUndo}
+          title={t.undoTooltip}
+          aria-label={t.undoTooltip}
+          className="p-2 hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-on-surface-variant"
+        >
+          <Undo2 size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={onRedo}
+          disabled={!canRedo}
+          title={t.redoTooltip}
+          aria-label={t.redoTooltip}
+          className="p-2 hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-on-surface-variant"
+        >
+          <Redo2 size={16} />
+        </button>
+      </div>
+
       {hasItems && (
         <div className="relative" ref={dropdownRef} onKeyDown={handleExportKeyDown}>
           <button

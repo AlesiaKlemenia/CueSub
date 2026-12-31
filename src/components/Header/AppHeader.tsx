@@ -30,8 +30,8 @@ export const AppHeader: FC<AppHeaderProps> = memo(
     onExportAss,
     onExportCombined,
   }) => {
-    const { activeFile, statusSort } = useSubtitleData();
-    const { setStatusSort } = useSubtitleActions();
+    const { activeFile, statusSort, canUndo, canRedo } = useSubtitleData();
+    const { setStatusSort, handleUndo, handleRedo } = useSubtitleActions();
 
     const handleSortChange = useCallback(
       (status: "confirmed_sign" | "suspected") => {
@@ -44,6 +44,10 @@ export const AppHeader: FC<AppHeaderProps> = memo(
       <Header
         activeFileName={activeFile ? activeFile.name : null}
         items={activeFile ? activeFile.items : []}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
         onExport={onExport}
         onExportAss={onExportAss}
         onExportCombined={onExportCombined}

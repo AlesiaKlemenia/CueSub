@@ -8,6 +8,7 @@ import { SIDEBAR_WIDTH } from "@constants";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { useSubtitleExport } from "@features/subtitles/hooks/useSubtitleExport";
+import { useEmptyWorkspaceUndoRedoHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import { useAppLayoutState } from "@hooks/useAppLayoutState";
 import { useGlobalDragDrop } from "@hooks/useGlobalDragDrop";
 import { UploadCloud } from "lucide-react";
@@ -15,7 +16,8 @@ import { type FC, useCallback } from "react";
 
 export const MainAppContent: FC = () => {
   const { files, activeFile } = useSubtitleData();
-  const { setFiles, handleUploadFiles } = useSubtitleActions();
+  const { handleUploadFiles, confirmExportConversion, handleUndo, handleRedo } =
+    useSubtitleActions();
 
   const layout = useAppLayoutState();
   const {
@@ -28,7 +30,9 @@ export const MainAppContent: FC = () => {
     handleToggleTheme,
   } = layout;
 
-  const exportHook = useSubtitleExport(activeFile, setFiles);
+  const exportHook = useSubtitleExport(activeFile, confirmExportConversion);
+
+  useEmptyWorkspaceUndoRedoHotkeys(handleUndo, handleRedo, files.length === 0);
 
   const { isDraggingGlobal, handleDragEnter, handleDragOver, handleDragLeave, handleDrop } =
     useGlobalDragDrop(handleUploadFiles);

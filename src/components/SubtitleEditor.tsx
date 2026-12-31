@@ -63,8 +63,14 @@ function isTimecodeField(field: EditorField): field is "startTime" | "endTime" {
 }
 
 export const SubtitleEditor: FC<SubtitleEditorProps> = memo(({ t }) => {
-  const { activeFile, availableStyles, availableActors, availableEffects, isAssFile } =
-    useSubtitleData();
+  const {
+    activeFile,
+    availableStyles,
+    availableActors,
+    availableEffects,
+    isAssFile,
+    historyRevision,
+  } = useSubtitleData();
   const { selectedItemId, selectedItemIds } = useSubtitleSelection();
   const { handleSaveEditor, handleClearTags } = useSubtitleActions();
 
@@ -95,6 +101,7 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = memo(({ t }) => {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onSaveRef = useRef(handleSaveEditor);
   const contentRef = useRef<HTMLTextAreaElement | null>(null);
+  const handledHistoryRevisionRef = useRef(historyRevision);
 
   // Keep latest values in refs without writing them during render.
   useEffect(() => {
@@ -170,6 +177,22 @@ export const SubtitleEditor: FC<SubtitleEditorProps> = memo(({ t }) => {
 
     prevItemRef.current = item;
   }, [item, flushPending]);
+
+  // External undo/redo must cancel a pending debounced draft, otherwise the old text
+  // would be committed after the restored item is shown.
+  useEffect(() => {
+    if (handledHistoryRevisionRef.current === historyRevision) return;
+    handledHistoryRevisionRef.current = historyRevision;
+
+    if (debounceRef.current !== null) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    pendingRef.current = {};
+    sourceItemIdRef.current = item?.id ?? null;
+    prevItemRef.current = item;
+    setDraft(getDraftFromItem(item));
+  }, [historyRevision, item]);
 
   // Flush pending edits on unmount and always clear the debounce timer.
   useEffect(() => {

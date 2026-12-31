@@ -53,6 +53,7 @@ interface EditorProps {
   availableEffects: string[];
   isAssFile: boolean;
   hasSelectedItems: boolean;
+  historyRevision: number;
   t: TranslationSchema;
 }
 
@@ -66,6 +67,7 @@ function makeProps(overrides: Partial<EditorProps> = {}): EditorProps {
     availableEffects: ["Fade", "Banner"],
     isAssFile: true,
     hasSelectedItems: true,
+    historyRevision: 0,
     t: translations.ru,
     ...overrides,
   };
@@ -107,10 +109,12 @@ const SubtitleEditor: FC<EditorProps> = (props) => {
     fileErrorMsg: "",
     fileWarningModal: null,
     isUploading: false,
+    canUndo: props.historyRevision > 0,
+    canRedo: false,
+    historyRevision: props.historyRevision,
   };
 
   const actions: SubtitleActionsContextType = {
-    setFiles: jest.fn(),
     setStatusSort: jest.fn(),
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),
@@ -124,6 +128,10 @@ const SubtitleEditor: FC<EditorProps> = (props) => {
     handleIgnoreRow: jest.fn(),
     handleSaveEditor: props.onSave,
     handleClearTags: props.onClearTags,
+    commitFileChange: jest.fn(),
+    confirmExportConversion: jest.fn(),
+    handleUndo: jest.fn(),
+    handleRedo: jest.fn(),
   };
 
   return (
@@ -261,6 +269,56 @@ describe("SubtitleEditor", () => {
 
     expect(props.onSave).toHaveBeenCalledTimes(1);
     expect(props.onSave).toHaveBeenCalledWith("sub-1", { content: "Typing..." });
+  });
+
+  it("cancels an active debounce on external undo and shows the restored item without saving", () => {
+    const props = makeProps();
+    const { rerender } = render(<SubtitleEditor {...props} />);
+
+    const contentInput = screen.getByLabelText(translations.ru.content);
+    fireEvent.change(contentInput, { target: { value: "Draft that will be undone" } });
+    expect(contentInput).toHaveValue("Draft that will be undone");
+
+    // External undo restores the previous item and bumps historyRevision.
+    rerender(
+      <SubtitleEditor
+        {...props}
+        item={{ ...mockItem, content: "Restored Content" }}
+        historyRevision={1}
+      />
+    );
+
+    expect(contentInput).toHaveValue("Restored Content");
+
+    act(() => {
+      jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
+    });
+    expect(props.onSave).not.toHaveBeenCalled();
+
+    // Unmounting also must not flush the discarded draft.
+    rerender(<SubtitleEditor {...props} item={null} historyRevision={1} />);
+    expect(props.onSave).not.toHaveBeenCalled();
+  });
+
+  it("still syncs pending drafts on ordinary external updates with the same history revision", () => {
+    const props = makeProps();
+    const { rerender } = render(<SubtitleEditor {...props} />);
+
+    const contentInput = screen.getByLabelText(translations.ru.content);
+    fireEvent.change(contentInput, { target: { value: "Draft survives status toggle" } });
+
+    rerender(
+      <SubtitleEditor
+        {...props}
+        item={{ ...mockItem, status: "confirmed_sign", manualDecision: "confirmed_sign" }}
+      />
+    );
+    expect(contentInput).toHaveValue("Draft survives status toggle");
+
+    act(() => {
+      jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
+    });
+    expect(props.onSave).toHaveBeenCalledWith("sub-1", { content: "Draft survives status toggle" });
   });
 
   it.each(["99:99:99.999", "12:34"])(

@@ -10,7 +10,10 @@ export interface UseSubtitleHotkeysParams {
   handleExport: () => void;
   handleClearAllTags: () => void;
   handleToggleStatus: (id: string) => void;
+  handleUndo: () => void;
+  handleRedo: () => void;
   onSelectAll: () => void;
+  onFocusSearch: () => void;
   onConfirmRow: (id: string) => void;
   setSelectedItemId: (id: string | null) => void;
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
@@ -29,6 +32,18 @@ const isEditableTarget = (target: Element | null): boolean => {
   );
 };
 
+const isBlockedTarget = (): boolean =>
+  isEditableTarget(document.activeElement) || document.querySelector('[role="dialog"]') !== null;
+
+type HistoryCommand = "undo" | "redo";
+
+const getHistoryCommand = (e: KeyboardEvent): HistoryCommand | null => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return null;
+  if (e.code === "KeyZ" && !e.shiftKey) return "undo";
+  if ((e.code === "KeyY" && !e.shiftKey) || (e.code === "KeyZ" && e.shiftKey)) return "redo";
+  return null;
+};
+
 export function useSubtitleHotkeys(params: UseSubtitleHotkeysParams): void {
   const latestRef = useRef(params);
 
@@ -44,6 +59,24 @@ export function useSubtitleHotkeys(params: UseSubtitleHotkeysParams): void {
       if (document.querySelector('[role="dialog"]')) return;
 
       const current = latestRef.current;
+
+      const historyCommand = getHistoryCommand(e);
+      if (historyCommand === "undo") {
+        e.preventDefault();
+        current.handleUndo();
+        return;
+      }
+      if (historyCommand === "redo") {
+        e.preventDefault();
+        current.handleRedo();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === "KeyF") {
+        e.preventDefault();
+        current.onFocusSearch();
+        return;
+      }
 
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === "KeyA") {
         e.preventDefault();
@@ -120,6 +153,42 @@ export function useSubtitleHotkeys(params: UseSubtitleHotkeysParams): void {
         if (selectedItemId) {
           current.handleToggleStatus(selectedItemId);
         }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+}
+
+/**
+ * Fallback listener for the empty workspace (LandingView), where SubtitleTable is not
+ * mounted but a redo of a recently undone upload batch may still be available.
+ */
+export function useEmptyWorkspaceUndoRedoHotkeys(
+  handleUndo: () => void,
+  handleRedo: () => void,
+  enabled: boolean
+): void {
+  const latestRef = useRef({ handleUndo, handleRedo, enabled });
+
+  useEffect(() => {
+    latestRef.current = { handleUndo, handleRedo, enabled };
+  });
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      if (!latestRef.current.enabled) return;
+      if (isBlockedTarget()) return;
+      const command = getHistoryCommand(e);
+      if (!command) return;
+      e.preventDefault();
+      if (command === "undo") {
+        latestRef.current.handleUndo();
+      } else {
+        latestRef.current.handleRedo();
       }
     };
 

@@ -1,6 +1,7 @@
 import { I18nProvider } from "@i18n/I18nProvider";
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { type SubtitleFile, type SubtitleItem } from "@types";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { type SubtitleItem } from "@types";
+import * as idGenerator from "@utils/idGenerator";
 import { type FC, type MouseEvent, type ReactNode } from "react";
 
 import { useSubtitleActions } from "./SubtitleActionsContext";
@@ -25,11 +26,16 @@ const createItem = (id: string, index: number): SubtitleItem => ({
 
 const items = [createItem("item-1", 1), createItem("item-2", 2)];
 
-const mockFile: SubtitleFile = {
-  id: "file-1",
-  name: "test.srt",
-  items,
-};
+// The upload flow calls generateId for the two parsed items, then the file id, then the batch id.
+const mockSrtFile = new File(
+  ["1\n00:00:01,000 --> 00:00:01,500\nLine 1\n\n2\n00:00:02,000 --> 00:00:02,500\nLine 2\n"],
+  "test.srt",
+  { type: "text/plain" }
+);
+
+jest.mock("@utils/idGenerator", () => ({
+  generateId: jest.fn(),
+}));
 
 describe("Subtitle context slices", () => {
   const dataRefs: SubtitleDataContextType[] = [];
@@ -53,8 +59,7 @@ describe("Subtitle context slices", () => {
       <button
         type="button"
         onClick={() => {
-          actions.setFiles([mockFile]);
-          actions.handleSwitchFile(mockFile.id);
+          actions.handleUploadFiles([mockSrtFile] as unknown as FileList);
         }}
       >
         seed
@@ -104,9 +109,17 @@ describe("Subtitle context slices", () => {
     dataRenders = 0;
     actionRenders = 0;
     selectionRenders = 0;
+    let generated = 0;
+    (idGenerator.generateId as jest.Mock).mockImplementation(() => {
+      generated += 1;
+      if (generated === 1) return "item-1";
+      if (generated === 2) return "item-2";
+      if (generated === 3) return "file-1";
+      return `generated-${generated}`;
+    });
   });
 
-  it("does not change the data or actions context references when selecting a row", () => {
+  it("does not change the data or actions context references when selecting a row", async () => {
     render(
       <I18nProvider>
         <SubtitleProvider>
@@ -119,7 +132,9 @@ describe("Subtitle context slices", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "seed" }));
-    expect(screen.getByTestId("data-active-file")).toHaveTextContent("file-1");
+    await waitFor(() => {
+      expect(screen.getByTestId("data-active-file")).toHaveTextContent("file-1");
+    });
 
     const dataRefBeforeSelection = dataRefs[dataRefs.length - 1];
     const actionsRefBeforeSelection = actionRefs[actionRefs.length - 1];
@@ -146,7 +161,7 @@ describe("Subtitle context slices", () => {
     expect(dataRenders).toBe(dataRendersBeforeSelection);
   });
 
-  it("keeps the legacy useSubtitles facade compatible with split contexts", () => {
+  it("keeps the legacy useSubtitles facade compatible with split contexts", async () => {
     const wrapper: FC<{ children: ReactNode }> = ({ children }) => (
       <I18nProvider>
         <SubtitleProvider>{children}</SubtitleProvider>
@@ -162,9 +177,9 @@ describe("Subtitle context slices", () => {
       { wrapper }
     );
 
-    act(() => {
-      result.current.actions.setFiles([mockFile]);
-      result.current.actions.handleSwitchFile(mockFile.id);
+    await act(async () => {
+      result.current.actions.handleUploadFiles([mockSrtFile] as unknown as FileList);
+      await new Promise((resolve) => setTimeout(resolve, 40));
     });
     act(() => {
       result.current.selection.handleRowMouseDown(items[0]!, { button: 0 } as MouseEvent);
@@ -172,7 +187,7 @@ describe("Subtitle context slices", () => {
 
     expect(result.current.facade.files).toHaveLength(1);
     expect(result.current.facade.activeFile?.id).toBe("file-1");
-    expect(result.current.facade.availableStyles).toEqual(["Default"]);
+    expect(result.current.facade.availableStyles).toEqual([]);
     expect(result.current.facade.isAssFile).toBe(false);
     expect(result.current.facade.selectedItemId).toBe("item-1");
     expect(result.current.facade.activeItem?.id).toBe("item-1");

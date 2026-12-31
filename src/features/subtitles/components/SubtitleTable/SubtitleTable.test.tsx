@@ -98,6 +98,8 @@ interface TableTestOptions {
   anchorItemId: string | null;
   handleExport: () => void;
   handleClearAllTags: () => void;
+  handleUndo: () => void;
+  handleRedo: () => void;
   setSelectedItemId: (id: string | null) => void;
   setSelectedItemIds: (ids: string[]) => void;
   setAnchorItemId: (id: string | null) => void;
@@ -119,6 +121,8 @@ const createOptions = (overrides: Partial<TableTestOptions> = {}): TableTestOpti
   anchorItemId: null,
   handleExport: jest.fn(),
   handleClearAllTags: jest.fn(),
+  handleUndo: jest.fn(),
+  handleRedo: jest.fn(),
   setSelectedItemId: jest.fn(),
   setSelectedItemIds: jest.fn(),
   setAnchorItemId: jest.fn(),
@@ -147,6 +151,9 @@ const buildTableTree = (options: TableTestOptions): ReactElement => {
     fileErrorMsg: "",
     fileWarningModal: null,
     isUploading: false,
+    canUndo: false,
+    canRedo: false,
+    historyRevision: 0,
   };
 
   const selection: SubtitleSelectionContextType = {
@@ -166,7 +173,6 @@ const buildTableTree = (options: TableTestOptions): ReactElement => {
   };
 
   const actions: SubtitleActionsContextType = {
-    setFiles: jest.fn(),
     setStatusSort: jest.fn(),
     setFileErrorMsg: jest.fn(),
     setFileWarningModal: jest.fn(),
@@ -180,6 +186,10 @@ const buildTableTree = (options: TableTestOptions): ReactElement => {
     handleIgnoreRow: options.onIgnoreRow,
     handleSaveEditor: jest.fn(),
     handleClearTags: options.handleClearAllTags,
+    commitFileChange: jest.fn(),
+    confirmExportConversion: jest.fn(),
+    handleUndo: options.handleUndo,
+    handleRedo: options.handleRedo,
   };
 
   return (
@@ -375,5 +385,32 @@ describe("SubtitleTable", () => {
     expect(setSelectedItemIds).toHaveBeenCalledWith(["item-3"]);
     expect(setAnchorItemId).toHaveBeenCalledWith("item-3");
     expect(setSelectedItemId).toHaveBeenCalledWith("item-3");
+  });
+
+  it("focuses the search input on Ctrl+F and Cmd+F", () => {
+    renderTable();
+
+    const searchInput = screen.getByPlaceholderText(translations.en.searchPlaceholder);
+    expect(searchInput).not.toHaveFocus();
+
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", ctrlKey: true });
+    expect(searchInput).toHaveFocus();
+
+    searchInput.blur();
+    expect(searchInput).not.toHaveFocus();
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", metaKey: true });
+    expect(searchInput).toHaveFocus();
+  });
+
+  it("wires Ctrl+Z and Ctrl+Y to context history actions", () => {
+    const handleUndo = jest.fn();
+    const handleRedo = jest.fn();
+    renderTable({ handleUndo, handleRedo });
+
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    expect(handleUndo).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    expect(handleRedo).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,5 @@
 import { MAX_FILE_SIZE, SUPPORTED_EXTENSIONS } from "@constants";
-import { type StatusSort, type SubtitleFile, type SubtitleItem } from "@types";
+import { type SubtitleFile, type SubtitleItem } from "@types";
 import { decodeBuffer } from "@utils/encoding";
 import { getExtension } from "@utils/fileExtension";
 import { type TranslationSchema } from "@utils/i18n";
@@ -9,15 +9,12 @@ import { calculateStatus } from "@utils/validation";
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef } from "react";
 
 export interface UseSubtitleUploaderParams {
-  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
-  setActiveFileId: (id: string) => void;
-  setStatusSort: (sort: StatusSort) => void;
+  uploadBatchComplete: (files: SubtitleFile[]) => void;
   setFileErrorMsg: (msg: string) => void;
   setFileWarningModal?: Dispatch<
     SetStateAction<{ isOpen: boolean; title: string; message: string } | null>
   >;
   setIsUploading: (val: boolean) => void;
-  onResetSelection: () => void;
   t: TranslationSchema;
 }
 
@@ -88,16 +85,8 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
   }, []);
 
   const handleUploadFiles = useCallback((fileList: FileList) => {
-    const {
-      setFiles,
-      setActiveFileId,
-      setStatusSort,
-      setFileErrorMsg,
-      setFileWarningModal,
-      setIsUploading,
-      onResetSelection,
-      t,
-    } = paramsRef.current;
+    const { uploadBatchComplete, setFileErrorMsg, setFileWarningModal, setIsUploading, t } =
+      paramsRef.current;
 
     if (abortRef.current) {
       abortRef.current.abort();
@@ -184,12 +173,8 @@ export function useSubtitleUploader(params: UseSubtitleUploaderParams): UseSubti
           });
         }
 
-        const firstNewFile = newFiles[0];
-        if (firstNewFile) {
-          setFiles((prev) => [...prev, ...newFiles]);
-          setActiveFileId(firstNewFile.id);
-          onResetSelection();
-          setStatusSort(null);
+        if (newFiles.length > 0) {
+          uploadBatchComplete(newFiles);
         }
 
         if (errors.length > 0) {

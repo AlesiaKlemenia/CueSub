@@ -34,24 +34,31 @@ describe("useSubtitleItemsManager", () => {
     items: SubtitleItem[]
   ): {
     result: { current: ReturnType<typeof useSubtitleItemsManager> };
-    setFiles: jest.Mock;
+    commitFileChange: jest.Mock;
+    updateFile: (updater: (file: SubtitleFile) => SubtitleFile) => void;
     getFiles: () => SubtitleFile[];
   } => {
     let files: SubtitleFile[] = [createMockFile(items)];
-    const setFiles = jest.fn((updater) => {
-      files = typeof updater === "function" ? updater(files) : updater;
-    });
+    const updateFile = (updater: (file: SubtitleFile) => SubtitleFile): void => {
+      files = files.map((file) => (file.id === "file-1" ? updater(file) : file));
+    };
+    const commitFileChange = jest.fn(
+      (fileId: string, updater: (file: SubtitleFile) => SubtitleFile) => {
+        if (fileId === "file-1") updateFile(updater);
+      }
+    );
 
     const { result } = renderHook(() =>
       useSubtitleItemsManager({
         activeFileId: "file-1",
-        setFiles,
+        commitFileChange,
       })
     );
 
     return {
       result,
-      setFiles,
+      commitFileChange,
+      updateFile,
       getFiles: () => files,
     };
   };
@@ -196,21 +203,19 @@ describe("useSubtitleItemsManager", () => {
     });
 
     it("does not revert status changed externally before the debounced save arrives", () => {
-      const { result, setFiles, getFiles } = setup([createMockItem("1", "Hello")]);
+      const { result, updateFile, getFiles } = setup([createMockItem("1", "Hello")]);
 
       // External status change happened while the editor was still pending its patch
-      setFiles((prev: SubtitleFile[]) => [
-        {
-          ...prev[0]!,
-          items: [
-            {
-              ...prev[0]!.items[0]!,
-              status: "confirmed_sign",
-              manualDecision: "confirmed_sign",
-            },
-          ],
-        },
-      ]);
+      updateFile((prev) => ({
+        ...prev,
+        items: [
+          {
+            ...prev.items[0]!,
+            status: "confirmed_sign",
+            manualDecision: "confirmed_sign",
+          },
+        ],
+      }));
 
       act(() => {
         result.current.handleSaveEditor("1", { startTime: "00:09:00.000" });
@@ -254,13 +259,13 @@ describe("useSubtitleItemsManager", () => {
     });
 
     it("does nothing for an empty target list", () => {
-      const { result, setFiles } = setup([createMockItem("1", "<i>Tag 1</i>")]);
+      const { result, commitFileChange } = setup([createMockItem("1", "<i>Tag 1</i>")]);
 
       act(() => {
         result.current.handleClearTags([]);
       });
 
-      expect(setFiles).not.toHaveBeenCalled();
+      expect(commitFileChange).not.toHaveBeenCalled();
     });
 
     it("keeps manual decision when targeted item has no tags to strip", () => {

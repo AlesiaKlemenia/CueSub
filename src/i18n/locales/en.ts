@@ -20,6 +20,10 @@ export const en: TranslationSchema = {
   sortBySigns: "Click to sort by Signs",
   sortBySuspected: "Click to sort by Suspected",
   langSwitch: "Switch language",
+  undo: "Undo",
+  redo: "Redo",
+  undoTooltip: "Undo (Ctrl+Z)",
+  redoTooltip: "Redo (Ctrl+Y)",
 
   // Sidebar
   projectSession: "Project Session",
@@ -59,6 +63,7 @@ export const en: TranslationSchema = {
   searchPlaceholder: "Search all fields...",
   noMatchingEvents: "No subtitle events match search filter.",
   filter: "Filter",
+  search: "Search",
 
   // File Upload Errors
   errorUnsupportedFormat:

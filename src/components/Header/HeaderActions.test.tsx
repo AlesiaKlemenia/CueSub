@@ -10,16 +10,25 @@ jest.mock("lucide-react", () => ({
   Globe: () => <span data-testid="globe" />,
   Layers: () => <span data-testid="layers" />,
   Moon: () => <span data-testid="moon" />,
+  Redo2: () => <span data-testid="redo-icon" />,
   Sun: () => <span data-testid="sun" />,
+  Undo2: () => <span data-testid="undo-icon" />,
 }));
 
 describe("HeaderActions", () => {
   const t = translations.ru;
+  const baseProps = {
+    canUndo: false,
+    canRedo: false,
+    onUndo: jest.fn(),
+    onRedo: jest.fn(),
+  };
 
   it("renders with appropriate aria-labels on buttons", () => {
     render(
       <HeaderActions
         hasItems={true}
+        {...baseProps}
         onExport={jest.fn()}
         lang="ru"
         onToggleLang={jest.fn()}
@@ -40,6 +49,7 @@ describe("HeaderActions", () => {
     render(
       <HeaderActions
         hasItems={false}
+        {...baseProps}
         onExport={jest.fn()}
         lang="ru"
         onToggleLang={jest.fn()}
@@ -60,6 +70,7 @@ describe("HeaderActions", () => {
     render(
       <HeaderActions
         hasItems={false}
+        {...baseProps}
         onExport={jest.fn()}
         lang="ru"
         onToggleLang={onToggleLang}
@@ -84,6 +95,7 @@ describe("HeaderActions", () => {
     render(
       <HeaderActions
         hasItems={true}
+        {...baseProps}
         onExport={onExport}
         onExportAss={onExportAss}
         onExportCombined={onExportCombined}
@@ -121,5 +133,58 @@ describe("HeaderActions", () => {
     fireEvent.keyDown(exportBtn, { key: "Escape" });
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(document.activeElement).toBe(exportBtn);
+  });
+
+  it("renders disabled Undo/Redo buttons with aria-label and title when history is empty", () => {
+    render(
+      <HeaderActions
+        hasItems={false}
+        {...baseProps}
+        onExport={jest.fn()}
+        lang="ru"
+        onToggleLang={jest.fn()}
+        darkMode={false}
+        onToggleTheme={jest.fn()}
+        t={t}
+      />
+    );
+
+    const undoBtn = screen.getByRole("button", { name: t.undoTooltip });
+    const redoBtn = screen.getByRole("button", { name: t.redoTooltip });
+    expect(undoBtn).toBeDisabled();
+    expect(redoBtn).toBeDisabled();
+    expect(undoBtn).toHaveAttribute("title", t.undoTooltip);
+    expect(redoBtn).toHaveAttribute("title", t.redoTooltip);
+  });
+
+  it("enables and invokes Undo/Redo callbacks when history is available", () => {
+    const onUndo = jest.fn();
+    const onRedo = jest.fn();
+
+    render(
+      <HeaderActions
+        hasItems={false}
+        canUndo={true}
+        canRedo={true}
+        onUndo={onUndo}
+        onRedo={onRedo}
+        onExport={jest.fn()}
+        lang="ru"
+        onToggleLang={jest.fn()}
+        darkMode={false}
+        onToggleTheme={jest.fn()}
+        t={t}
+      />
+    );
+
+    const undoBtn = screen.getByRole("button", { name: t.undoTooltip });
+    const redoBtn = screen.getByRole("button", { name: t.redoTooltip });
+    expect(undoBtn).toBeEnabled();
+    expect(redoBtn).toBeEnabled();
+
+    fireEvent.click(undoBtn);
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    fireEvent.click(redoBtn);
+    expect(onRedo).toHaveBeenCalledTimes(1);
   });
 });

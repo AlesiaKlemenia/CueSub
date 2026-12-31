@@ -15,7 +15,9 @@ jest.mock("lucide-react", () => ({
   Globe: () => <span data-testid="globe" />,
   Layers: () => <span data-testid="layers" />,
   Moon: () => <span data-testid="moon" />,
+  Redo2: () => <span data-testid="redo-icon" />,
   Sun: () => <span data-testid="sun" />,
+  Undo2: () => <span data-testid="undo-icon" />,
 }));
 
 jest.mock("../../features/subtitles/context/SubtitleDataContext", () => ({
@@ -59,9 +61,13 @@ describe("AppHeader", () => {
     (useSubtitleData as unknown as jest.Mock).mockReturnValue({
       activeFile: mockFile,
       statusSort: null,
+      canUndo: false,
+      canRedo: false,
     });
     (useSubtitleActions as unknown as jest.Mock).mockReturnValue({
       setStatusSort,
+      handleUndo: jest.fn(),
+      handleRedo: jest.fn(),
     });
   });
 

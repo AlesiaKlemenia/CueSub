@@ -39,9 +39,11 @@ describe("AppModals", () => {
       fileErrorMsg: "",
       fileWarningModal: { isOpen: true, title: "Format warning", message: "Details" },
       isUploading: false,
+      canUndo: false,
+      canRedo: false,
+      historyRevision: 0,
     };
     const actions: SubtitleActionsContextType = {
-      setFiles: jest.fn(),
       setStatusSort: jest.fn(),
       setFileErrorMsg: jest.fn(),
       setFileWarningModal,
@@ -55,6 +57,10 @@ describe("AppModals", () => {
       handleIgnoreRow: jest.fn(),
       handleSaveEditor: jest.fn(),
       handleClearTags: jest.fn(),
+      commitFileChange: jest.fn(),
+      confirmExportConversion: jest.fn(),
+      handleUndo: jest.fn(),
+      handleRedo: jest.fn(),
     };
 
     render(

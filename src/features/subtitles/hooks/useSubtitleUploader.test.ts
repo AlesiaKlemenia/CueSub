@@ -1,4 +1,5 @@
 import { renderHook, type RenderHookResult, waitFor } from "@testing-library/react";
+import { type SubtitleFile } from "@types";
 import { translations } from "@utils/i18n";
 
 import { useSubtitleUploader, type UseSubtitleUploaderReturn } from "./useSubtitleUploader";
@@ -8,34 +9,25 @@ const createUploader = (
 ): RenderHookResult<UseSubtitleUploaderReturn, unknown> =>
   renderHook(() =>
     useSubtitleUploader({
-      setFiles: jest.fn(),
-      setActiveFileId: jest.fn(),
-      setStatusSort: jest.fn(),
+      uploadBatchComplete: jest.fn(),
       setFileErrorMsg: jest.fn(),
       setIsUploading: jest.fn(),
-      onResetSelection: jest.fn(),
       t: translations.en,
       ...overrides,
     } as Parameters<typeof useSubtitleUploader>[0])
   );
 
 describe("useSubtitleUploader batch processing", () => {
-  it("should process files in order using Promise.all and set the first file active", async () => {
-    const setFiles = jest.fn();
-    const setActiveFileId = jest.fn();
-    const setStatusSort = jest.fn();
+  it("should process files in order and pass the batch to uploadBatchComplete", async () => {
+    const uploadBatchComplete = jest.fn();
     const setFileErrorMsg = jest.fn();
     const setIsUploading = jest.fn();
-    const onResetSelection = jest.fn();
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        setFiles,
-        setActiveFileId,
-        setStatusSort,
+        uploadBatchComplete,
         setFileErrorMsg,
         setIsUploading,
-        onResetSelection,
         t: translations.en,
       })
     );
@@ -54,33 +46,23 @@ describe("useSubtitleUploader batch processing", () => {
     // Wait for async Promise.all to resolve
     await new Promise((r) => setTimeout(r, 50));
 
-    expect(setFiles).toHaveBeenCalledTimes(1);
-    const addedFiles = setFiles.mock.calls[0][0]([]);
+    expect(uploadBatchComplete).toHaveBeenCalledTimes(1);
+    const addedFiles = uploadBatchComplete.mock.calls[0][0] as SubtitleFile[];
     expect(addedFiles).toHaveLength(2);
-    expect(addedFiles[0].name).toBe("first.srt");
-    expect(addedFiles[1].name).toBe("second.srt");
-
-    // Ensure the first uploaded file is set as active
-    expect(setActiveFileId).toHaveBeenCalledWith(addedFiles[0].id);
-    expect(onResetSelection).toHaveBeenCalled();
+    expect(addedFiles[0]!.name).toBe("first.srt");
+    expect(addedFiles[1]!.name).toBe("second.srt");
   });
 
   it("should abort previous upload if a new upload is initiated", async () => {
-    const setFiles = jest.fn();
-    const setActiveFileId = jest.fn();
-    const setStatusSort = jest.fn();
+    const uploadBatchComplete = jest.fn();
     const setFileErrorMsg = jest.fn();
     const setIsUploading = jest.fn();
-    const onResetSelection = jest.fn();
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        setFiles,
-        setActiveFileId,
-        setStatusSort,
+        uploadBatchComplete,
         setFileErrorMsg,
         setIsUploading,
-        onResetSelection,
         t: translations.en,
       })
     );
@@ -99,28 +81,22 @@ describe("useSubtitleUploader batch processing", () => {
     await new Promise((r) => setTimeout(r, 60));
 
     // Only the second upload should have committed
-    expect(setFiles).toHaveBeenCalledTimes(1);
-    const addedFiles = setFiles.mock.calls[0][0]([]);
+    expect(uploadBatchComplete).toHaveBeenCalledTimes(1);
+    const addedFiles = uploadBatchComplete.mock.calls[0][0] as SubtitleFile[];
     expect(addedFiles).toHaveLength(1);
-    expect(addedFiles[0].name).toBe("upload2.srt");
+    expect(addedFiles[0]!.name).toBe("upload2.srt");
   });
 
   it("should abort pending upload on unmount", async () => {
-    const setFiles = jest.fn();
-    const setActiveFileId = jest.fn();
-    const setStatusSort = jest.fn();
+    const uploadBatchComplete = jest.fn();
     const setFileErrorMsg = jest.fn();
     const setIsUploading = jest.fn();
-    const onResetSelection = jest.fn();
 
     const { result, unmount } = renderHook(() =>
       useSubtitleUploader({
-        setFiles,
-        setActiveFileId,
-        setStatusSort,
+        uploadBatchComplete,
         setFileErrorMsg,
         setIsUploading,
-        onResetSelection,
         t: translations.en,
       })
     );
@@ -134,16 +110,11 @@ describe("useSubtitleUploader batch processing", () => {
 
     await new Promise((r) => setTimeout(r, 60));
 
-    expect(setFiles).not.toHaveBeenCalled();
+    expect(uploadBatchComplete).not.toHaveBeenCalled();
   });
 
   it("should output localized error message when an unsupported extension is uploaded", () => {
-    const setFiles = jest.fn();
-    const setActiveFileId = jest.fn();
-    const setStatusSort = jest.fn();
     const setFileErrorMsg = jest.fn();
-    const setIsUploading = jest.fn();
-    const onResetSelection = jest.fn();
 
     const customRu = {
       ...jest.requireActual("@utils/i18n").translations.ru,
@@ -153,12 +124,9 @@ describe("useSubtitleUploader batch processing", () => {
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        setFiles,
-        setActiveFileId,
-        setStatusSort,
+        uploadBatchComplete: jest.fn(),
         setFileErrorMsg,
-        setIsUploading,
-        onResetSelection,
+        setIsUploading: jest.fn(),
         t: customRu,
       })
     );
@@ -170,12 +138,7 @@ describe("useSubtitleUploader batch processing", () => {
   });
 
   it("should output localized error message when an empty file is uploaded", () => {
-    const setFiles = jest.fn();
-    const setActiveFileId = jest.fn();
-    const setStatusSort = jest.fn();
     const setFileErrorMsg = jest.fn();
-    const setIsUploading = jest.fn();
-    const onResetSelection = jest.fn();
 
     const customRu = {
       ...jest.requireActual("@utils/i18n").translations.ru,
@@ -184,12 +147,9 @@ describe("useSubtitleUploader batch processing", () => {
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        setFiles,
-        setActiveFileId,
-        setStatusSort,
+        uploadBatchComplete: jest.fn(),
         setFileErrorMsg,
-        setIsUploading,
-        onResetSelection,
+        setIsUploading: jest.fn(),
         t: customRu,
       })
     );
@@ -201,23 +161,17 @@ describe("useSubtitleUploader batch processing", () => {
   });
 
   it("should trigger setFileWarningModal when uploading non-standard .ass file missing Format: line", async () => {
-    const setFiles = jest.fn();
-    const setActiveFileId = jest.fn();
-    const setStatusSort = jest.fn();
+    const uploadBatchComplete = jest.fn();
     const setFileErrorMsg = jest.fn();
     const setFileWarningModal = jest.fn();
     const setIsUploading = jest.fn();
-    const onResetSelection = jest.fn();
 
     const { result } = renderHook(() =>
       useSubtitleUploader({
-        setFiles,
-        setActiveFileId,
-        setStatusSort,
+        uploadBatchComplete,
         setFileErrorMsg,
         setFileWarningModal,
         setIsUploading,
-        onResetSelection,
         t: translations.en,
       })
     );
@@ -233,7 +187,7 @@ Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello from no
 
     await new Promise((r) => setTimeout(r, 50));
 
-    expect(setFiles).toHaveBeenCalledTimes(1);
+    expect(uploadBatchComplete).toHaveBeenCalledTimes(1);
     expect(setFileWarningModal).toHaveBeenCalledWith(
       expect.objectContaining({
         isOpen: true,
@@ -244,17 +198,13 @@ Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello from no
   });
 
   it("uploads valid files from a mixed batch and reports invalid files", async () => {
-    const setFiles = jest.fn();
-    const setActiveFileId = jest.fn();
+    const uploadBatchComplete = jest.fn();
     const setFileErrorMsg = jest.fn();
     const setIsUploading = jest.fn();
-    const onResetSelection = jest.fn();
     const { result } = createUploader({
-      setFiles,
-      setActiveFileId,
+      uploadBatchComplete,
       setFileErrorMsg,
       setIsUploading,
-      onResetSelection,
     });
 
     const validFile = new File(["1\n00:00:01,000 --> 00:00:03,000\nHello"], "valid.srt", {
@@ -265,14 +215,12 @@ Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello from no
     result.current.handleUploadFiles([invalidFile, validFile] as unknown as FileList);
 
     await waitFor(() => {
-      expect(setFiles).toHaveBeenCalledTimes(1);
+      expect(uploadBatchComplete).toHaveBeenCalledTimes(1);
     });
 
-    const addedFiles = setFiles.mock.calls[0][0]([]);
+    const addedFiles = uploadBatchComplete.mock.calls[0][0] as SubtitleFile[];
     expect(addedFiles).toHaveLength(1);
-    expect(addedFiles[0].name).toBe("valid.srt");
-    expect(setActiveFileId).toHaveBeenCalledWith(addedFiles[0].id);
-    expect(onResetSelection).toHaveBeenCalledTimes(1);
+    expect(addedFiles[0]!.name).toBe("valid.srt");
     expect(setFileErrorMsg).toHaveBeenCalledWith(
       translations.en.errorUnsupportedFormat.replace("{ext}", ".txt")
     );
@@ -316,8 +264,8 @@ Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello from no
   it("reads each file exactly once as an ArrayBuffer", async () => {
     const readAsArrayBufferSpy = jest.spyOn(FileReader.prototype, "readAsArrayBuffer");
     const readAsTextSpy = jest.spyOn(FileReader.prototype, "readAsText");
-    const setFiles = jest.fn();
-    const { result } = createUploader({ setFiles });
+    const uploadBatchComplete = jest.fn();
+    const { result } = createUploader({ uploadBatchComplete });
 
     const firstFile = new File(["1\n00:00:01,000 --> 00:00:03,000\nOne"], "one.srt", {
       type: "text/plain",
@@ -329,7 +277,7 @@ Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello from no
     result.current.handleUploadFiles([firstFile, secondFile] as unknown as FileList);
 
     await waitFor(() => {
-      expect(setFiles).toHaveBeenCalledTimes(1);
+      expect(uploadBatchComplete).toHaveBeenCalledTimes(1);
     });
 
     expect(readAsArrayBufferSpy).toHaveBeenCalledTimes(2);
@@ -342,8 +290,12 @@ Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello from no
   it("shows a warning modal for ASS files missing the [Events] section", async () => {
     const setFileErrorMsg = jest.fn();
     const setFileWarningModal = jest.fn();
-    const setFiles = jest.fn();
-    const { result } = createUploader({ setFileErrorMsg, setFileWarningModal, setFiles });
+    const uploadBatchComplete = jest.fn();
+    const { result } = createUploader({
+      setFileErrorMsg,
+      setFileWarningModal,
+      uploadBatchComplete,
+    });
     const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
 
     const assWithoutEvents = new File(["[Script Info]\nTitle: Empty\n"], "no_events.ass", {
@@ -356,7 +308,7 @@ Dialogue: 0,0:01:20.15,0:01:23.50,Default,Narrator,0000,0000,0000,,Hello from no
       expect(setFileWarningModal).toHaveBeenCalledTimes(1);
     });
 
-    expect(setFiles).not.toHaveBeenCalled();
+    expect(uploadBatchComplete).not.toHaveBeenCalled();
     expect(setFileWarningModal).toHaveBeenCalledWith(
       expect.objectContaining({
         isOpen: true,

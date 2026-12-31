@@ -19,6 +19,9 @@ export interface SubtitleDataContextType {
   fileErrorMsg: string;
   fileWarningModal: { isOpen: boolean; title: string; message: string } | null;
   isUploading: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  historyRevision: number;
 }
 
 export interface SubtitleSelectionContextType {
@@ -36,7 +39,6 @@ export interface SubtitleSelectionContextType {
 }
 
 export interface SubtitleActionsContextType {
-  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   setStatusSort: Dispatch<SetStateAction<StatusSort>>;
   setFileErrorMsg: (msg: string) => void;
   setFileWarningModal: Dispatch<
@@ -54,6 +56,10 @@ export interface SubtitleActionsContextType {
   handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
   /** Clears tags on selected rows, otherwise on the row open in the editor. */
   handleClearTags: () => void;
+  commitFileChange: (fileId: string, updater: (file: SubtitleFile) => SubtitleFile) => void;
+  confirmExportConversion: (fileIds?: string[]) => void;
+  handleUndo: () => void;
+  handleRedo: () => void;
 }
 
 export type SubtitleContextType = SubtitleDataContextType &

@@ -75,8 +75,10 @@ describe("MainAppContent", () => {
       ...data,
     });
     (useSubtitleActions as unknown as jest.Mock).mockReturnValue({
-      setFiles: jest.fn(),
       handleUploadFiles: jest.fn(),
+      confirmExportConversion: jest.fn(),
+      handleUndo: jest.fn(),
+      handleRedo: jest.fn(),
       ...actions,
     });
   };

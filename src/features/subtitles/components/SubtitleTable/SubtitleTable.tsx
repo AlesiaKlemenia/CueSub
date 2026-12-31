@@ -22,7 +22,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type SubtitleItem } from "@types";
 import { type TranslationSchema } from "@utils/i18n";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   type CSSProperties,
   type FC,
@@ -37,6 +37,7 @@ import {
 } from "react";
 
 import { buildSubtitleColumns, type ColumnVisibility } from "./subtitleColumns";
+import { SubtitleTableHeader } from "./SubtitleTableHeader";
 
 interface SubtitleTableProps {
   items: SubtitleItem[];
@@ -179,6 +180,8 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       handleConfirmRow: onConfirmRow,
       handleIgnoreRow: onIgnoreRow,
       handleClearTags: handleClearAllTags,
+      handleUndo,
+      handleRedo,
     } = useSubtitleActions();
 
     const [sorting, setSorting] = useState<SortingState>([]);
@@ -200,6 +203,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
     }, [activeFileId]);
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
 
     const visibleItemsRef = useRef<SubtitleItem[]>([]);
 
@@ -275,6 +279,10 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       setAnchorItemId
     );
 
+    const handleFocusSearch = useCallback((): void => {
+      searchInputRef.current?.focus();
+    }, []);
+
     useSubtitleHotkeys({
       itemsList: visibleItems,
       selectedItemId: activeId,
@@ -282,7 +290,10 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       handleExport,
       handleClearAllTags,
       handleToggleStatus: handleToggleStatusForColumns,
+      handleUndo,
+      handleRedo,
       onSelectAll: handleSelectAll,
+      onFocusSearch: handleFocusSearch,
       onConfirmRow,
       setSelectedItemId,
       setSelectedItemIds,
@@ -319,6 +330,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
               className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50 pointer-events-none"
             />
             <input
+              ref={searchInputRef}
               type="text"
               value={globalFilter ?? ""}
               onChange={(e) => setGlobalFilter(e.target.value)}
@@ -334,86 +346,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
             aria-rowcount={rows.length + 1}
             className="w-full min-w-full text-left border-collapse"
           >
-            <thead className="sticky top-0 bg-surface-container-high z-10 border-b border-outline-variant/40 block w-full min-w-full">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id} className="flex w-full min-w-full items-center">
-                  {headerGroup.headers.map((header) => {
-                    const isFluid = header.column.id === "content";
-                    const isSelectCol = header.column.id === "select";
-                    const canSort = header.column.getCanSort();
-                    const sortState = header.column.getIsSorted();
-                    let headerClass =
-                      "py-2 font-mono-sm text-mono-sm uppercase tracking-wider text-on-surface-variant font-semibold select-none flex items-center ";
-
-                    if (isSelectCol) {
-                      headerClass += "px-2 justify-center flex-none ";
-                    } else if (isFluid) {
-                      headerClass += "px-cell-padding-x flex-1 min-w-0 ";
-                    } else {
-                      headerClass += "px-cell-padding-x flex-none ";
-                    }
-
-                    const headerContent = (
-                      <>
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        {sortState === "asc" && (
-                          <ChevronUp size={12} className="text-primary inline-block shrink-0" />
-                        )}
-                        {sortState === "desc" && (
-                          <ChevronDown size={12} className="text-primary inline-block shrink-0" />
-                        )}
-                      </>
-                    );
-
-                    return (
-                      <th
-                        key={header.id}
-                        scope="col"
-                        aria-sort={
-                          canSort
-                            ? sortState === "asc"
-                              ? "ascending"
-                              : sortState === "desc"
-                                ? "descending"
-                                : "none"
-                            : undefined
-                        }
-                        style={{
-                          width: isFluid ? undefined : header.getSize(),
-                          minWidth: isFluid ? 150 : header.getSize(),
-                        }}
-                        className={headerClass}
-                      >
-                        {header.isPlaceholder ? null : (
-                          <div className="relative flex items-center justify-between w-full">
-                            {canSort ? (
-                              <button
-                                type="button"
-                                className="cursor-pointer select-none flex items-center gap-1"
-                                onClick={header.column.getToggleSortingHandler()}
-                              >
-                                {headerContent}
-                              </button>
-                            ) : (
-                              <div className="flex items-center gap-1">{headerContent}</div>
-                            )}
-                            {header.column.getCanResize() && (
-                              <div
-                                onMouseDown={header.getResizeHandler()}
-                                onTouchStart={header.getResizeHandler()}
-                                className={`cursor-col-resize w-1 h-full absolute right-0 top-0 select-none touch-none ${
-                                  header.column.getIsResizing() ? "bg-primary" : ""
-                                }`}
-                              />
-                            )}
-                          </div>
-                        )}
-                      </th>
-                    );
-                  })}
-                </tr>
-              ))}
-            </thead>
+            <SubtitleTableHeader headerGroups={table.getHeaderGroups()} />
             <tbody
               className="block w-full min-w-full relative divide-y divide-outline-variant/20"
               onMouseDown={handleTbodyMouseDown}

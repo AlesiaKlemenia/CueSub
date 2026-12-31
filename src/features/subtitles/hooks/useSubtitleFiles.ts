@@ -13,7 +13,6 @@ import { useSubtitleUploader } from "./useSubtitleUploader";
 
 export interface UseSubtitleFilesReturn {
   files: SubtitleFile[];
-  setFiles: Dispatch<SetStateAction<SubtitleFile[]>>;
   activeFileId: string | null;
   activeFile: SubtitleFile | null;
   statusSort: StatusSort;
@@ -40,6 +39,13 @@ export interface UseSubtitleFilesReturn {
   handleIgnoreRow: (id: string, selectedItemIds: string[]) => void;
   handleSaveEditor: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
   handleClearTags: (targetIds: string[]) => void;
+  commitFileChange: (fileId: string, updater: (file: SubtitleFile) => SubtitleFile) => void;
+  confirmExportConversion: (fileIds?: string[]) => void;
+  handleUndo: () => void;
+  handleRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  historyRevision: number;
 }
 
 export function useSubtitleFiles(
@@ -54,9 +60,7 @@ export function useSubtitleFiles(
 
   const {
     files,
-    setFiles,
     activeFileId,
-    setActiveFileId,
     activeFile,
     statusSort,
     setStatusSort,
@@ -67,16 +71,21 @@ export function useSubtitleFiles(
     handleDeleteFile,
     handleSwitchFile,
     handleClearAllFiles,
+    commitFileChange,
+    confirmExportConversion,
+    uploadBatchComplete,
+    handleUndo,
+    handleRedo,
+    canUndo,
+    canRedo,
+    historyRevision,
   } = useFileStore(onResetSelection);
 
   const { handleUploadFiles } = useSubtitleUploader({
-    setFiles,
-    setActiveFileId,
-    setStatusSort,
+    uploadBatchComplete,
     setFileErrorMsg,
     setFileWarningModal,
     setIsUploading,
-    onResetSelection,
     t,
   });
 
@@ -88,12 +97,11 @@ export function useSubtitleFiles(
     handleClearTags,
   } = useSubtitleItemsManager({
     activeFileId,
-    setFiles,
+    commitFileChange,
   });
 
   return {
     files,
-    setFiles,
     activeFileId,
     activeFile,
     statusSort,
@@ -113,5 +121,12 @@ export function useSubtitleFiles(
     handleIgnoreRow,
     handleSaveEditor,
     handleClearTags,
+    commitFileChange,
+    confirmExportConversion,
+    handleUndo,
+    handleRedo,
+    canUndo,
+    canRedo,
+    historyRevision,
   };
 }

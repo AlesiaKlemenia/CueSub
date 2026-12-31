@@ -9,6 +9,10 @@ import { HeaderStats } from "./HeaderStats";
 export interface HeaderProps {
   activeFileName?: string | null;
   items?: SubtitleItem[];
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
   onExport: () => void;
   onExportAss?: () => void;
   onExportCombined?: () => void;
@@ -26,6 +30,10 @@ export interface HeaderProps {
 export const Header: FC<HeaderProps> = ({
   activeFileName,
   items = [],
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
   onExport,
   onExportAss,
   onExportCombined,
@@ -53,6 +61,10 @@ export const Header: FC<HeaderProps> = ({
 
       <HeaderActions
         hasItems={items.length > 0}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={onUndo}
+        onRedo={onRedo}
         onExport={onExport}
         onExportAss={onExportAss}
         onExportCombined={onExportCombined}
