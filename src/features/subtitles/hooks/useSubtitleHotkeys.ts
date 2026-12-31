@@ -10,6 +10,7 @@ export interface UseSubtitleHotkeysParams {
   handleExport: () => void;
   handleClearAllTags: () => void;
   handleToggleStatus: (id: string) => void;
+  onSelectAll: () => void;
   onConfirmRow: (id: string) => void;
   setSelectedItemId: (id: string | null) => void;
   setSelectedItemIds: Dispatch<SetStateAction<string[]>>;
@@ -43,6 +44,12 @@ export function useSubtitleHotkeys(params: UseSubtitleHotkeysParams): void {
       if (document.querySelector('[role="dialog"]')) return;
 
       const current = latestRef.current;
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === "KeyA") {
+        e.preventDefault();
+        current.onSelectAll();
+        return;
+      }
 
       if ((e.ctrlKey || e.metaKey) && e.code === "KeyE") {
         e.preventDefault();

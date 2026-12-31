@@ -49,6 +49,7 @@ describe("useSubtitleHotkeys", () => {
     handleExport: jest.Mock;
     handleClearAllTags: jest.Mock;
     handleToggleStatus: jest.Mock;
+    onSelectAll: jest.Mock;
     onConfirmRow: jest.Mock;
     setSelectedItemId: jest.Mock;
     setSelectedItemIds: jest.Mock;
@@ -61,6 +62,7 @@ describe("useSubtitleHotkeys", () => {
       handleExport: jest.fn(),
       handleClearAllTags: jest.fn(),
       handleToggleStatus: jest.fn(),
+      onSelectAll: jest.fn(),
       onConfirmRow: jest.fn(),
       setSelectedItemId: jest.fn(),
       setSelectedItemIds: jest.fn(),
@@ -70,6 +72,7 @@ describe("useSubtitleHotkeys", () => {
       handleExport: jest.Mock;
       handleClearAllTags: jest.Mock;
       handleToggleStatus: jest.Mock;
+      onSelectAll: jest.Mock;
       onConfirmRow: jest.Mock;
       setSelectedItemId: jest.Mock;
       setSelectedItemIds: jest.Mock;
@@ -87,6 +90,27 @@ describe("useSubtitleHotkeys", () => {
 
     fireEvent.keyDown(window, { key: "e", code: "KeyE", ctrlKey: true });
     expect(params.handleExport).toHaveBeenCalledTimes(1);
+  });
+
+  it("selects all visible rows on Ctrl+A and Cmd+A, including an empty visible list", () => {
+    const params = createParams();
+    const { unmount } = renderHook(() => useSubtitleHotkeys(params));
+
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+    expect(params.onSelectAll).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", metaKey: true });
+    expect(params.onSelectAll).toHaveBeenCalledTimes(2);
+
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true, altKey: true });
+    expect(params.onSelectAll).toHaveBeenCalledTimes(2);
+    unmount();
+
+    const emptyParams = createParams({ itemsList: [] });
+    renderHook(() => useSubtitleHotkeys(emptyParams));
+
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+    expect(emptyParams.onSelectAll).toHaveBeenCalledTimes(1);
   });
 
   it("triggers clear tags on Ctrl+Alt+T and Cmd+Alt+T, but not on Ctrl+Shift+T", () => {
@@ -137,6 +161,10 @@ describe("useSubtitleHotkeys", () => {
     fireEvent.keyDown(window, { key: "t", code: "KeyT", ctrlKey: true, altKey: true });
     expect(params.handleClearAllTags).not.toHaveBeenCalled();
 
+    // Try triggering Ctrl+A
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+    expect(params.onSelectAll).not.toHaveBeenCalled();
+
     // Try triggering Space (toggle status)
     fireEvent.keyDown(window, { key: " " });
     expect(params.handleToggleStatus).not.toHaveBeenCalled();
@@ -153,6 +181,7 @@ describe("useSubtitleHotkeys", () => {
   it.each([
     ["input", () => document.createElement("input")],
     ["textarea", () => document.createElement("textarea")],
+    ["select", () => document.createElement("select")],
     [
       "contenteditable",
       () => {
@@ -170,12 +199,14 @@ describe("useSubtitleHotkeys", () => {
     const params = createParams({ selectedItemId: "2", anchorItemId: "2" });
     renderHook(() => useSubtitleHotkeys(params));
 
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
     fireEvent.keyDown(window, { key: "e", code: "KeyE", ctrlKey: true });
     fireEvent.keyDown(window, { key: "t", code: "KeyT", ctrlKey: true, altKey: true });
     fireEvent.keyDown(window, { key: " " });
     fireEvent.keyDown(window, { key: "ArrowDown" });
     fireEvent.keyDown(window, { key: "Enter" });
 
+    expect(params.onSelectAll).not.toHaveBeenCalled();
     expect(params.handleExport).not.toHaveBeenCalled();
     expect(params.handleClearAllTags).not.toHaveBeenCalled();
     expect(params.handleToggleStatus).not.toHaveBeenCalled();

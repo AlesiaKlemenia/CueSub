@@ -38,6 +38,7 @@ export const ru = {
   dragDropSub: "Перетащите ваши .ASS, .SRT или .VTT файлы сюда.",
   navigate: "Навигация",
   toggleStatus: "Смена статуса",
+  selectAll: "Выделить все",
   clearTags: "Очистка тегов",
   fastExport: "Экспорт",
 

@@ -19,6 +19,7 @@ export const Footer: FC<FooterProps> = ({ filesLength, t }) => {
               shortcuts={[
                 { shortcut: "⇅ Keys", label: t.navigate },
                 { shortcut: "Space", label: t.toggleStatus },
+                { shortcut: "Ctrl+A", label: t.selectAll },
                 { shortcut: "Ctrl+Alt+T", label: t.clearTags },
                 { shortcut: "Ctrl+E", label: t.fastExport },
               ]}

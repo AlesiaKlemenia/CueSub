@@ -312,4 +312,68 @@ describe("SubtitleTable", () => {
 
     expect(onRowMouseDown).toHaveBeenCalledWith(items[1], expect.anything(), [items[1]]);
   });
+
+  it("selects all rows on Ctrl+A without filters and keeps an existing active row", () => {
+    const setSelectedItemId = jest.fn();
+    const setSelectedItemIds = jest.fn();
+    const setAnchorItemId = jest.fn();
+    renderTable({
+      activeId: "item-2",
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId,
+    });
+
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+
+    expect(setSelectedItemIds).toHaveBeenCalledWith(["item-1", "item-2", "item-3"]);
+    expect(setAnchorItemId).toHaveBeenCalledWith("item-1");
+    expect(setSelectedItemId).not.toHaveBeenCalled();
+  });
+
+  it("selects only rows matching the search filter on Ctrl+A and updates a hidden active row", () => {
+    jest.useFakeTimers();
+    const setSelectedItemId = jest.fn();
+    const setSelectedItemIds = jest.fn();
+    const setAnchorItemId = jest.fn();
+    renderTable({
+      activeId: "item-1",
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId,
+    });
+
+    fireEvent.change(screen.getByPlaceholderText(translations.en.searchPlaceholder), {
+      target: { value: "Alpha" },
+    });
+    act(() => {
+      jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+    });
+
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", metaKey: true });
+
+    expect(setSelectedItemIds).toHaveBeenCalledWith(["item-2"]);
+    expect(setAnchorItemId).toHaveBeenCalledWith("item-2");
+    expect(setSelectedItemId).toHaveBeenCalledWith("item-2");
+  });
+
+  it("selects only status-filtered rows passed to the table", () => {
+    const suspectedItems = items.filter((item) => item.status === "suspected");
+    const setSelectedItemId = jest.fn();
+    const setSelectedItemIds = jest.fn();
+    const setAnchorItemId = jest.fn();
+    renderTable({
+      items: suspectedItems,
+      activeId: "item-1",
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId,
+    });
+
+    fireEvent.keyDown(window, { key: "a", code: "KeyA", ctrlKey: true });
+
+    expect(setSelectedItemIds).toHaveBeenCalledWith(["item-3"]);
+    expect(setAnchorItemId).toHaveBeenCalledWith("item-3");
+    expect(setSelectedItemId).toHaveBeenCalledWith("item-3");
+  });
 });

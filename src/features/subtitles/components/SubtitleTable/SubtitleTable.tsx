@@ -7,6 +7,7 @@ import {
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { useSubtitleSelection } from "@features/subtitles/context/SubtitleSelectionContext";
+import { useSelectAllVisibleRows } from "@features/subtitles/hooks/useSelectAllVisibleRows";
 import { useSubtitleHotkeys } from "@features/subtitles/hooks/useSubtitleHotkeys";
 import {
   type Cell,
@@ -150,6 +151,16 @@ const VirtualTableRow = ({
   );
 };
 
+const getVisibleRowItem = (
+  target: EventTarget,
+  visibleItems: SubtitleItem[]
+): SubtitleItem | undefined => {
+  const tr = (target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
+  if (!tr) return undefined;
+  const index = Number(tr.dataset.index);
+  return Number.isInteger(index) ? visibleItems[index] : undefined;
+};
+
 export const SubtitleTable: FC<SubtitleTableProps> = memo(
   ({ items, columnVisibility, handleExport, t }) => {
     const { activeFileId, isAssFile } = useSubtitleData();
@@ -256,6 +267,14 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       rowVirtualizer.scrollToIndex(activeIndex, { align: "auto" });
     }, [activeId, activeIndex, rowVirtualizer]);
 
+    const handleSelectAll = useSelectAllVisibleRows(
+      visibleItemsRef,
+      activeId,
+      setSelectedItemId,
+      setSelectedItemIds,
+      setAnchorItemId
+    );
+
     useSubtitleHotkeys({
       itemsList: visibleItems,
       selectedItemId: activeId,
@@ -263,6 +282,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       handleExport,
       handleClearAllTags,
       handleToggleStatus: handleToggleStatusForColumns,
+      onSelectAll: handleSelectAll,
       onConfirmRow,
       setSelectedItemId,
       setSelectedItemIds,
@@ -271,11 +291,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
 
     const handleTbodyMouseDown = useCallback(
       (e: MouseEvent<HTMLTableSectionElement>): void => {
-        const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
-        if (!tr) return;
-        const index = Number(tr.dataset.index);
-        if (!Number.isInteger(index)) return;
-        const item = visibleItems[index];
+        const item = getVisibleRowItem(e.target, visibleItems);
         if (item) onRowMouseDown(item, e, visibleItems);
       },
       [visibleItems, onRowMouseDown]
@@ -283,11 +299,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
 
     const handleTbodyMouseOver = useCallback(
       (e: MouseEvent<HTMLTableSectionElement>): void => {
-        const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>("tr[data-index]");
-        if (!tr) return;
-        const index = Number(tr.dataset.index);
-        if (!Number.isInteger(index)) return;
-        const item = visibleItems[index];
+        const item = getVisibleRowItem(e.target, visibleItems);
         if (item) onRowMouseEnter(item, visibleItems);
       },
       [visibleItems, onRowMouseEnter]

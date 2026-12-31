@@ -40,6 +40,7 @@ export const en: TranslationSchema = {
   dragDropSub: "Drop your .ASS, .SRT, or .VTT files here.",
   navigate: "Navigate",
   toggleStatus: "Toggle Status",
+  selectAll: "Select All",
   clearTags: "Clear Tags",
   fastExport: "Export",
 
