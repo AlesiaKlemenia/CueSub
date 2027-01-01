@@ -13,7 +13,9 @@ export type RuleId =
   | "titleKeyword"
   | "opEdToken"
   | "commentEffect"
+  | "fxEffect"
   | "emptyText"
+  | "startsNumericTag"
   | "signName"
   | "creditKeyword"
   | "uppercaseOnly"
@@ -73,9 +75,21 @@ const SIGN_NAMES = [
   "Lulu",
   "Minamikaze",
   "YoruSub",
+  "Akita",
+  "Nogard Dark",
+  "SYMRAK",
+  "Бульбазавр",
+  "Bazaar Zetsubou",
+  "SovetRomantica",
+  "Glen or Glenda",
+  "AniLiberty",
+  "t.me",
+  "boosty.to",
+  "satanika",
+  "Niki",
 ] as const;
 
-// Rule 6: credit words in dialogue text
+// Rule 6: credit and other suspected words in dialogue text
 const CREDIT_KEYWORDS = [
   "перевод",
   "переведено",
@@ -84,9 +98,16 @@ const CREDIT_KEYWORDS = [
   "редакция",
   "оформление",
   "контроль качества",
+  "субтитры",
 ] as const;
 
 const CONTENT_LINE_BREAK_PATTERN = /\\[Nn]/g;
+
+// Rule 3a: effect value exactly "fx" (case-insensitive, surrounding spaces ignored)
+const FX_EFFECT_VALUE = "fx";
+
+// Rule 4a: content starts with a numeric tag such as {=0} or {=123}
+const NUMERIC_TAG_PREFIX_PATTERN = /^\{=\d+\}/;
 
 const FIELD_FALLBACKS: Record<RuleField, string> = {
   style: "Стиль",
@@ -218,11 +239,31 @@ export function matchRules(item: RuleCheckItem): RuleMatch[] {
       matches.push({ ruleId: "commentEffect", severity: "confirmed_sign", field: "effect" });
     }
 
+    // Rule 3a: effect value exactly "fx" is a sign
+    if (item.effect.trim().toLowerCase() === FX_EFFECT_VALUE) {
+      matches.push({
+        ruleId: "fxEffect",
+        severity: "confirmed_sign",
+        field: "effect",
+        term: FX_EFFECT_VALUE,
+      });
+    }
+
     const plainContent = getContentForTextRules(item.content);
 
     // Rule 4: empty text after stripping formatting and line breaks
     if (plainContent.length === 0) {
       matches.push({ ruleId: "emptyText", severity: "confirmed_sign" });
+    }
+
+    // Rule 4a: leading numeric tag in raw content, e.g. {=0} or {=12}
+    const numericTagMatch = item.content.trimStart().match(NUMERIC_TAG_PREFIX_PATTERN);
+    if (numericTagMatch !== null) {
+      matches.push({
+        ruleId: "startsNumericTag",
+        severity: "confirmed_sign",
+        term: numericTagMatch[0],
+      });
     }
 
     // Rule 5: fansub names in content
@@ -320,9 +361,17 @@ export function getValidationReasons(
         case "commentEffect":
           reasons.push(t?.reasonComment ?? "Строка является комментарием (Comment)");
           break;
+        case "fxEffect":
+          reasons.push(t?.reasonEffectFx ?? "Поле «Эффект» имеет значение «fx»");
+          break;
         case "emptyText":
           reasons.push(t?.reasonEmptyText ?? "Пустой текст");
           break;
+        case "startsNumericTag": {
+          const template = t?.reasonStartsNumericTag ?? "Текст начинается с тега «{term}»";
+          reasons.push(formatReason(template, { term: match.term ?? "" }));
+          break;
+        }
         case "signName":
         case "creditKeyword": {
           const template = t?.reasonTextContainsTerm ?? "Текст содержит «{term}»";

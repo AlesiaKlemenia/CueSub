@@ -117,6 +117,8 @@ export const ru = {
   reasonFieldContainsTerm: "Поле «{field}» содержит «{term}»",
   reasonFieldContainsToken: "Поле «{field}» содержит «{term}» (отдельный токен)",
   reasonTextContainsTerm: "Текст содержит «{term}»",
+  reasonStartsNumericTag: "Текст начинается с тега «{term}»",
+  reasonEffectFx: "Поле «Эффект» имеет значение «fx»",
   reasonEmptyText: "Пустой текст",
   reasonComment: "Строка является комментарием (Comment)",
   reasonTags: "Текст содержит теги",

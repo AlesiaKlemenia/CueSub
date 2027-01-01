@@ -120,6 +120,8 @@ export const en: TranslationSchema = {
   reasonFieldContainsTerm: 'Field "{field}" contains "{term}"',
   reasonFieldContainsToken: 'Field "{field}" contains "{term}" (separate token)',
   reasonTextContainsTerm: 'Text contains "{term}"',
+  reasonStartsNumericTag: 'Text starts with tag "{term}"',
+  reasonEffectFx: 'Field "Effect" is "fx"',
   reasonEmptyText: "Empty text",
   reasonComment: "Line is a comment (Comment)",
   reasonTags: "Text contains tags",

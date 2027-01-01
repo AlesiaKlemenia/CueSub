@@ -47,6 +47,18 @@ const SIGN_NAMES = [
   "Lulu",
   "Minamikaze",
   "YoruSub",
+  "Akita",
+  "Nogard Dark",
+  "SYMRAK",
+  "Бульбазавр",
+  "Bazaar Zetsubou",
+  "SovetRomantica",
+  "Glen or Glenda",
+  "AniLiberty",
+  "t.me",
+  "boosty.to",
+  "satanika",
+  "Niki",
 ] as const;
 
 const CREDIT_KEYWORDS = [
@@ -57,6 +69,7 @@ const CREDIT_KEYWORDS = [
   "редакция",
   "оформление",
   "контроль качества",
+  "субтитры",
 ] as const;
 
 const OP_ED_POSITIVE = [
@@ -323,6 +336,54 @@ describe("Content rules", () => {
     });
   });
 
+  test("does not duplicate already listed names Weiss and YoruSub", () => {
+    const matches = matchRules(createItem({ content: "Weiss YoruSub" }));
+    expect(matches.filter((match) => match.ruleId === "signName")).toEqual([
+      { ruleId: "signName", severity: "confirmed_sign", term: "Weiss" },
+      { ruleId: "signName", severity: "confirmed_sign", term: "YoruSub" },
+    ]);
+  });
+
+  test("does not match the replaced keyword satanica", () => {
+    expect(evaluateRules(createItem({ content: "satanica" }))).toEqual({
+      status: "normal",
+      matchedRuleIds: [],
+    });
+  });
+
+  describe("numeric leading tag rule", () => {
+    test.each([
+      ["{=0}Hello", "{=0}"],
+      ["{=12}Hello", "{=12}"],
+      ["{=123456}Text", "{=123456}"],
+      ["  {=0}Hello", "{=0}"],
+    ])("classifies content starting with %s as confirmed_sign", (content, tag) => {
+      const item = createItem({ content });
+      expect(evaluateRules(item).matchedRuleIds).toContain("startsNumericTag");
+      expect(calculateStatus(item)).toBe("confirmed_sign");
+      expect(matchRules(item)).toContainEqual({
+        ruleId: "startsNumericTag",
+        severity: "confirmed_sign",
+        term: tag,
+      });
+      expect(getValidationReasons(item)).toContain(`Текст начинается с тега «${tag}»`);
+    });
+
+    test.each([
+      "Hello {=0}",
+      "{\\an8}{=0}Hello",
+      "{=}Hello",
+      "{=a}Hello",
+      "{=1.5}Hello",
+      "{=-1}Hello",
+      "{=12 Hello",
+    ])("does not match numeric tag in %p unless it starts the content", (content) => {
+      expect(evaluateRules(createItem({ content })).matchedRuleIds).not.toContain(
+        "startsNumericTag"
+      );
+    });
+  });
+
   test("matches names in tagged content", () => {
     const item = createItem({ content: "{\\an8}mystlab.ru" });
     expect(evaluateRules(item)).toEqual({
@@ -392,6 +453,24 @@ describe("Status Calculation Engine", () => {
     expect(calculateStatus(createItem({ effect: "[Comment] Banner" }))).toBe("confirmed_sign");
     expect(calculateStatus(createItem({ effect: "  [Comment] Banner" }))).toBe("confirmed_sign");
     expect(calculateStatus(createItem({ effect: "[Commentary]" }))).toBe("normal");
+  });
+
+  test("classifies effect with exact value fx as confirmed_sign", () => {
+    for (const effect of ["fx", "FX", " fx "]) {
+      const item = createItem({ effect });
+      expect(calculateStatus(item)).toBe("confirmed_sign");
+      expect(evaluateRules(item).matchedRuleIds).toContain("fxEffect");
+      expect(matchRules(item)).toContainEqual({
+        ruleId: "fxEffect",
+        severity: "confirmed_sign",
+        field: "effect",
+        term: "fx",
+      });
+    }
+
+    for (const effect of ["sfx", "fx_1", "Default_fx", "prefix", "effect fx", ""]) {
+      expect(evaluateRules(createItem({ effect })).matchedRuleIds).not.toContain("fxEffect");
+    }
   });
 
   test("prioritizes confirmed_sign over suspected rules", () => {
@@ -491,6 +570,31 @@ describe("getValidationReasons", () => {
 
   test("returns tags reason", () => {
     expect(getValidationReasons(createItem({ content: "<i>Hello</i>" }))).toEqual([
+      "Текст содержит теги",
+    ]);
+  });
+
+  test("returns reasons for fx effect and leading numeric tag", () => {
+    expect(getValidationReasons(createItem({ effect: "fx" }))).toEqual([
+      "Поле «Эффект» имеет значение «fx»",
+    ]);
+    expect(getValidationReasons(createItem({ content: "{=12}Hello" }))).toEqual([
+      "Текст начинается с тега «{=12}»",
+      "Текст содержит теги",
+    ]);
+  });
+
+  test("localizes fx effect and numeric tag reasons", () => {
+    const item = createItem({ effect: "fx", content: "{=7}Hello" });
+
+    expect(getValidationReasons(item, translations.en)).toEqual([
+      'Field "Effect" is "fx"',
+      'Text starts with tag "{=7}"',
+      "Text contains tags",
+    ]);
+    expect(getValidationReasons(item, translations.ru)).toEqual([
+      "Поле «Эффект» имеет значение «fx»",
+      "Текст начинается с тега «{=7}»",
       "Текст содержит теги",
     ]);
   });

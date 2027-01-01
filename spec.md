@@ -148,9 +148,11 @@ interface SubtitleFile {
 | 1a | `style`, `actor`, `effect` | `title` | слева граница слова: `(?<![A-Za-zА-Яа-яёЁ])title`, флаг `i` | `confirmed_sign` |
 | 2 | `style`, `actor`, `effect` | `OP`, `ED` | токен `(?<![A-Za-zА-Яа-яёЁ])(?:OP\|ED)(?=\d\|[^A-Za-zА-Яа-яёЁ]\|$)`, флаг `i` | `confirmed_sign` |
 | 3 | `effect` | префикс `[Comment]` (ASS `Comment:`) | `trim().startsWith("[Comment]")` | `confirmed_sign` |
+| 3a | `effect` | точное значение `fx` | `trim().toLowerCase() === "fx"` | `confirmed_sign` |
 | 4 | `content` | пустой текст после удаления `{...}`, `<...>`, `\N`, `\n`, пробелов | все форматы | `confirmed_sign` |
-| 5 | `content` без тегов | `Carver`, `Muraki-san`, `Inhesion`, `Ryuji`, `Amarillis`, `mystlab.ru`, `Weiss`, `matahata`, `Lulu`, `Minamikaze`, `YoruSub` | подстрока, без учёта регистра | `confirmed_sign` |
-| 6 | `content` без тегов | `перевод`, `переведено`, `сверка с японским`, `корректура`, `редакция`, `оформление`, `контроль качества` | подстрока, без учёта регистра | `suspected` |
+| 4a | `content` | начинается с числового тега `{=0}`, `{=12}`, `{=123}` и т. п. | `^\s*\{=\d+\}` по исходному тексту | `confirmed_sign` |
+| 5 | `content` без тегов | `Carver`, `Muraki-san`, `Inhesion`, `Ryuji`, `Amarillis`, `mystlab.ru`, `Weiss`, `matahata`, `Lulu`, `Minamikaze`, `YoruSub`, `Akita`, `Nogard Dark`, `SYMRAK`, `Бульбазавр`, `Bazaar Zetsubou`, `SovetRomantica`, `Glen or Glenda`, `AniLiberty`, `t.me`, `boosty.to`, `satanika`, `Niki` | подстрока, без учёта регистра | `confirmed_sign` |
+| 6 | `content` без тегов | `перевод`, `переведено`, `сверка с японским`, `корректура`, `редакция`, `оформление`, `контроль качества`, `субтитры` | подстрока, без учёта регистра | `suspected` |
 | 7 | `content` | только заглавные буквы (есть хотя бы одна буква, строчных нет) | по исходному тексту | `suspected` |
 | 8 | `content` | содержит `{...}` или `<...>` | по исходному тексту | `suspected` |
 
@@ -158,6 +160,8 @@ interface SubtitleFile {
 
 - `OP`/`ED` срабатывают как отдельный токен: `OP`, `op`, `OP1`, `ED2`, `OP_sub`, `ED-2`, `Scene-ED`, `2ED`; не срабатывают `Open`, `Red`, `Default`, `Edited`, `Edvard`, `Hope`, `Credits`, `EDITION`.
 - `title` срабатывает в `Title`, `title_card`, `Subtitle Title`, `2title`; не срабатывает в `Subtitle`, `MyTitle`, `SubTitle`.
+- `fx` в `effect` срабатывает только как точное значение (без учёта регистра и крайних пробелов): `fx`/`FX` — да, `sfx`, `fx_1`, `Default_fx` — нет.
+- Числовой тег в начале текста: `{=0}`, `{=12}`, `{=123456}` (ведущие пробелы допускаются); тег в середине текста или `{=a}`, `{=1.5}`, `{=-1}` не срабатывают.
 - Слова `text` и `текст` в правилах не используются.
 
 ---
