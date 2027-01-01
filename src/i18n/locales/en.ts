@@ -7,7 +7,6 @@ export const en: TranslationSchema = {
   total: "Total",
   signs: "Signs",
   suspected: "Suspected",
-  exportVtt: "Export .VTT",
   exportMainButton: "Export",
   exportVttSubtitles: "Export Subtitles to VTT",
   exportAssSigns: "Export Signs to ASS",
@@ -21,7 +20,6 @@ export const en: TranslationSchema = {
   switchToDark: "Dark Mode",
   hideSidebar: "Hide sidebar",
   showSidebar: "Show sidebar",
-  goToUpload: "Go to file upload",
   sortBySigns: "Click to sort by Signs",
   sortBySuspected: "Click to sort by Suspected",
   langSwitch: "Switch language",
@@ -69,6 +67,7 @@ export const en: TranslationSchema = {
   noMatchingEvents: "No subtitle events match search filter.",
   filter: "Filter",
   search: "Search",
+  clearSearch: "Clear search",
   resizeColumn: "Resize column",
 
   // File Upload Errors
@@ -91,8 +90,6 @@ export const en: TranslationSchema = {
   nothingToExportTitle: "Nothing to export",
   nothingToExportDesc: "The selected files contain no rows for the chosen export composition.",
   warningNonStandardAssTitle: "Non-standard ASS File Structure",
-  warningNonStandardAssDesc:
-    'File "{name}" has a non-standard structure: missing "Format:" line in the [Events] section. CueSub applied standard v4+ column mapping, but field layout or styles might differ.',
   warningInvalidAssFormatTitle: "Invalid ASS File Structure",
   warningInvalidAssFormatDesc:
     'File "{name}" has an invalid "Format:" line in the [Events] section: required Start, End, or Text columns are missing. Dialogue lines were skipped.',
@@ -113,9 +110,7 @@ export const en: TranslationSchema = {
   closeFile: "Close File",
 
   // Footer Status Bar
-  fileCount: "Files",
   linesCount: "lines",
-  selectedCount: "selected",
   systemReady: "SYSTEM READY",
 
   // Table Actions & Validation Tooltips

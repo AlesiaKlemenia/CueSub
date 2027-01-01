@@ -51,14 +51,14 @@ export const ExportAllModal: FC<ExportAllModalProps> = ({ isOpen, onClose, onSel
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-surface-container-high text-on-surface font-label-caps text-label-caps rounded hover:bg-surface-container-highest transition-all"
+            className="px-4 py-2 bg-surface-container-high text-on-surface font-label-caps text-label-caps rounded hover:bg-surface-container-highest transition-colors"
           >
             {t.cancel}
           </button>
           <button
             type="button"
             onClick={() => onSelect(selected)}
-            className="px-4 py-2 bg-primary text-on-primary font-label-caps text-label-caps rounded hover:opacity-90 active:scale-95 transition-all shadow-sm"
+            className="px-4 py-2 bg-primary text-on-primary font-label-caps text-label-caps rounded hover:opacity-90 active:scale-95 transition-colors shadow-sm"
           >
             {t.export}
           </button>

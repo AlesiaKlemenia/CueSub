@@ -1,9 +1,4 @@
-import {
-  ESTIMATED_ROW_HEIGHT,
-  OVERSCAN_COUNT,
-  SEARCH_DEBOUNCE_MS,
-  TABLE_SCROLL_MARGIN_TOP,
-} from "@constants";
+import { ESTIMATED_ROW_HEIGHT, OVERSCAN_COUNT, TABLE_SCROLL_MARGIN_TOP } from "@constants";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { useSubtitleSelection } from "@features/subtitles/context/SubtitleSelectionContext";
@@ -22,7 +17,6 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type SubtitleItem } from "@types";
 import { type TranslationSchema } from "@utils/i18n";
-import { Search } from "lucide-react";
 import {
   type CSSProperties,
   type FC,
@@ -30,6 +24,7 @@ import {
   memo,
   type MouseEvent,
   useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -38,6 +33,7 @@ import {
 
 import { buildSubtitleColumns, type ColumnVisibility } from "./subtitleColumns";
 import { SubtitleTableHeader } from "./SubtitleTableHeader";
+import { SubtitleTableSearch } from "./SubtitleTableSearch";
 
 interface SubtitleTableProps {
   items: SubtitleItem[];
@@ -186,20 +182,12 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
 
     const [sorting, setSorting] = useState<SortingState>([]);
     const [globalFilter, setGlobalFilter] = useState("");
-    const [debouncedFilter, setDebouncedFilter] = useState("");
-
-    // Debounce search input
-    useEffect(() => {
-      const timer = setTimeout(() => {
-        setDebouncedFilter(globalFilter);
-      }, SEARCH_DEBOUNCE_MS);
-      return () => clearTimeout(timer);
-    }, [globalFilter]);
+    // Keep typing responsive: the input updates immediately while filtering runs deferred.
+    const deferredFilter = useDeferredValue(globalFilter);
 
     // Search from one file must not apply to another file
     useEffect(() => {
       setGlobalFilter("");
-      setDebouncedFilter("");
     }, [activeFileId]);
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -233,10 +221,10 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       columns,
       state: {
         sorting,
-        globalFilter: debouncedFilter,
+        globalFilter: deferredFilter,
       },
       onSortingChange: setSorting,
-      onGlobalFilterChange: setDebouncedFilter,
+      onGlobalFilterChange: setGlobalFilter,
       // Pagination is not used here; disable TanStack's deferred page-index reset.
       autoResetPageIndex: false,
       getCoreRowModel: getCoreRowModel(),
@@ -248,7 +236,9 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
     const rows = table.getRowModel().rows;
 
     const visibleItems = useMemo(() => rows.map((row) => row.original), [rows]);
-    visibleItemsRef.current = visibleItems;
+    useEffect(() => {
+      visibleItemsRef.current = visibleItems;
+    }, [visibleItems]);
 
     // Virtual row rendering
     const rowVirtualizer = useVirtualizer({
@@ -281,6 +271,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
 
     const handleFocusSearch = useCallback((): void => {
       searchInputRef.current?.focus();
+      searchInputRef.current?.select();
     }, []);
 
     useSubtitleHotkeys({
@@ -323,22 +314,12 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
 
     return (
       <section className="flex-1 flex flex-col min-h-0 bg-surface text-on-surface">
-        <div className="p-3 border-b border-outline-variant/30 bg-surface-container-lowest flex items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50 pointer-events-none"
-            />
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={globalFilter ?? ""}
-              onChange={(e) => setGlobalFilter(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              className="w-full bg-surface-container-high border border-outline-variant/40 rounded-lg pl-9 pr-4 py-1.5 text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary/50 transition-colors"
-            />
-          </div>
-        </div>
+        <SubtitleTableSearch
+          value={globalFilter}
+          onChange={setGlobalFilter}
+          inputRef={searchInputRef}
+          t={t}
+        />
 
         <div className="flex-1 overflow-auto" ref={scrollContainerRef}>
           <table

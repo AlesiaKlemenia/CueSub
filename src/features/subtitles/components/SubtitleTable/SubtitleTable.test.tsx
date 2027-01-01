@@ -1,4 +1,3 @@
-import { SEARCH_DEBOUNCE_MS } from "@constants";
 import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
 import {
   type SubtitleActionsContextType,
@@ -7,7 +6,7 @@ import {
 } from "@features/subtitles/context/SubtitleContext.types";
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { SubtitleSelectionContext } from "@features/subtitles/context/SubtitleSelectionContext";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { type SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
 import { type MouseEvent, type ReactElement } from "react";
@@ -39,6 +38,7 @@ jest.mock("lucide-react", () => ({
   ChevronUp: () => <span data-testid="chevron-up" />,
   EyeOff: () => <span data-testid="eye-off" />,
   Search: () => <span data-testid="search" />,
+  X: () => <span data-testid="x" />,
   XCircle: () => <span data-testid="x-circle" />,
 }));
 
@@ -216,10 +216,6 @@ describe("SubtitleTable", () => {
     jest.clearAllMocks();
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
   it("scrolls to the active row when activeId changes and not on unrelated re-renders", () => {
     const { rerender } = renderTable({ activeId: null });
     expect(mockScrollToIndex).not.toHaveBeenCalled();
@@ -275,19 +271,16 @@ describe("SubtitleTable", () => {
     expect(unselectedRow?.className).not.toContain("selected-row");
   });
 
-  it("resets the search filter when switching to another file", () => {
-    jest.useFakeTimers();
+  it("resets the search filter when switching to another file", async () => {
     const { rerender } = renderTable({ activeFileId: "file-1" });
 
     const searchInput = screen.getByPlaceholderText(translations.en.searchPlaceholder);
     fireEvent.change(searchInput, { target: { value: "Alpha" } });
 
-    act(() => {
-      jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+    await waitFor(() => {
+      expect(screen.getByText("Alpha line")).toBeInTheDocument();
+      expect(screen.queryByText("Beta line")).not.toBeInTheDocument();
     });
-
-    expect(screen.getByText("Alpha line")).toBeInTheDocument();
-    expect(screen.queryByText("Beta line")).not.toBeInTheDocument();
 
     rerender(buildTableTree(createOptions({ activeFileId: "file-2" })));
 
@@ -296,8 +289,7 @@ describe("SubtitleTable", () => {
     expect(screen.getByText("Alpha line")).toBeInTheDocument();
   });
 
-  it("passes visible rows to toggle and mouse handlers after filtering", () => {
-    jest.useFakeTimers();
+  it("passes visible rows to toggle and mouse handlers after filtering", async () => {
     const onToggleStatus = jest.fn();
     const onRowMouseDown = jest.fn();
     renderTable({
@@ -307,9 +299,8 @@ describe("SubtitleTable", () => {
 
     const searchInput = screen.getByPlaceholderText(translations.en.searchPlaceholder);
     fireEvent.change(searchInput, { target: { value: "Alpha" } });
-
-    act(() => {
-      jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+    await waitFor(() => {
+      expect(screen.queryByText("Beta line")).not.toBeInTheDocument();
     });
 
     const checkbox = screen.getByRole("checkbox", { name: translations.en.toggleSignStatus });
@@ -341,8 +332,7 @@ describe("SubtitleTable", () => {
     expect(setSelectedItemId).not.toHaveBeenCalled();
   });
 
-  it("selects only rows matching the search filter on Ctrl+A and updates a hidden active row", () => {
-    jest.useFakeTimers();
+  it("selects only rows matching the search filter on Ctrl+A and updates a hidden active row", async () => {
     const setSelectedItemId = jest.fn();
     const setSelectedItemIds = jest.fn();
     const setAnchorItemId = jest.fn();
@@ -356,8 +346,8 @@ describe("SubtitleTable", () => {
     fireEvent.change(screen.getByPlaceholderText(translations.en.searchPlaceholder), {
       target: { value: "Alpha" },
     });
-    act(() => {
-      jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+    await waitFor(() => {
+      expect(screen.queryByText("Beta line")).not.toBeInTheDocument();
     });
 
     fireEvent.keyDown(window, { key: "a", code: "KeyA", metaKey: true });
@@ -387,19 +377,81 @@ describe("SubtitleTable", () => {
     expect(setSelectedItemId).toHaveBeenCalledWith("item-3");
   });
 
-  it("focuses the search input on Ctrl+F and Cmd+F", () => {
+  it("focuses the search input on Ctrl+F and Cmd+F and selects the current query", async () => {
     renderTable();
 
-    const searchInput = screen.getByPlaceholderText(translations.en.searchPlaceholder);
+    const searchInput = screen.getByPlaceholderText(
+      translations.en.searchPlaceholder
+    ) as HTMLInputElement;
+    fireEvent.change(searchInput, { target: { value: "Alpha" } });
+    await waitFor(() => {
+      expect(screen.queryByText("Beta line")).not.toBeInTheDocument();
+    });
     expect(searchInput).not.toHaveFocus();
 
     fireEvent.keyDown(window, { key: "f", code: "KeyF", ctrlKey: true });
     expect(searchInput).toHaveFocus();
+    expect(searchInput.selectionStart).toBe(0);
+    expect(searchInput.selectionEnd).toBe(5);
 
     searchInput.blur();
+    fireEvent.change(searchInput, { target: { value: "Gamma" } });
     expect(searchInput).not.toHaveFocus();
     fireEvent.keyDown(window, { key: "f", code: "KeyF", metaKey: true });
     expect(searchInput).toHaveFocus();
+    expect(searchInput.selectionStart).toBe(0);
+    expect(searchInput.selectionEnd).toBe(5);
+  });
+
+  it("clears the search filter with the × button and keeps focus in the input", async () => {
+    renderTable();
+
+    const searchInput = screen.getByPlaceholderText(translations.en.searchPlaceholder);
+    expect(
+      screen.queryByRole("button", { name: translations.en.clearSearch })
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: "Alpha" } });
+    await waitFor(() => {
+      expect(screen.queryByText("Beta line")).not.toBeInTheDocument();
+    });
+
+    const clearButton = screen.getByRole("button", { name: translations.en.clearSearch });
+    fireEvent.click(clearButton);
+
+    expect(searchInput).toHaveValue("");
+    expect(searchInput).toHaveFocus();
+    await waitFor(() => {
+      expect(screen.getByText("Beta line")).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByRole("button", { name: translations.en.clearSearch })
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps input focus, value and caret position after deferred re-filtering", async () => {
+    renderTable();
+
+    const searchInput = screen.getByPlaceholderText(
+      translations.en.searchPlaceholder
+    ) as HTMLInputElement;
+    searchInput.focus();
+
+    fireEvent.change(searchInput, { target: { value: "Al" } });
+    await waitFor(() => {
+      expect(screen.getByText("Alpha line")).toBeInTheDocument();
+    });
+
+    fireEvent.change(searchInput, { target: { value: "Alp" } });
+    await waitFor(() => {
+      expect(screen.queryByText("Beta line")).not.toBeInTheDocument();
+    });
+
+    expect(searchInput).toHaveValue("Alp");
+    expect(searchInput).toHaveFocus();
+    searchInput.setSelectionRange(2, 2);
+    expect(searchInput.selectionStart).toBe(2);
+    expect(searchInput.selectionEnd).toBe(2);
   });
 
   it("wires Ctrl+Z and Ctrl+Y to context history actions", () => {

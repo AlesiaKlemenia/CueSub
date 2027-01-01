@@ -5,7 +5,6 @@ export const ru = {
   total: "Всего",
   signs: "Надписи",
   suspected: "Подозрительные",
-  exportVtt: "Экспорт .VTT",
   exportMainButton: "Экспортировать",
   exportVttSubtitles: "Экспортировать субтитры в VTT",
   exportAssSigns: "Экспортировать надписи в ASS",
@@ -19,7 +18,6 @@ export const ru = {
   switchToDark: "Тёмная тема",
   hideSidebar: "Скрыть панель",
   showSidebar: "Показать панель",
-  goToUpload: "Перейти к загрузке файла",
   sortBySigns: "Сортировать по надписям",
   sortBySuspected: "Сортировать по подозрительным",
   langSwitch: "Сменить язык",
@@ -67,6 +65,7 @@ export const ru = {
   noMatchingEvents: "Нет субтитров, соответствующих поиску.",
   filter: "Фильтр",
   search: "Поиск",
+  clearSearch: "Очистить поиск",
   resizeColumn: "Изменить ширину столбца",
 
   // File Upload Errors
@@ -88,8 +87,6 @@ export const ru = {
   nothingToExportTitle: "Нечего экспортировать",
   nothingToExportDesc: "В выбранных файлах нет строк для экспорта в выбранном составе.",
   warningNonStandardAssTitle: "Нестандартная структура ASS файла",
-  warningNonStandardAssDesc:
-    'Файл "{name}" имеет нестандартную структуру: в секции [Events] отсутствует строка "Format:". CueSub применил стандартное сопоставление столбцов v4+, однако порядок полей или стили могут отображаться с отклонениями.',
   warningInvalidAssFormatTitle: "Некорректная структура ASS файла",
   warningInvalidAssFormatDesc:
     'Файл "{name}" имеет некорректную строку "Format:" в секции [Events]: отсутствуют обязательные столбцы Start, End или Text. Строки диалогов пропущены.',
@@ -110,9 +107,7 @@ export const ru = {
   closeFile: "Закрыть этот файл",
 
   // Footer Status Bar
-  fileCount: "Файлов",
   linesCount: "строк",
-  selectedCount: "выделено",
   systemReady: "СИСТЕМА ГОТОВА",
 
   // Table Actions & Validation Tooltips
