@@ -6,6 +6,7 @@ import {
 } from "@features/subtitles/context/SubtitleContext.types";
 import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataContext";
 import { SubtitleSelectionContext } from "@features/subtitles/context/SubtitleSelectionContext";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { type SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
@@ -452,6 +453,31 @@ describe("SubtitleTable", () => {
     searchInput.setSelectionRange(2, 2);
     expect(searchInput.selectionStart).toBe(2);
     expect(searchInput.selectionEnd).toBe(2);
+  });
+
+  it("keys virtualizer measurements by row id so filtered rows keep their measured sizes", () => {
+    const mockedUseVirtualizer = useVirtualizer as unknown as jest.Mock;
+    const getLastVirtualizerOptions = (): {
+      getItemKey?: (index: number) => string | number;
+    } => {
+      const calls = mockedUseVirtualizer.mock.calls;
+      return calls[calls.length - 1]?.[0] as {
+        getItemKey?: (index: number) => string | number;
+      };
+    };
+
+    const { rerender } = renderTable();
+    const initialOptions = getLastVirtualizerOptions();
+    expect(initialOptions.getItemKey).toBeDefined();
+    expect(initialOptions.getItemKey?.(0)).toBe("item-1");
+    expect(initialOptions.getItemKey?.(1)).toBe("item-2");
+
+    const remainingItems = items.filter((item) => item.id !== "item-1");
+    rerender(buildTableTree(createOptions({ items: remainingItems })));
+
+    const filteredOptions = getLastVirtualizerOptions();
+    expect(filteredOptions.getItemKey?.(0)).toBe("item-2");
+    expect(filteredOptions.getItemKey?.(1)).toBe("item-3");
   });
 
   it("wires Ctrl+Z and Ctrl+Y to context history actions", () => {

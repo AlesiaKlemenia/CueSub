@@ -240,11 +240,19 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       visibleItemsRef.current = visibleItems;
     }, [visibleItems]);
 
+    // Key measurements by stable row id: filtering/sorting shifts indices, and index-keyed
+    // cached heights would be applied to the wrong rows (overlapping rows after status change).
+    const getRowKey = useCallback(
+      (index: number): string | number => rows[index]?.id ?? index,
+      [rows]
+    );
+
     // Virtual row rendering
     const rowVirtualizer = useVirtualizer({
       count: rows.length,
       getScrollElement: () => scrollContainerRef.current,
       estimateSize: () => ESTIMATED_ROW_HEIGHT,
+      getItemKey: getRowKey,
       overscan: OVERSCAN_COUNT,
     });
 
