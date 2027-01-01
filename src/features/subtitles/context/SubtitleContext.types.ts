@@ -12,9 +12,6 @@ export interface SubtitleDataContextType {
   activeFile: SubtitleFile | null;
   activeItem: SubtitleItem | null;
   statusSort: StatusSort;
-  availableStyles: string[];
-  availableActors: string[];
-  availableEffects: string[];
   isAssFile: boolean;
   fileErrorMsg: string;
   fileWarningModal: { isOpen: boolean; title: string; message: string } | null;

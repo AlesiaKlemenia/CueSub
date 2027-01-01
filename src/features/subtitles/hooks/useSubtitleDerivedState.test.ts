@@ -47,24 +47,18 @@ describe("useSubtitleDerivedState", () => {
     ],
   };
 
-  it("extracts unique styles, actors, and effects correctly", () => {
+  it("returns the active item and detects ASS files", () => {
     const { result } = renderHook(() => useSubtitleDerivedState(mockAssFile, "item-1"));
 
     expect(result.current.isAssFile).toBe(true);
     expect(result.current.activeItem).toEqual(mockAssFile.items[0]);
-    expect(result.current.availableStyles).toEqual(["Default", "Sign"]);
-    expect(result.current.availableActors).toEqual(["Alice", "Bob"]);
-    expect(result.current.availableEffects).toEqual(["Banner"]);
   });
 
-  it("returns empty arrays and isAssFile false for null activeFile", () => {
+  it("returns a null active item and isAssFile false for null activeFile", () => {
     const { result } = renderHook(() => useSubtitleDerivedState(null, null));
 
     expect(result.current.isAssFile).toBe(false);
     expect(result.current.activeItem).toBeNull();
-    expect(result.current.availableStyles).toEqual([]);
-    expect(result.current.availableActors).toEqual([]);
-    expect(result.current.availableEffects).toEqual([]);
   });
 
   it("detects non-ASS files accurately", () => {

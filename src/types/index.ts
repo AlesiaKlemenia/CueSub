@@ -22,10 +22,8 @@ export interface SubtitleItem {
   manualDecision: ManualDecision;
 }
 
-/** Editable fields sent from the subtitle editor to the state layer. */
-export type SubtitleEditorPatch = Partial<
-  Pick<SubtitleItem, "startTime" | "endTime" | "style" | "actor" | "effect" | "content">
->;
+/** Editable field sent from the subtitle editor to the state layer. */
+export type SubtitleEditorPatch = Partial<Pick<SubtitleItem, "content">>;
 
 export interface SubtitleFile {
   id: string;

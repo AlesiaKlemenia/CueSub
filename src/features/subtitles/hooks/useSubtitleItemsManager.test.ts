@@ -144,7 +144,7 @@ describe("useSubtitleItemsManager", () => {
   });
 
   describe("handleSaveEditor", () => {
-    it("updates only the item with the given id even when several rows are targeted", () => {
+    it("updates only the source item content and leaves metadata intact", () => {
       const { result, getFiles } = setup([
         createMockItem("1", "Hello"),
         createMockItem("2", "World", "normal", 2),
@@ -154,7 +154,13 @@ describe("useSubtitleItemsManager", () => {
         result.current.handleSaveEditor("1", { content: "NEW SIGN TEXT" });
       });
 
-      expect(getFiles()[0]!.items[0]!.content).toBe("NEW SIGN TEXT");
+      const updatedItem = getFiles()[0]!.items[0]!;
+      expect(updatedItem.content).toBe("NEW SIGN TEXT");
+      expect(updatedItem.startTime).toBe("00:01:00.000");
+      expect(updatedItem.endTime).toBe("00:01:05.000");
+      expect(updatedItem.style).toBe("Default");
+      expect(updatedItem.actor).toBe("");
+      expect(updatedItem.effect).toBe("");
       expect(getFiles()[0]!.items[1]!.content).toBe("World");
     });
 
@@ -171,67 +177,22 @@ describe("useSubtitleItemsManager", () => {
       expect(getFiles()[0]!.items[0]!.manualDecision).toBe("none");
     });
 
-    it("resets manual decision when style changes to a sign style", () => {
-      const { result, getFiles } = setup([
-        createMockItem("1", "hello world", "ignored", 1, "Default", "ignored"),
-      ]);
+    it("ignores patches without content", () => {
+      const { result, commitFileChange } = setup([createMockItem("1", "Hello")]);
 
       act(() => {
-        result.current.handleSaveEditor("1", { style: "Signs" });
+        result.current.handleSaveEditor("1", {});
       });
 
-      expect(getFiles()[0]!.items[0]!.status).toBe("confirmed_sign");
-      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("none");
+      expect(commitFileChange).not.toHaveBeenCalled();
     });
 
-    it("keeps manual decision when only time fields change", () => {
-      const { result, getFiles } = setup([
-        createMockItem("1", "hello world", "ignored", 1, "Default", "ignored"),
-      ]);
-
-      act(() => {
-        result.current.handleSaveEditor("1", {
-          startTime: "00:02:00.000",
-          endTime: "00:02:05.000",
-        });
-      });
-
-      expect(getFiles()[0]!.items[0]!.startTime).toBe("00:02:00.000");
-      expect(getFiles()[0]!.items[0]!.endTime).toBe("00:02:05.000");
-      expect(getFiles()[0]!.items[0]!.status).toBe("ignored");
-      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("ignored");
-    });
-
-    it("does not revert status changed externally before the debounced save arrives", () => {
-      const { result, updateFile, getFiles } = setup([createMockItem("1", "Hello")]);
-
-      // External status change happened while the editor was still pending its patch
-      updateFile((prev) => ({
-        ...prev,
-        items: [
-          {
-            ...prev.items[0]!,
-            status: "confirmed_sign",
-            manualDecision: "confirmed_sign",
-          },
-        ],
-      }));
-
-      act(() => {
-        result.current.handleSaveEditor("1", { startTime: "00:09:00.000" });
-      });
-
-      expect(getFiles()[0]!.items[0]!.startTime).toBe("00:09:00.000");
-      expect(getFiles()[0]!.items[0]!.status).toBe("confirmed_sign");
-      expect(getFiles()[0]!.items[0]!.manualDecision).toBe("confirmed_sign");
-    });
-
-    it("returns the same file reference when patch does not change anything", () => {
+    it("returns the same file reference when content does not change", () => {
       const { result, getFiles } = setup([createMockItem("1", "Hello")]);
       const before = getFiles()[0];
 
       act(() => {
-        result.current.handleSaveEditor("1", { content: "Hello", startTime: "00:01:00.000" });
+        result.current.handleSaveEditor("1", { content: "Hello" });
       });
 
       expect(getFiles()[0]).toBe(before);

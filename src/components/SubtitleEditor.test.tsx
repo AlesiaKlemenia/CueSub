@@ -48,10 +48,6 @@ interface EditorProps {
   item: SubtitleItem | null;
   onSave: (sourceItemId: string, patch: SubtitleEditorPatch) => void;
   onClearTags: () => void;
-  availableStyles: string[];
-  availableActors: string[];
-  availableEffects: string[];
-  isAssFile: boolean;
   hasSelectedItems: boolean;
   historyRevision: number;
   t: TranslationSchema;
@@ -62,10 +58,6 @@ function makeProps(overrides: Partial<EditorProps> = {}): EditorProps {
     item: mockItem,
     onSave: jest.fn(),
     onClearTags: jest.fn(),
-    availableStyles: ["Default", "Sign", "Signs"],
-    availableActors: ["Actor 1", "Actor 2"],
-    availableEffects: ["Fade", "Banner"],
-    isAssFile: true,
     hasSelectedItems: true,
     historyRevision: 0,
     t: translations.ru,
@@ -102,10 +94,7 @@ const SubtitleEditor: FC<EditorProps> = (props) => {
     activeFile,
     activeItem: props.item,
     statusSort: null,
-    availableStyles: props.availableStyles,
-    availableActors: props.availableActors,
-    availableEffects: props.availableEffects,
-    isAssFile: props.isAssFile,
+    isAssFile: false,
     fileErrorMsg: "",
     fileWarningModal: null,
     isUploading: false,
@@ -157,14 +146,30 @@ describe("SubtitleEditor", () => {
     jest.useRealTimers();
   });
 
-  it("accumulates changes when multiple fields are edited quickly and saves them together", () => {
+  it("renders only the content textarea and keeps removed fields out of the editor", () => {
     const props = makeProps();
     render(<SubtitleEditor {...props} />);
 
-    const startTimeInput = screen.getByLabelText(translations.ru.startTime);
-    const contentInput = screen.getByLabelText(translations.ru.content);
+    expect(screen.getByLabelText(translations.ru.content).tagName).toBe("TEXTAREA");
+    expect(screen.getByTitle(translations.ru.clearTagsBtn)).toBeInTheDocument();
 
-    fireEvent.change(startTimeInput, { target: { value: "00:02:00.000" } });
+    for (const label of [
+      translations.ru.startTime,
+      translations.ru.endTime,
+      translations.ru.style,
+      translations.ru.actor,
+      translations.ru.effect,
+    ]) {
+      expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  it("debounces content changes and saves only the content patch", () => {
+    const props = makeProps();
+    render(<SubtitleEditor {...props} />);
+
+    const contentInput = screen.getByLabelText(translations.ru.content);
     fireEvent.change(contentInput, { target: { value: "Updated Content" } });
 
     expect(props.onSave).not.toHaveBeenCalled();
@@ -175,7 +180,6 @@ describe("SubtitleEditor", () => {
 
     expect(props.onSave).toHaveBeenCalledTimes(1);
     expect(props.onSave).toHaveBeenCalledWith("sub-1", {
-      startTime: "00:02:00.000",
       content: "Updated Content",
     });
   });
@@ -229,23 +233,21 @@ describe("SubtitleEditor", () => {
     expect(props.onSave).not.toHaveBeenCalled();
   });
 
-  it("syncs external item changes when no field has a pending edit", () => {
+  it("syncs external content changes when no edit is pending", () => {
     const props = makeProps();
     const { rerender } = render(<SubtitleEditor {...props} />);
 
     const updatedItem: SubtitleItem = {
       ...mockItem,
-      style: "Sign",
       content: "Cleared content",
     };
     rerender(<SubtitleEditor {...props} item={updatedItem} />);
 
-    expect(screen.getByLabelText(translations.ru.style)).toHaveValue("Sign");
     expect(screen.getByLabelText(translations.ru.content)).toHaveValue("Cleared content");
     expect(props.onSave).not.toHaveBeenCalled();
   });
 
-  it("keeps a pending field untouched while syncing other external changes", () => {
+  it("keeps a pending draft while external item changes arrive", () => {
     const props = makeProps();
     const { rerender } = render(<SubtitleEditor {...props} />);
 
@@ -255,12 +257,10 @@ describe("SubtitleEditor", () => {
 
     const updatedItem: SubtitleItem = {
       ...mockItem,
-      style: "Sign",
       content: "External change",
     };
     rerender(<SubtitleEditor {...props} item={updatedItem} />);
 
-    expect(screen.getByLabelText(translations.ru.style)).toHaveValue("Sign");
     expect(screen.getByLabelText(translations.ru.content)).toHaveValue("Typing...");
 
     act(() => {
@@ -321,73 +321,6 @@ describe("SubtitleEditor", () => {
     expect(props.onSave).toHaveBeenCalledWith("sub-1", { content: "Draft survives status toggle" });
   });
 
-  it.each(["99:99:99.999", "12:34"])(
-    "does not save invalid timecode %s, shows an accessible error, and saves the correction",
-    (invalidValue) => {
-      const props = makeProps();
-      render(<SubtitleEditor {...props} />);
-
-      const startTimeInput = screen.getByLabelText(translations.ru.startTime);
-      fireEvent.change(startTimeInput, { target: { value: invalidValue } });
-
-      expect(startTimeInput).toHaveAttribute("aria-invalid", "true");
-      const error = screen.getByRole("alert");
-      expect(error).toHaveTextContent(translations.ru.timecodeFormatError);
-      expect(startTimeInput).toHaveAttribute("aria-describedby", error.id);
-
-      act(() => {
-        jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
-      });
-      expect(props.onSave).not.toHaveBeenCalled();
-
-      fireEvent.change(startTimeInput, { target: { value: "00:03:00.000" } });
-
-      expect(startTimeInput).toHaveAttribute("aria-invalid", "false");
-      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-
-      act(() => {
-        jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
-      });
-      expect(props.onSave).toHaveBeenCalledWith("sub-1", { startTime: "00:03:00.000" });
-    }
-  );
-
-  it("saves valid fields while an invalid timecode remains local", () => {
-    const props = makeProps();
-    render(<SubtitleEditor {...props} />);
-
-    const startTimeInput = screen.getByLabelText(translations.ru.startTime);
-    fireEvent.change(startTimeInput, { target: { value: "99:99:99.999" } });
-    fireEvent.change(screen.getByLabelText(translations.ru.content), {
-      target: { value: "Valid content" },
-    });
-
-    act(() => {
-      jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
-    });
-
-    expect(props.onSave).toHaveBeenCalledTimes(1);
-    expect(props.onSave).toHaveBeenCalledWith("sub-1", { content: "Valid content" });
-    expect(startTimeInput).toHaveValue("99:99:99.999");
-  });
-
-  it("does not save an invalid end timecode", () => {
-    const props = makeProps();
-    render(<SubtitleEditor {...props} />);
-
-    const endTimeInput = screen.getByLabelText(translations.ru.endTime);
-    fireEvent.change(endTimeInput, { target: { value: "00:60:00.000" } });
-
-    expect(endTimeInput).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByRole("alert")).toBeInTheDocument();
-
-    act(() => {
-      jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
-    });
-
-    expect(props.onSave).not.toHaveBeenCalled();
-  });
-
   it("keeps multiline content in a textarea and saves newlines", () => {
     const props = makeProps();
     render(<SubtitleEditor {...props} />);
@@ -406,23 +339,19 @@ describe("SubtitleEditor", () => {
     expect(contentInput).toHaveValue("Line 1\nLine 2");
   });
 
-  it("associates every field with a label", () => {
+  it("keeps the content textarea at a fixed 32px height", () => {
     const props = makeProps();
     render(<SubtitleEditor {...props} />);
 
-    for (const label of [
-      translations.ru.startTime,
-      translations.ru.endTime,
-      translations.ru.style,
-      translations.ru.actor,
-      translations.ru.effect,
-      translations.ru.content,
-    ]) {
-      expect(screen.getByLabelText(label)).toBeInTheDocument();
-    }
+    const contentInput = screen.getByLabelText(translations.ru.content);
+    expect(contentInput).toHaveClass("h-8");
+    expect(contentInput).not.toHaveClass("max-h-40");
+
+    fireEvent.change(contentInput, { target: { value: "Line 1\nLine 2\nLine 3" } });
+    expect(contentInput.style.height).toBe("");
   });
 
-  it("sends only edited fields and does not revert an external status change during typing", () => {
+  it("sends only content and does not revert an external status change during typing", () => {
     const props = makeProps({
       item: { ...mockItem, status: "suspected" },
     });
@@ -449,46 +378,6 @@ describe("SubtitleEditor", () => {
     const savedPatch = (props.onSave as jest.Mock).mock.calls[0][1];
     expect(savedPatch).not.toHaveProperty("status");
     expect(savedPatch).not.toHaveProperty("manualDecision");
-  });
-
-  it("renders Actor and Effect selects for ASS file and triggers change on select", () => {
-    const props = makeProps();
-    render(<SubtitleEditor {...props} />);
-
-    const selects = screen.getAllByRole("combobox");
-    // [0] Style, [1] Actor, [2] Effect
-    expect(selects).toHaveLength(3);
-
-    const actorSelect = selects[1]!;
-    fireEvent.change(actorSelect, { target: { value: "Actor 2" } });
-
-    const effectSelect = selects[2]!;
-    fireEvent.change(effectSelect, { target: { value: "Banner" } });
-
-    act(() => {
-      jest.advanceTimersByTime(EDITOR_DEBOUNCE_MS);
-    });
-
-    expect(props.onSave).toHaveBeenCalledWith("sub-1", {
-      actor: "Actor 2",
-      effect: "Banner",
-    });
-  });
-
-  it("renders disabled inputs for Style, Actor, Effect when isAssFile is false", () => {
-    const props = makeProps({
-      availableStyles: [],
-      availableActors: [],
-      availableEffects: [],
-      isAssFile: false,
-    });
-    render(<SubtitleEditor {...props} />);
-
-    const disabledInputs = screen.getAllByPlaceholderText("N/A");
-    expect(disabledInputs).toHaveLength(3);
-    for (const input of disabledInputs) {
-      expect(input).toBeDisabled();
-    }
   });
 
   it("disables Clear Tags when there is no active item and no selection", () => {

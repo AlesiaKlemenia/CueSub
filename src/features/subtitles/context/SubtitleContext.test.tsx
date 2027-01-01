@@ -187,7 +187,6 @@ describe("Subtitle context slices", () => {
 
     expect(result.current.facade.files).toHaveLength(1);
     expect(result.current.facade.activeFile?.id).toBe("file-1");
-    expect(result.current.facade.availableStyles).toEqual([]);
     expect(result.current.facade.isAssFile).toBe(false);
     expect(result.current.facade.selectedItemId).toBe("item-1");
     expect(result.current.facade.activeItem?.id).toBe("item-1");

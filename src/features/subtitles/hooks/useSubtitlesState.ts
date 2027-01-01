@@ -112,8 +112,7 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
     rowSelectionState
   );
 
-  const { activeItem, availableStyles, availableActors, availableEffects, isAssFile } =
-    useSubtitleDerivedState(activeFile, selectedItemId);
+  const { activeItem, isAssFile } = useSubtitleDerivedState(activeFile, selectedItemId);
 
   // The data slice must stay referentially stable when only the row selection changes.
   // `activeItem` is derived from selection, so it is exposed through a live getter that
@@ -175,9 +174,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
         return activeItemRef.current;
       },
       statusSort,
-      availableStyles,
-      availableActors,
-      availableEffects,
       isAssFile,
       fileErrorMsg,
       fileWarningModal,
@@ -191,9 +187,6 @@ export const useSubtitleStateSlices = (customT?: TranslationSchema): SubtitleSta
       activeFileId,
       activeFile,
       statusSort,
-      availableStyles,
-      availableActors,
-      availableEffects,
       isAssFile,
       fileErrorMsg,
       fileWarningModal,

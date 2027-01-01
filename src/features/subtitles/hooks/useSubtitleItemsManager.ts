@@ -23,26 +23,6 @@ export interface UseSubtitleItemsManagerReturn {
   handleClearTags: (targetIds: string[]) => void;
 }
 
-/** Fields that affect validation rules; changing them resets a manual decision. */
-const RULE_FIELDS: ReadonlySet<keyof SubtitleEditorPatch> = new Set<keyof SubtitleEditorPatch>([
-  "style",
-  "actor",
-  "effect",
-  "content",
-]);
-
-/** Type-safe patch field assignment avoiding `any` casts */
-function assignPatchField<K extends keyof SubtitleEditorPatch>(
-  target: SubtitleItem,
-  patch: SubtitleEditorPatch,
-  key: K
-): void {
-  const value = patch[key];
-  if (value !== undefined) {
-    target[key] = value;
-  }
-}
-
 export function useSubtitleItemsManager({
   activeFileId,
   commitFileChange,
@@ -128,30 +108,21 @@ export function useSubtitleItemsManager({
     (sourceItemId: string, patch: SubtitleEditorPatch) => {
       const currentActiveFileId = activeFileIdRef.current;
       if (!currentActiveFileId) return;
+
+      const nextContent = patch.content;
+      if (nextContent === undefined) return;
+
       commitFileChange(currentActiveFileId, (file) => {
         let changed = false;
         const updatedItems = file.items.map((item) => {
-          if (item.id !== sourceItemId) return item;
+          if (item.id !== sourceItemId || item.content === nextContent) return item;
 
-          const changedFields = (Object.keys(patch) as Array<keyof SubtitleEditorPatch>).filter(
-            (key) => patch[key] !== undefined && patch[key] !== item[key]
-          );
-          if (changedFields.length === 0) return item;
-
-          const updated: SubtitleItem = { ...item };
-          let touchesRuleField = false;
-          for (const field of changedFields) {
-            assignPatchField(updated, patch, field);
-            if (RULE_FIELDS.has(field)) {
-              touchesRuleField = true;
-            }
-          }
-
-          if (touchesRuleField) {
-            updated.manualDecision = "none";
-            updated.status = resolveStatus(updated);
-          }
-
+          const updated: SubtitleItem = {
+            ...item,
+            content: nextContent,
+            manualDecision: "none",
+          };
+          updated.status = resolveStatus(updated);
           changed = true;
           return updated;
         });

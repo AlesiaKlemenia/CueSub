@@ -59,8 +59,6 @@ export const en: TranslationSchema = {
   effect: "Effect",
   content: "Content",
   clearTagsBtn: "Clear Tags (Ctrl+Alt+T)",
-  timecodeFormatError: "Format: HH:MM:SS.mmm",
-  none: "(None)",
 
   // SubtitleTable
   searchPlaceholder: "Search all fields...",
