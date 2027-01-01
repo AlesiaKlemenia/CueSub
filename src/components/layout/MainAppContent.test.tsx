@@ -119,6 +119,7 @@ describe("MainAppContent", () => {
         onExport: expect.any(Function),
         onExportAss: expect.any(Function),
         onExportCombined: expect.any(Function),
+        onExportAll: expect.any(Function),
       })
     );
     expect(appHeaderProps.mock.calls[0][0]).not.toHaveProperty("exportHook");

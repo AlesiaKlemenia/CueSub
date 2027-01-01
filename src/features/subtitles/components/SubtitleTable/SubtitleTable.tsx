@@ -346,7 +346,7 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
             aria-rowcount={rows.length + 1}
             className="w-full min-w-full text-left border-collapse"
           >
-            <SubtitleTableHeader headerGroups={table.getHeaderGroups()} />
+            <SubtitleTableHeader headerGroups={table.getHeaderGroups()} t={t} />
             <tbody
               className="block w-full min-w-full relative divide-y divide-outline-variant/20"
               onMouseDown={handleTbodyMouseDown}

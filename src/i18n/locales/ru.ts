@@ -10,6 +10,11 @@ export const ru = {
   exportVttSubtitles: "Экспортировать субтитры в VTT",
   exportAssSigns: "Экспортировать надписи в ASS",
   exportCombined: "Комбинированный экспорт",
+  exportAllZip: "Экспорт всех файлов (ZIP)",
+  exportCompositionTitle: "Состав архива",
+  exportOnlyVtt: "Только VTT",
+  exportOnlyCaptions: "Только надписи (ASS)",
+  export: "Экспортировать",
   switchToLight: "Светлая тема",
   switchToDark: "Тёмная тема",
   hideSidebar: "Скрыть панель",
@@ -62,6 +67,7 @@ export const ru = {
   noMatchingEvents: "Нет субтитров, соответствующих поиску.",
   filter: "Фильтр",
   search: "Поиск",
+  resizeColumn: "Изменить ширину столбца",
 
   // File Upload Errors
   errorUnsupportedFormat: "Формат {ext} не поддерживается. Используйте файлы .srt, .vtt или .ass.",
@@ -77,6 +83,10 @@ export const ru = {
   warningTitle: "Обнаружены неразрешенные строки!",
   warningDesc:
     "В файле есть строки со статусом «Подозрительные». При экспорте они будут сохранены как надписи. Вы уверены, что хотите продолжить?",
+  warningDescAll:
+    "В файлах ({files} шт.) есть строки со статусом «Подозрительные» ({lines} строк). При экспорте они будут сохранены как надписи. Вы уверены, что хотите продолжить?",
+  nothingToExportTitle: "Нечего экспортировать",
+  nothingToExportDesc: "В выбранных файлах нет строк для экспорта в выбранном составе.",
   warningNonStandardAssTitle: "Нестандартная структура ASS файла",
   warningNonStandardAssDesc:
     'Файл "{name}" имеет нестандартную структуру: в секции [Events] отсутствует строка "Format:". CueSub применил стандартное сопоставление столбцов v4+, однако порядок полей или стили могут отображаться с отклонениями.',

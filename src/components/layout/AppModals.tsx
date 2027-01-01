@@ -1,18 +1,37 @@
+import { ExportAllModal } from "@components/Header/ExportAllModal";
 import { WarningModal } from "@components/WarningModal";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
+import { type ExportComposition } from "@features/subtitles/utils/exportUtils";
 import { type TranslationSchema } from "@utils/i18n";
 import { type FC, memo } from "react";
 
 export interface AppModalsProps {
   warningOpen: boolean;
+  warningMessage?: string;
   t: TranslationSchema;
   onCloseWarning: () => void;
   onConfirmWarning?: () => void;
+  compositionOpen: boolean;
+  onCloseComposition: () => void;
+  onSelectComposition: (composition: ExportComposition) => void;
+  nothingToExportOpen: boolean;
+  onCloseNothingToExport: () => void;
 }
 
 export const AppModals: FC<AppModalsProps> = memo(
-  ({ warningOpen, t, onCloseWarning, onConfirmWarning }) => {
+  ({
+    warningOpen,
+    warningMessage,
+    t,
+    onCloseWarning,
+    onConfirmWarning,
+    compositionOpen,
+    onCloseComposition,
+    onSelectComposition,
+    nothingToExportOpen,
+    onCloseNothingToExport,
+  }) => {
     const { fileWarningModal } = useSubtitleData();
     const { setFileWarningModal } = useSubtitleActions();
 
@@ -22,7 +41,23 @@ export const AppModals: FC<AppModalsProps> = memo(
           isOpen={warningOpen}
           onClose={onCloseWarning}
           onConfirm={onConfirmWarning}
-          message={t.warningDesc}
+          message={warningMessage ?? t.warningDesc}
+          t={t}
+        />
+
+        <ExportAllModal
+          isOpen={compositionOpen}
+          onClose={onCloseComposition}
+          onSelect={onSelectComposition}
+          t={t}
+        />
+
+        <WarningModal
+          isOpen={nothingToExportOpen}
+          onClose={onCloseNothingToExport}
+          title={t.nothingToExportTitle}
+          message={t.nothingToExportDesc}
+          closeLabel={t.gotIt}
           t={t}
         />
 

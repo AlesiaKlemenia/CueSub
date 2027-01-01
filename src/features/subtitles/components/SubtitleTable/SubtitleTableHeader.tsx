@@ -1,14 +1,17 @@
 import { flexRender, type HeaderGroup } from "@tanstack/react-table";
 import { type SubtitleItem } from "@types";
+import { type TranslationSchema } from "@utils/i18n";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type FC, type JSX } from "react";
 
 interface SubtitleTableHeaderProps {
   headerGroups: HeaderGroup<SubtitleItem>[];
+  t: TranslationSchema;
 }
 
 export const SubtitleTableHeader: FC<SubtitleTableHeaderProps> = ({
   headerGroups,
+  t,
 }): JSX.Element => (
   <thead className="sticky top-0 bg-surface-container-high z-10 border-b border-outline-variant/40 block w-full min-w-full">
     {headerGroups.map((headerGroup) => (
@@ -74,10 +77,23 @@ export const SubtitleTableHeader: FC<SubtitleTableHeaderProps> = ({
                     <div className="flex items-center gap-1">{headerContent}</div>
                   )}
                   {header.column.getCanResize() && (
-                    <div
+                    <button
+                      type="button"
+                      aria-label={t.resizeColumn}
                       onMouseDown={header.getResizeHandler()}
                       onTouchStart={header.getResizeHandler()}
-                      className={`cursor-col-resize w-1 h-full absolute right-0 top-0 select-none touch-none ${
+                      onKeyDown={(event) => {
+                        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        const delta = event.key === "ArrowRight" ? 16 : -16;
+                        const nextSize = Math.max(40, header.column.getSize() + delta);
+                        header.getContext().table.setColumnSizing((prev) => ({
+                          ...prev,
+                          [header.column.id]: nextSize,
+                        }));
+                      }}
+                      className={`cursor-col-resize w-1 h-full absolute right-0 top-0 select-none touch-none border-0 p-0 ${
                         header.column.getIsResizing() ? "bg-primary" : ""
                       }`}
                     />

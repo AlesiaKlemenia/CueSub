@@ -7,6 +7,7 @@ import { I18nProvider } from "@i18n/I18nProvider";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { type SubtitleFile, type SubtitleItem } from "@types";
 import { translations } from "@utils/i18n";
+import { strFromU8, unzipSync } from "fflate";
 import { type FC } from "react";
 
 jest.mock("@tanstack/react-virtual", () => ({
@@ -26,6 +27,7 @@ jest.mock("@tanstack/react-virtual", () => ({
 
 jest.mock("lucide-react", () => ({
   AlertTriangle: () => null,
+  Archive: () => null,
   CheckCircle: () => null,
   ChevronDown: () => null,
   ChevronUp: () => null,
@@ -206,6 +208,14 @@ const readBlob = (blob: Blob): Promise<string> =>
     reader.onload = (): void => resolve(String(reader.result));
     reader.onerror = (): void => reject(reader.error);
     reader.readAsText(blob);
+  });
+
+const readBlobBytes = (blob: Blob): Promise<Uint8Array> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (): void => resolve(new Uint8Array(reader.result as ArrayBuffer));
+    reader.onerror = (): void => reject(reader.error);
+    reader.readAsArrayBuffer(blob);
   });
 
 let downloadBlobSpy: jest.SpyInstance;
@@ -535,7 +545,7 @@ describe("Subtitle flow integration", () => {
     });
 
     expect(downloadBlobSpy).toHaveBeenCalledTimes(1);
-    expect(downloadBlobSpy).toHaveBeenCalledWith(expect.any(Blob), "alpha_subs.vtt");
+    expect(downloadBlobSpy).toHaveBeenCalledWith(expect.any(Blob), "alpha.vtt");
     const vtt = await readBlob(downloadBlobSpy.mock.calls[0][0] as Blob);
     expect(vtt).toContain("Normal line");
     expect(vtt).not.toContain("SUSPECTED LINE");
@@ -559,8 +569,8 @@ describe("Subtitle flow integration", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     expect(downloadBlobSpy).toHaveBeenCalledTimes(2);
-    expect(downloadBlobSpy).toHaveBeenNthCalledWith(1, expect.any(Blob), "alpha_subs.vtt");
-    expect(downloadBlobSpy).toHaveBeenNthCalledWith(2, expect.any(Blob), "alpha_signs.ass");
+    expect(downloadBlobSpy).toHaveBeenNthCalledWith(1, expect.any(Blob), "alpha.vtt");
+    expect(downloadBlobSpy).toHaveBeenNthCalledWith(2, expect.any(Blob), "alpha_captions.ass");
 
     const snapshot = getSnapshot();
     const file = getFile(snapshot, "alpha.srt");
@@ -578,6 +588,84 @@ describe("Subtitle flow integration", () => {
     expect(vtt).toContain("Normal line");
     expect(vtt).not.toContain("SUSPECTED LINE");
     expect(ass).toContain("SUSPECTED LINE");
+  });
+
+  it("exports all files as a combined ZIP with a global suspected warning and undoable conversion", async () => {
+    const { container } = renderFlowApp();
+    uploadFiles(container, [
+      makeSrtFile("alpha.srt", ["Normal line", "SUSPECTED LINE"]),
+      makeSrtFile("beta.srt", ["Beta normal"]),
+    ]);
+
+    await waitForUploadedFiles(2);
+
+    // Open the export dropdown and choose batch ZIP export.
+    fireEvent.click(screen.getByRole("button", { name: t.exportMainButton }));
+    fireEvent.click(screen.getByRole("menuitem", { name: t.exportAllZip }));
+
+    const compositionDialog = screen.getByRole("dialog");
+    expect(within(compositionDialog).getByText(t.exportCompositionTitle)).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: t.exportCombined })).toBeChecked();
+
+    fireEvent.click(within(compositionDialog).getByRole("button", { name: t.export }));
+
+    // Global warning mentions affected files and lines; nothing downloaded yet.
+    const warningDialog = screen.getByRole("dialog");
+    const expectedWarning = t.warningDescAll.replace("{files}", "1").replace("{lines}", "1");
+    expect(within(warningDialog).getByText(expectedWarning)).toBeInTheDocument();
+    expect(downloadBlobSpy).not.toHaveBeenCalled();
+
+    fireEvent.click(within(warningDialog).getByRole("button", { name: t.confirmExport }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(downloadBlobSpy).toHaveBeenCalledTimes(1);
+    const [zipBlob, zipFileName] = downloadBlobSpy.mock.calls[0] as [Blob, string];
+    expect(zipFileName).toMatch(/^cuesub_combined_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.zip$/);
+
+    const unzipped = unzipSync(await readBlobBytes(zipBlob));
+    expect(Object.keys(unzipped).sort()).toEqual(["alpha.vtt", "alpha_captions.ass", "beta.vtt"]);
+    expect(strFromU8(unzipped["alpha.vtt"]!)).toContain("Normal line");
+    expect(strFromU8(unzipped["alpha.vtt"]!)).not.toContain("SUSPECTED LINE");
+    expect(strFromU8(unzipped["alpha_captions.ass"]!)).toContain("SUSPECTED LINE");
+    expect(strFromU8(unzipped["beta.vtt"]!)).toContain("Beta normal");
+
+    // The conversion happened in the active file and is undoable with Ctrl+Z / Ctrl+Y.
+    expect(getItem(getFile(getSnapshot(), "alpha.srt"), "SUSPECTED LINE")).toMatchObject({
+      status: "confirmed_sign",
+      manualDecision: "confirmed_sign",
+    });
+    fireEvent.keyDown(window, { key: "z", code: "KeyZ", ctrlKey: true });
+    expect(getItem(getFile(getSnapshot(), "alpha.srt"), "SUSPECTED LINE")).toMatchObject({
+      status: "suspected",
+      manualDecision: "none",
+    });
+    fireEvent.keyDown(window, { key: "y", code: "KeyY", ctrlKey: true });
+    expect(getItem(getFile(getSnapshot(), "alpha.srt"), "SUSPECTED LINE")).toMatchObject({
+      status: "confirmed_sign",
+      manualDecision: "confirmed_sign",
+    });
+  });
+
+  it("shows a nothing-to-export message when the selected composition has no rows", async () => {
+    const { container } = renderFlowApp();
+    uploadFiles(container, [makeSrtFile("plain.srt", ["Plain line"])]);
+
+    await waitForUploadedFiles(1);
+
+    fireEvent.click(screen.getByRole("button", { name: t.exportMainButton }));
+    fireEvent.click(screen.getByRole("menuitem", { name: t.exportAllZip }));
+
+    const compositionDialog = screen.getByRole("dialog");
+    fireEvent.click(screen.getByRole("radio", { name: t.exportOnlyCaptions }));
+    fireEvent.click(within(compositionDialog).getByRole("button", { name: t.export }));
+
+    const infoDialog = screen.getByRole("dialog");
+    expect(within(infoDialog).getByText(t.nothingToExportTitle)).toBeInTheDocument();
+    expect(within(infoDialog).getByText(t.nothingToExportDesc)).toBeInTheDocument();
+    expect(downloadBlobSpy).not.toHaveBeenCalled();
+
+    fireEvent.click(within(infoDialog).getByRole("button", { name: t.gotIt }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("undoes and redoes an editor edit with Ctrl+Z / Ctrl+Y and header buttons", async () => {

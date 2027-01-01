@@ -30,7 +30,13 @@ export const MainAppContent: FC = () => {
     handleToggleTheme,
   } = layout;
 
-  const exportHook = useSubtitleExport(activeFile, confirmExportConversion);
+  const exportHook = useSubtitleExport(files, activeFile, confirmExportConversion);
+  const isBatchExport = exportHook.pendingExportAction?.startsWith("all_") ?? false;
+  const warningMessage = isBatchExport
+    ? t.warningDescAll
+        .replace("{files}", String(exportHook.suspectedSummary.filesCount))
+        .replace("{lines}", String(exportHook.suspectedSummary.linesCount))
+    : t.warningDesc;
 
   useEmptyWorkspaceUndoRedoHotkeys(handleUndo, handleRedo, files.length === 0);
 
@@ -74,6 +80,7 @@ export const MainAppContent: FC = () => {
         onExport={exportHook.handleExport}
         onExportAss={exportHook.handleExportAss}
         onExportCombined={exportHook.handleExportCombined}
+        onExportAll={exportHook.handleOpenExportAll}
       />
 
       {files.length === 0 ? (
@@ -101,9 +108,15 @@ export const MainAppContent: FC = () => {
 
       <AppModals
         warningOpen={exportHook.warningOpen}
+        warningMessage={warningMessage}
         t={t}
         onCloseWarning={exportHook.handleCancelExport}
         onConfirmWarning={exportHook.handleConfirmExport}
+        compositionOpen={exportHook.compositionOpen}
+        onCloseComposition={exportHook.handleCancelComposition}
+        onSelectComposition={exportHook.handleSelectComposition}
+        nothingToExportOpen={exportHook.nothingToExportOpen}
+        onCloseNothingToExport={exportHook.handleCloseNothingToExport}
       />
     </div>
   );

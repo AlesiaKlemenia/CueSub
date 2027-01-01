@@ -1,5 +1,6 @@
 import { type Language, type TranslationSchema } from "@utils/i18n";
 import {
+  Archive,
   ChevronDown,
   FileCode,
   FileSpreadsheet,
@@ -14,6 +15,7 @@ import { type FC, useEffect, useRef, useState } from "react";
 
 export interface HeaderActionsProps {
   hasItems: boolean;
+  filesCount: number;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -21,6 +23,7 @@ export interface HeaderActionsProps {
   onExport: () => void;
   onExportAss?: (() => void) | undefined;
   onExportCombined?: (() => void) | undefined;
+  onExportAll?: (() => void) | undefined;
   lang: Language;
   onToggleLang: () => void;
   darkMode: boolean;
@@ -30,6 +33,7 @@ export interface HeaderActionsProps {
 
 export const HeaderActions: FC<HeaderActionsProps> = ({
   hasItems,
+  filesCount,
   canUndo,
   canRedo,
   onUndo,
@@ -37,6 +41,7 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
   onExport,
   onExportAss,
   onExportCombined,
+  onExportAll,
   lang,
   onToggleLang,
   darkMode,
@@ -74,6 +79,13 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
     setIsExportOpen(false);
     if (onExportCombined) {
       onExportCombined();
+    }
+  };
+
+  const handleExportAllClick = (): void => {
+    setIsExportOpen(false);
+    if (onExportAll) {
+      onExportAll();
     }
   };
 
@@ -142,7 +154,7 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
         </button>
       </div>
 
-      {hasItems && (
+      {(hasItems || filesCount > 0) && (
         <div className="relative" ref={dropdownRef} onKeyDown={handleExportKeyDown}>
           <button
             onClick={() => setIsExportOpen((prev) => !prev)}
@@ -163,32 +175,49 @@ export const HeaderActions: FC<HeaderActionsProps> = ({
               aria-orientation="vertical"
               className="absolute right-0 mt-1 w-64 bg-surface border border-outline-variant/60 rounded shadow-lg z-50 py-1 flex flex-col text-on-surface"
             >
-              <button
-                role="menuitem"
-                onClick={handleVttClick}
-                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left"
-              >
-                <FileCode size={14} className="text-primary" />
-                <span>{t.exportVttSubtitles}</span>
-              </button>
+              {hasItems && (
+                <>
+                  <button
+                    role="menuitem"
+                    onClick={handleVttClick}
+                    className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left"
+                  >
+                    <FileCode size={14} className="text-primary" />
+                    <span>{t.exportVttSubtitles}</span>
+                  </button>
 
-              <button
-                role="menuitem"
-                onClick={handleAssClick}
-                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left"
-              >
-                <FileSpreadsheet size={14} className="text-primary" />
-                <span>{t.exportAssSigns}</span>
-              </button>
+                  <button
+                    role="menuitem"
+                    onClick={handleAssClick}
+                    className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left"
+                  >
+                    <FileSpreadsheet size={14} className="text-primary" />
+                    <span>{t.exportAssSigns}</span>
+                  </button>
 
-              <button
-                role="menuitem"
-                onClick={handleCombinedClick}
-                className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left border-t border-outline-variant/30 mt-1 pt-2"
-              >
-                <Layers size={14} className="text-primary" />
-                <span>{t.exportCombined}</span>
-              </button>
+                  <button
+                    role="menuitem"
+                    onClick={handleCombinedClick}
+                    className="flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left border-t border-outline-variant/30 mt-1 pt-2"
+                  >
+                    <Layers size={14} className="text-primary" />
+                    <span>{t.exportCombined}</span>
+                  </button>
+                </>
+              )}
+
+              {filesCount > 0 && (
+                <button
+                  role="menuitem"
+                  onClick={handleExportAllClick}
+                  className={`flex items-center gap-2 px-3 py-2 text-body-sm font-medium hover:bg-surface-container-high focus:bg-surface-container-high focus:outline-none transition-colors text-left ${
+                    hasItems ? "border-t border-outline-variant/30 mt-1 pt-2" : ""
+                  }`}
+                >
+                  <Archive size={14} className="text-primary" />
+                  <span>{t.exportAllZip}</span>
+                </button>
+              )}
             </div>
           )}
         </div>

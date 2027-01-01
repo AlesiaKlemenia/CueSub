@@ -1,69 +1,122 @@
 import { type SubtitleFile } from "@types";
-import { stripTags } from "@utils/validation";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
-import { serializeToASS } from "../utils/assSerializer";
 import { downloadBlob } from "../utils/downloadBlob";
-import { generateExportFileName } from "../utils/exportUtils";
+import { buildExportZip, buildExportZipEntries, generateZipFileName } from "../utils/exportArchive";
+import {
+  buildSignsAssContent,
+  buildVttContent,
+  type ExportComposition,
+  generateExportFileName,
+  getExportableSignItems,
+  getExportableVttItems,
+} from "../utils/exportUtils";
 
-export type PendingExportAction = "vtt" | "combined";
+export type PendingExportAction = "vtt" | "combined" | "all_vtt" | "all_captions" | "all_combined";
+
+export interface SuspectedSummary {
+  filesCount: number;
+  linesCount: number;
+}
 
 export interface UseSubtitleExportReturn {
   warningOpen: boolean;
   pendingExportAction: PendingExportAction | null;
+  suspectedSummary: SuspectedSummary;
+  compositionOpen: boolean;
+  nothingToExportOpen: boolean;
   handleExport: (options?: { convertSuspectedToConfirmed?: boolean }) => void;
   handleExportAss: () => void;
   handleExportCombined: () => void;
+  handleOpenExportAll: () => void;
+  handleSelectComposition: (composition: ExportComposition) => void;
+  handleCancelComposition: () => void;
   handleConfirmExport: () => void;
   handleCancelExport: () => void;
+  handleCloseNothingToExport: () => void;
+}
+
+const COMPOSITION_BY_ACTION: Partial<Record<PendingExportAction, ExportComposition>> = {
+  all_vtt: "vtt",
+  all_captions: "captions",
+  all_combined: "combined",
+};
+
+function summarizeSuspected(files: SubtitleFile[]): SuspectedSummary {
+  let filesCount = 0;
+  let linesCount = 0;
+  files.forEach((file) => {
+    const suspectedCount = file.items.filter((item) => item.status === "suspected").length;
+    if (suspectedCount > 0) {
+      filesCount += 1;
+      linesCount += suspectedCount;
+    }
+  });
+  return { filesCount, linesCount };
+}
+
+function convertSuspectedInFiles(files: SubtitleFile[]): SubtitleFile[] {
+  return files.map((file) => {
+    if (!file.items.some((item) => item.status === "suspected")) return file;
+    return {
+      ...file,
+      items: file.items.map((item) =>
+        item.status === "suspected"
+          ? {
+              ...item,
+              status: "confirmed_sign" as const,
+              manualDecision: "confirmed_sign" as const,
+            }
+          : item
+      ),
+    };
+  });
 }
 
 export function useSubtitleExport(
+  files: SubtitleFile[],
   activeFile: SubtitleFile | null,
   confirmExportConversion: (fileIds: string[]) => void
 ): UseSubtitleExportReturn {
   const [pendingExportAction, setPendingExportAction] = useState<PendingExportAction | null>(null);
+  const [compositionOpen, setCompositionOpen] = useState(false);
+  const [nothingToExportOpen, setNothingToExportOpen] = useState(false);
+
+  const suspectedSummary = useMemo(() => summarizeSuspected(files), [files]);
 
   /**
    * Pure export: builds and downloads VTT without mutating application state.
-   *
-   * Per spec §1.5 the VTT contains only `normal` and `ignored` rows; suspected and
-   * confirmed signs are excluded. With `convertSuspected` suspected rows are treated as
-   * confirmed signs, so they remain outside the VTT (they are exported to ASS instead).
+   * The VTT contains only `normal` and `ignored` rows; suspected and confirmed signs are
+   * excluded (after export confirmation suspected rows become confirmed signs, so they
+   * remain outside the VTT and are exported to ASS instead).
    */
-  const executeExport = useCallback(
-    (fileToExport: SubtitleFile, convertSuspected: boolean = false): void => {
-      const exportItems = fileToExport.items.filter((item) => {
-        const effectiveStatus =
-          convertSuspected && item.status === "suspected" ? "confirmed_sign" : item.status;
-        return effectiveStatus === "normal" || effectiveStatus === "ignored";
-      });
+  const executeVttExport = useCallback((fileToExport: SubtitleFile): void => {
+    const vttContent = buildVttContent(getExportableVttItems(fileToExport.items));
+    const blob = new Blob([vttContent], { type: "text/vtt;charset=utf-8;" });
+    downloadBlob(blob, generateExportFileName(fileToExport.name, "", "vtt"));
+  }, []);
 
-      // UTF-8 BOM for compatibility with some players/editors
-      let vttText = "\uFEFF" + "WEBVTT\n\n";
-      exportItems.forEach((item) => {
-        const cleanContent = stripTags(item.content).replace(/\\N/gi, "\n").replace(/\n+$/, "");
-        // Always use full HH:MM:SS.mmm format for maximum compatibility
-        vttText += `${item.startTime} --> ${item.endTime}\n`;
-        vttText += `${cleanContent}\n\n`;
-      });
+  const executeAssExport = useCallback((fileToExport: SubtitleFile): void => {
+    const assContent = buildSignsAssContent(
+      fileToExport,
+      getExportableSignItems(fileToExport.items)
+    );
+    const blob = new Blob([assContent], { type: "text/plain;charset=utf-8;" });
+    downloadBlob(blob, generateExportFileName(fileToExport.name, "_captions", "ass"));
+  }, []);
 
-      const blob = new Blob([vttText], { type: "text/vtt;charset=utf-8;" });
-      const downloadFileName = generateExportFileName(fileToExport.name, "_subs", "vtt");
-      downloadBlob(blob, downloadFileName);
+  const executeZipExport = useCallback(
+    (filesToExport: SubtitleFile[], composition: ExportComposition): void => {
+      const zipData = buildExportZip(filesToExport, composition);
+      if (!zipData) {
+        setNothingToExportOpen(true);
+        return;
+      }
+      const blob = new Blob([zipData], { type: "application/zip" });
+      downloadBlob(blob, generateZipFileName(composition));
     },
     []
   );
-
-  const exportAssFile = useCallback((fileToExport: SubtitleFile): void => {
-    const signItems = fileToExport.items
-      .filter((item) => item.status === "confirmed_sign" || item.status === "suspected")
-      .sort((a, b) => a.startTime.localeCompare(b.startTime));
-
-    const assContent = serializeToASS(signItems, fileToExport.name);
-    const blob = new Blob(["\uFEFF" + assContent], { type: "text/plain;charset=utf-8;" });
-    downloadBlob(blob, generateExportFileName(fileToExport.name, "_signs", "ass"));
-  }, []);
 
   const handleExport = useCallback(
     (options?: { convertSuspectedToConfirmed?: boolean }) => {
@@ -77,15 +130,15 @@ export function useSubtitleExport(
         return;
       }
 
-      executeExport(activeFile, convertSuspected);
+      executeVttExport(activeFile);
     },
-    [activeFile, executeExport]
+    [activeFile, executeVttExport]
   );
 
   const handleExportAss = useCallback(() => {
     if (!activeFile) return;
-    exportAssFile(activeFile);
-  }, [activeFile, exportAssFile]);
+    executeAssExport(activeFile);
+  }, [activeFile, executeAssExport]);
 
   const handleExportCombined = useCallback(() => {
     if (!activeFile) return;
@@ -96,12 +149,55 @@ export function useSubtitleExport(
       return;
     }
 
-    executeExport(activeFile, false);
-    exportAssFile(activeFile);
-  }, [activeFile, executeExport, exportAssFile]);
+    executeVttExport(activeFile);
+    executeAssExport(activeFile);
+  }, [activeFile, executeVttExport, executeAssExport]);
+
+  const handleOpenExportAll = useCallback(() => {
+    setCompositionOpen(true);
+  }, []);
+
+  const handleCancelComposition = useCallback(() => {
+    setCompositionOpen(false);
+  }, []);
+
+  const handleSelectComposition = useCallback(
+    (composition: ExportComposition) => {
+      setCompositionOpen(false);
+
+      if (buildExportZipEntries(files, composition).length === 0) {
+        setNothingToExportOpen(true);
+        return;
+      }
+
+      if (suspectedSummary.filesCount > 0) {
+        const actionByComposition: Record<ExportComposition, PendingExportAction> = {
+          vtt: "all_vtt",
+          captions: "all_captions",
+          combined: "all_combined",
+        };
+        setPendingExportAction(actionByComposition[composition]);
+        return;
+      }
+
+      executeZipExport(files, composition);
+    },
+    [files, suspectedSummary.filesCount, executeZipExport]
+  );
 
   const handleConfirmExport = useCallback(() => {
-    if (!activeFile || !pendingExportAction) return;
+    if (!pendingExportAction) return;
+
+    const batchComposition = COMPOSITION_BY_ACTION[pendingExportAction];
+    if (batchComposition) {
+      const updatedFiles = convertSuspectedInFiles(files);
+      confirmExportConversion(files.map((file) => file.id));
+      executeZipExport(updatedFiles, batchComposition);
+      setPendingExportAction(null);
+      return;
+    }
+
+    if (!activeFile) return;
 
     const updatedItems = activeFile.items.map((item) =>
       item.status === "suspected"
@@ -112,24 +208,43 @@ export function useSubtitleExport(
 
     confirmExportConversion([activeFile.id]);
 
-    executeExport(updatedFile, false);
+    executeVttExport(updatedFile);
     if (pendingExportAction === "combined") {
-      exportAssFile(updatedFile);
+      executeAssExport(updatedFile);
     }
     setPendingExportAction(null);
-  }, [activeFile, pendingExportAction, confirmExportConversion, executeExport, exportAssFile]);
+  }, [
+    activeFile,
+    pendingExportAction,
+    files,
+    confirmExportConversion,
+    executeVttExport,
+    executeAssExport,
+    executeZipExport,
+  ]);
 
   const handleCancelExport = useCallback(() => {
     setPendingExportAction(null);
   }, []);
 
+  const handleCloseNothingToExport = useCallback(() => {
+    setNothingToExportOpen(false);
+  }, []);
+
   return {
     warningOpen: pendingExportAction !== null,
     pendingExportAction,
+    suspectedSummary,
+    compositionOpen,
+    nothingToExportOpen,
     handleExport,
     handleExportAss,
     handleExportCombined,
+    handleOpenExportAll,
+    handleSelectComposition,
+    handleCancelComposition,
     handleConfirmExport,
     handleCancelExport,
+    handleCloseNothingToExport,
   };
 }

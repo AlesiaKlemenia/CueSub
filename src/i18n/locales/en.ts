@@ -12,6 +12,11 @@ export const en: TranslationSchema = {
   exportVttSubtitles: "Export Subtitles to VTT",
   exportAssSigns: "Export Signs to ASS",
   exportCombined: "Combined Export",
+  exportAllZip: "Export All Files (ZIP)",
+  exportCompositionTitle: "Archive Contents",
+  exportOnlyVtt: "VTT only",
+  exportOnlyCaptions: "Captions only (ASS)",
+  export: "Export",
   switchToLight: "Light Mode",
   switchToDark: "Dark Mode",
   hideSidebar: "Hide sidebar",
@@ -64,6 +69,7 @@ export const en: TranslationSchema = {
   noMatchingEvents: "No subtitle events match search filter.",
   filter: "Filter",
   search: "Search",
+  resizeColumn: "Resize column",
 
   // File Upload Errors
   errorUnsupportedFormat:
@@ -80,6 +86,10 @@ export const en: TranslationSchema = {
   warningTitle: "Unresolved Lines Detected!",
   warningDesc:
     "The file contains lines marked as 'Suspected'. Upon export, they will be saved as signs. Are you sure you want to proceed?",
+  warningDescAll:
+    "The files ({files}) contain lines marked as 'Suspected' ({lines} lines). Upon export, they will be saved as signs. Are you sure you want to proceed?",
+  nothingToExportTitle: "Nothing to export",
+  nothingToExportDesc: "The selected files contain no rows for the chosen export composition.",
   warningNonStandardAssTitle: "Non-standard ASS File Structure",
   warningNonStandardAssDesc:
     'File "{name}" has a non-standard structure: missing "Format:" line in the [Events] section. CueSub applied standard v4+ column mapping, but field layout or styles might differ.',

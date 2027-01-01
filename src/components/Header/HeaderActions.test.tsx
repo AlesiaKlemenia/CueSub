@@ -4,6 +4,7 @@ import { translations } from "@utils/i18n";
 import { HeaderActions } from "./HeaderActions";
 
 jest.mock("lucide-react", () => ({
+  Archive: () => <span data-testid="archive-icon" />,
   ChevronDown: () => <span data-testid="chevron-down" />,
   FileCode: () => <span data-testid="file-code" />,
   FileSpreadsheet: () => <span data-testid="file-spreadsheet" />,
@@ -18,6 +19,7 @@ jest.mock("lucide-react", () => ({
 describe("HeaderActions", () => {
   const t = translations.ru;
   const baseProps = {
+    filesCount: 0,
     canUndo: false,
     canRedo: false,
     onUndo: jest.fn(),
@@ -91,14 +93,17 @@ describe("HeaderActions", () => {
     const onExport = jest.fn();
     const onExportAss = jest.fn();
     const onExportCombined = jest.fn();
+    const onExportAll = jest.fn();
 
     render(
       <HeaderActions
         hasItems={true}
         {...baseProps}
+        filesCount={1}
         onExport={onExport}
         onExportAss={onExportAss}
         onExportCombined={onExportCombined}
+        onExportAll={onExportAll}
         lang="ru"
         onToggleLang={jest.fn()}
         darkMode={false}
@@ -117,7 +122,8 @@ describe("HeaderActions", () => {
     expect(exportBtn).toHaveAttribute("aria-expanded", "true");
 
     const menuItems = screen.getAllByRole("menuitem");
-    expect(menuItems).toHaveLength(3);
+    expect(menuItems).toHaveLength(4);
+    expect(menuItems[3]!).toHaveTextContent(t.exportAllZip);
 
     // Arrow down moves focus through items
     fireEvent.keyDown(exportBtn, { key: "ArrowDown" });
@@ -133,6 +139,57 @@ describe("HeaderActions", () => {
     fireEvent.keyDown(exportBtn, { key: "Escape" });
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(document.activeElement).toBe(exportBtn);
+  });
+
+  it("shows the Export All ZIP item only for single-file export when files exist and invokes onExportAll", () => {
+    const onExportAll = jest.fn();
+
+    render(
+      <HeaderActions
+        hasItems={false}
+        {...baseProps}
+        filesCount={2}
+        onExport={jest.fn()}
+        onExportAll={onExportAll}
+        lang="ru"
+        onToggleLang={jest.fn()}
+        darkMode={false}
+        onToggleTheme={jest.fn()}
+        t={t}
+      />
+    );
+
+    // Dropdown stays available for ZIP export even when the active file has no rows.
+    const exportBtn = screen.getByRole("button", { name: new RegExp(t.exportMainButton, "i") });
+    fireEvent.click(exportBtn);
+
+    const menuItems = screen.getAllByRole("menuitem");
+    expect(menuItems).toHaveLength(1);
+    expect(menuItems[0]!).toHaveTextContent(t.exportAllZip);
+
+    fireEvent.click(menuItems[0]!);
+    expect(onExportAll).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("hides the Export All ZIP item when there are no files", () => {
+    render(
+      <HeaderActions
+        hasItems={true}
+        {...baseProps}
+        onExport={jest.fn()}
+        lang="ru"
+        onToggleLang={jest.fn()}
+        darkMode={false}
+        onToggleTheme={jest.fn()}
+        t={t}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.exportMainButton, "i") }));
+
+    expect(screen.getAllByRole("menuitem")).toHaveLength(3);
+    expect(screen.queryByRole("menuitem", { name: t.exportAllZip })).not.toBeInTheDocument();
   });
 
   it("renders disabled Undo/Redo buttons with aria-label and title when history is empty", () => {
@@ -164,6 +221,7 @@ describe("HeaderActions", () => {
     render(
       <HeaderActions
         hasItems={false}
+        filesCount={0}
         canUndo={true}
         canRedo={true}
         onUndo={onUndo}

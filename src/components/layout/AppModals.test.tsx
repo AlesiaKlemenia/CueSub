@@ -7,14 +7,22 @@ import { SubtitleDataContext } from "@features/subtitles/context/SubtitleDataCon
 import { render, screen } from "@testing-library/react";
 import { translations } from "@utils/i18n";
 
-import { AppModals } from "./AppModals";
+import { AppModals, type AppModalsProps } from "./AppModals";
 
 const mockWarningProps = jest.fn();
+const mockExportAllProps = jest.fn();
 
 jest.mock("@components/WarningModal", () => ({
   WarningModal: (props: Record<string, unknown>) => {
     mockWarningProps(props);
     return <div data-testid="warning-modal" />;
+  },
+}));
+
+jest.mock("@components/Header/ExportAllModal", () => ({
+  ExportAllModal: (props: Record<string, unknown>) => {
+    mockExportAllProps(props);
+    return <div data-testid="export-all-modal" />;
   },
 }));
 
@@ -25,7 +33,7 @@ describe("AppModals", () => {
     jest.clearAllMocks();
   });
 
-  const renderModals = (): void => {
+  const renderModals = (overrides: Partial<AppModalsProps> = {}): void => {
     const data: SubtitleDataContextType = {
       files: [],
       activeFileId: null,
@@ -66,17 +74,63 @@ describe("AppModals", () => {
     render(
       <SubtitleDataContext.Provider value={data}>
         <SubtitleActionsContext.Provider value={actions}>
-          <AppModals warningOpen={false} t={translations.en} onCloseWarning={jest.fn()} />
+          <AppModals
+            warningOpen={false}
+            t={translations.en}
+            onCloseWarning={jest.fn()}
+            compositionOpen={false}
+            onCloseComposition={jest.fn()}
+            onSelectComposition={jest.fn()}
+            nothingToExportOpen={false}
+            onCloseNothingToExport={jest.fn()}
+            {...overrides}
+          />
         </SubtitleActionsContext.Provider>
       </SubtitleDataContext.Provider>
     );
   };
 
-  it("renders export warning and file warning modals without rules settings", () => {
+  it("renders export warning, nothing-to-export, and file warning modals plus the composition dialog", () => {
     renderModals();
 
-    expect(screen.getAllByTestId("warning-modal")).toHaveLength(2);
+    expect(screen.getAllByTestId("warning-modal")).toHaveLength(3);
+    expect(screen.getByTestId("export-all-modal")).toBeInTheDocument();
     expect(screen.queryByTestId("rules-modal")).not.toBeInTheDocument();
+  });
+
+  it("passes the custom warning message and composition dialog props through", () => {
+    const onCloseComposition = jest.fn();
+    const onSelectComposition = jest.fn();
+    const onCloseNothingToExport = jest.fn();
+    renderModals({
+      warningOpen: true,
+      warningMessage: "Batch warning (2 files, 3 lines)",
+      compositionOpen: true,
+      onCloseComposition,
+      onSelectComposition,
+      nothingToExportOpen: true,
+      onCloseNothingToExport,
+    });
+
+    const warningCall = mockWarningProps.mock.calls
+      .map(([props]) => props as Record<string, unknown>)
+      .find((props) => props.message === "Batch warning (2 files, 3 lines)");
+    expect(warningCall?.isOpen).toBe(true);
+
+    const nothingCall = mockWarningProps.mock.calls
+      .map(([props]) => props as Record<string, unknown>)
+      .find((props) => props.title === translations.en.nothingToExportTitle);
+    expect(nothingCall?.isOpen).toBe(true);
+    expect(nothingCall?.message).toBe(translations.en.nothingToExportDesc);
+    expect(nothingCall?.closeLabel).toBe(translations.en.gotIt);
+
+    expect(mockExportAllProps).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        isOpen: true,
+        onClose: onCloseComposition,
+        onSelect: onSelectComposition,
+      })
+    );
   });
 
   it("closes the file warning modal through the context action", () => {

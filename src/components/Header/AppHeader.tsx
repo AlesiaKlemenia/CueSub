@@ -15,6 +15,7 @@ export interface AppHeaderProps {
   onExport: () => void;
   onExportAss: () => void;
   onExportCombined: () => void;
+  onExportAll: () => void;
 }
 
 export const AppHeader: FC<AppHeaderProps> = memo(
@@ -29,8 +30,9 @@ export const AppHeader: FC<AppHeaderProps> = memo(
     onExport,
     onExportAss,
     onExportCombined,
+    onExportAll,
   }) => {
-    const { activeFile, statusSort, canUndo, canRedo } = useSubtitleData();
+    const { files, activeFile, statusSort, canUndo, canRedo } = useSubtitleData();
     const { setStatusSort, handleUndo, handleRedo } = useSubtitleActions();
 
     const handleSortChange = useCallback(
@@ -44,6 +46,7 @@ export const AppHeader: FC<AppHeaderProps> = memo(
       <Header
         activeFileName={activeFile ? activeFile.name : null}
         items={activeFile ? activeFile.items : []}
+        filesCount={files.length}
         canUndo={canUndo}
         canRedo={canRedo}
         onUndo={handleUndo}
@@ -51,6 +54,7 @@ export const AppHeader: FC<AppHeaderProps> = memo(
         onExport={onExport}
         onExportAss={onExportAss}
         onExportCombined={onExportCombined}
+        onExportAll={onExportAll}
         darkMode={darkMode}
         onToggleTheme={onToggleTheme}
         activeSort={statusSort}

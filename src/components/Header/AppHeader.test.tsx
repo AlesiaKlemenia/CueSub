@@ -7,6 +7,7 @@ import { useSubtitleData } from "../../features/subtitles/context/SubtitleDataCo
 import { AppHeader } from "./AppHeader";
 
 jest.mock("lucide-react", () => ({
+  Archive: () => <span data-testid="archive-icon" />,
   PanelLeftClose: () => <span data-testid="panel-close" />,
   PanelLeftOpen: () => <span data-testid="panel-open" />,
   ChevronDown: () => <span data-testid="chevron-down" />,
@@ -55,10 +56,12 @@ describe("AppHeader", () => {
   const onExport = jest.fn();
   const onExportAss = jest.fn();
   const onExportCombined = jest.fn();
+  const onExportAll = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
     (useSubtitleData as unknown as jest.Mock).mockReturnValue({
+      files: [mockFile],
       activeFile: mockFile,
       statusSort: null,
       canUndo: false,
@@ -84,6 +87,7 @@ describe("AppHeader", () => {
         onExport={onExport}
         onExportAss={onExportAss}
         onExportCombined={onExportCombined}
+        onExportAll={onExportAll}
       />
     );
   };
@@ -121,5 +125,10 @@ describe("AppHeader", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Комбинированный экспорт" }));
 
     expect(onExportCombined).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Экспортировать" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Экспорт всех файлов (ZIP)" }));
+
+    expect(onExportAll).toHaveBeenCalledTimes(1);
   });
 });
