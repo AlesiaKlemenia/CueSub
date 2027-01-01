@@ -2,18 +2,23 @@ import { flexRender, type HeaderGroup } from "@tanstack/react-table";
 import { type SubtitleItem } from "@types";
 import { type TranslationSchema } from "@utils/i18n";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { type FC, type JSX } from "react";
+import { type FC, type JSX, type RefObject } from "react";
 
 interface SubtitleTableHeaderProps {
   headerGroups: HeaderGroup<SubtitleItem>[];
   t: TranslationSchema;
+  headerRef: RefObject<HTMLTableSectionElement | null>;
 }
 
 export const SubtitleTableHeader: FC<SubtitleTableHeaderProps> = ({
   headerGroups,
   t,
+  headerRef,
 }): JSX.Element => (
-  <thead className="sticky top-0 bg-surface-container-high z-10 border-b border-outline-variant/40 block w-full min-w-full">
+  <thead
+    ref={headerRef}
+    className="sticky top-0 bg-surface-container-high z-10 border-b border-outline-variant/40 block w-full min-w-full"
+  >
     {headerGroups.map((headerGroup) => (
       <tr key={headerGroup.id} className="flex w-full min-w-full items-center">
         {headerGroup.headers.map((header) => {

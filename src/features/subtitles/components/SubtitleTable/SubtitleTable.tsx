@@ -1,4 +1,4 @@
-import { ESTIMATED_ROW_HEIGHT, OVERSCAN_COUNT, TABLE_SCROLL_MARGIN_TOP } from "@constants";
+import { ESTIMATED_ROW_HEIGHT, OVERSCAN_COUNT, TABLE_SCROLL_PADDING_FALLBACK } from "@constants";
 import { useSubtitleActions } from "@features/subtitles/context/SubtitleActionsContext";
 import { useSubtitleData } from "@features/subtitles/context/SubtitleDataContext";
 import { useSubtitleSelection } from "@features/subtitles/context/SubtitleSelectionContext";
@@ -26,6 +26,7 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -99,7 +100,7 @@ const VirtualTableRow = ({
       data-id={itemId}
       aria-selected={isSelected}
       className={rowClass}
-      style={{ ...style, scrollMarginTop: TABLE_SCROLL_MARGIN_TOP }}
+      style={style}
     >
       {cells.map((cell: Cell<SubtitleItem, unknown>, cellIndex: number) => {
         const isFluid = cell.column.id === "content";
@@ -191,7 +192,10 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
     }, [activeFileId]);
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const tableRef = useRef<HTMLTableElement>(null);
+    const tableHeaderRef = useRef<HTMLTableSectionElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
+    const [scrollPaddingEnd, setScrollPaddingEnd] = useState(TABLE_SCROLL_PADDING_FALLBACK);
 
     const visibleItemsRef = useRef<SubtitleItem[]>([]);
 
@@ -247,6 +251,38 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       [rows]
     );
 
+    // The scroll container includes the sticky header and, when the table is wider than
+    // the viewport, a horizontal scrollbar. Reserve both so scrollToIndex uses the area
+    // actually visible to the user and does not clip the bottom row.
+    useLayoutEffect(() => {
+      const header = tableHeaderRef.current;
+      const scrollEl = scrollContainerRef.current;
+      if (!header || !scrollEl) return;
+
+      const measureScrollPaddingEnd = (): void => {
+        const headerHeight = header.getBoundingClientRect().height;
+        if (headerHeight <= 0) return;
+
+        const scrollbarHeight = Math.max(scrollEl.offsetHeight - scrollEl.clientHeight, 0);
+        const nextPadding = Math.ceil(headerHeight + scrollbarHeight);
+        setScrollPaddingEnd((prev) => (prev === nextPadding ? prev : nextPadding));
+      };
+
+      measureScrollPaddingEnd();
+
+      const tableEl = tableRef.current;
+      if (typeof ResizeObserver === "undefined") {
+        window.addEventListener("resize", measureScrollPaddingEnd);
+        return () => window.removeEventListener("resize", measureScrollPaddingEnd);
+      }
+
+      const observer = new ResizeObserver(measureScrollPaddingEnd);
+      observer.observe(header);
+      observer.observe(scrollEl);
+      if (tableEl) observer.observe(tableEl);
+      return () => observer.disconnect();
+    }, []);
+
     // Virtual row rendering
     const rowVirtualizer = useVirtualizer({
       count: rows.length,
@@ -254,20 +290,26 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
       estimateSize: () => ESTIMATED_ROW_HEIGHT,
       getItemKey: getRowKey,
       overscan: OVERSCAN_COUNT,
+      scrollPaddingEnd,
     });
 
     const activeIndex = rows.findIndex((row) => row.original.id === activeId);
-    const lastScrolledActiveIdRef = useRef<string | null>(null);
+    const lastScrollStateRef = useRef<{ activeId: string | null; padding: number } | null>(null);
 
     useEffect(() => {
       if (activeIndex < 0) {
-        lastScrolledActiveIdRef.current = null;
+        lastScrollStateRef.current = null;
         return;
       }
-      if (lastScrolledActiveIdRef.current === activeId) return;
-      lastScrolledActiveIdRef.current = activeId;
+      if (
+        lastScrollStateRef.current?.activeId === activeId &&
+        lastScrollStateRef.current.padding === scrollPaddingEnd
+      ) {
+        return;
+      }
+      lastScrollStateRef.current = { activeId, padding: scrollPaddingEnd };
       rowVirtualizer.scrollToIndex(activeIndex, { align: "auto" });
-    }, [activeId, activeIndex, rowVirtualizer]);
+    }, [activeId, activeIndex, rowVirtualizer, scrollPaddingEnd]);
 
     const handleSelectAll = useSelectAllVisibleRows(
       visibleItemsRef,
@@ -331,11 +373,16 @@ export const SubtitleTable: FC<SubtitleTableProps> = memo(
 
         <div className="flex-1 overflow-auto" ref={scrollContainerRef}>
           <table
+            ref={tableRef}
             role="grid"
             aria-rowcount={rows.length + 1}
             className="w-full min-w-full text-left border-collapse"
           >
-            <SubtitleTableHeader headerGroups={table.getHeaderGroups()} t={t} />
+            <SubtitleTableHeader
+              headerGroups={table.getHeaderGroups()}
+              t={t}
+              headerRef={tableHeaderRef}
+            />
             <tbody
               className="block w-full min-w-full relative divide-y divide-outline-variant/20"
               onMouseDown={handleTbodyMouseDown}

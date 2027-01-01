@@ -1,3 +1,4 @@
+import { TABLE_SCROLL_PADDING_FALLBACK } from "@constants";
 import { SubtitleActionsContext } from "@features/subtitles/context/SubtitleActionsContext";
 import {
   type SubtitleActionsContextType,
@@ -214,6 +215,10 @@ describe("SubtitleTable", () => {
     jest.clearAllMocks();
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("scrolls to the active row when activeId changes and not on unrelated re-renders", () => {
     const { rerender } = renderTable({ activeId: null });
     expect(mockScrollToIndex).not.toHaveBeenCalled();
@@ -233,6 +238,57 @@ describe("SubtitleTable", () => {
     rerender(buildTableTree(createOptions({ activeId: "item-3" })));
     expect(mockScrollToIndex).toHaveBeenCalledTimes(2);
     expect(mockScrollToIndex).toHaveBeenLastCalledWith(2, { align: "auto" });
+  });
+
+  it("reserves the sticky header and horizontal scrollbar when scrolling rows into view", () => {
+    const mockedUseVirtualizer = useVirtualizer as unknown as jest.Mock;
+    const getVirtualizerOptions = (): { scrollPaddingEnd?: number } => {
+      const calls = mockedUseVirtualizer.mock.calls;
+      return calls[calls.length - 1]?.[0] as { scrollPaddingEnd?: number };
+    };
+
+    jest.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement
+    ) {
+      const height = this.tagName === "THEAD" ? 33 : 0;
+      return {
+        bottom: height,
+        height,
+        left: 0,
+        right: 0,
+        top: 0,
+        width: 0,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      } as DOMRect;
+    });
+    jest.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return this.classList.contains("overflow-auto") ? 342 : 0;
+    });
+    jest.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return this.classList.contains("overflow-auto") ? 337 : 0;
+    });
+
+    const { container } = renderTable();
+
+    // Visible rows start below the 33px sticky header and end above the 5px scrollbar.
+    expect(getVirtualizerOptions().scrollPaddingEnd).toBe(38);
+    const firstRow = container.querySelector('tbody tr[data-index="0"]') as HTMLElement;
+    expect(firstRow.style.scrollMarginTop).toBe("");
+  });
+
+  it("uses the fallback scroll padding when layout measurements are unavailable", () => {
+    const mockedUseVirtualizer = useVirtualizer as unknown as jest.Mock;
+    renderTable();
+
+    const calls = mockedUseVirtualizer.mock.calls;
+    const options = calls[calls.length - 1]?.[0] as { scrollPaddingEnd?: number };
+    expect(options.scrollPaddingEnd).toBe(TABLE_SCROLL_PADDING_FALLBACK);
   });
 
   it("exposes grid semantics, sortable header buttons and row selection state", () => {
